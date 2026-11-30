@@ -3,9 +3,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Weekmenu</title>
 <meta name="theme-color" content="#ffffff">
-<link rel="manifest" href="manifest.webmanifest?v=7">
-<link rel="icon" href="icon-192.png?v=7" type="image/png">
-<link rel="apple-touch-icon" href="icon-180.png?v=7">
+<link rel="manifest" href="manifest.webmanifest?v=8">
+<link rel="icon" href="icon-192.png?v=8" type="image/png">
+<link rel="apple-touch-icon" href="icon-180.png?v=8">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Weekmenu">
 <script src="config.js"></script>
@@ -37,6 +37,7 @@ a.btn{display:inline-block;text-decoration:none}
 .btn:disabled,select:disabled,input:disabled{opacity:.55}
 .row{display:flex;gap:14px;align-items:center;padding:10px 0;font-size:17px;border-bottom:1px solid var(--bb)}
 .row input[type=text].it{flex:1;min-width:0;width:auto;margin:0;padding:6px 0;border:0;border-radius:0;background:none;font:inherit;color:inherit}.row.done input[type=text].it{text-decoration:line-through;color:var(--bm)}
+.wk{display:flex;margin:6px 0 10px;border:2px solid var(--bt);border-radius:999px;overflow:hidden}.wk button{flex:1;border:0;background:var(--bg);color:var(--bt);font:inherit;font-weight:700;padding:12px 8px}.wk button.on{background:var(--bt);color:var(--bg)}
 .shoprow{cursor:pointer;padding:14px 0}.shoprow .stx{flex:1;min-width:0;font-size:19px}.shoprow.done .stx{text-decoration:line-through;color:var(--bm)}
 label.inc{display:flex;gap:6px;align-items:center;font-size:13px;font-weight:600;color:var(--mu);line-height:1.2;text-align:left}label.inc input{width:22px;height:22px}
 input[type=checkbox]{width:26px;height:26px;flex:none;accent-color:var(--ac)}
@@ -253,6 +254,9 @@ let pendT=null,pendR=null,openR=null,draft=null,drag=null;
 let shop=false,shopBase=new Set(); // winkelmodus: alleen op dit toestel, wordt niet gedeeld
 // de winkelmodus blijft aan (ook na sluiten of herladen van de app) tot hij manueel wordt uitgezet
 const SHK="weekmenu-shop";
+let winkel="Kontich"; // in welke winkel je bent: voorlopig alleen een aanduiding, nog zonder verdere functies
+try{const w=localStorage.getItem("weekmenu-winkel");if(w==="Kontich"||w==="Mechelen")winkel=w}catch(e){}
+function setWinkel(w){winkel=w;try{localStorage.setItem("weekmenu-winkel",w)}catch(e){}render()}
 try{const j=JSON.parse(localStorage.getItem(SHK)||"null");if(j&&j.on){shop=true;shopBase=new Set(j.base||[]);tab="list"}}catch(e){}
 const ready={week:false,rec:false},conf={week:false,rec:false};
 const RAW={week:null,recipes:[],items:[],titles:[]};
@@ -370,6 +374,7 @@ function shopHtml(){
   const todo=all.filter(x=>!isDone(x[0])),got=all.filter(x=>isDone(x[0])&&!shopBase.has(ek(x[0])));
   const row=x=>`<label class="row shoprow ${isDone(x[0])?"done":""}"><input type="checkbox" ${isDone(x[0])?"checked":""} onchange="tick(this.dataset.k,this.checked)" data-k="${esc(x[0])}"><span class="stx">${esc(x[1])}</span></label>`;
   return`<button class="btn" data-ro-ok onclick="setShop(false)">Stop winkelmodus</button>`+
+    `<div class="wk" role="group" aria-label="Winkel">`+["Kontich","Mechelen"].map(w=>`<button data-ro-ok class="${w===winkel?"on":""}" aria-pressed="${w===winkel}" onclick="setWinkel('${w}')">${w}</button>`).join("")+`</div>`+
     (todo.length||got.length?"":`<p class="ing">Alles is afgevinkt.</p>`)+
     `<div class="sec">`+todo.concat(got).map(row).join("")+`</div>`
 }
