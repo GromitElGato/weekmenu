@@ -107,6 +107,8 @@ html.hc .card.recs{padding:7px 0!important}
 .dsp{display:inline-block;min-width:70px;outline:none;border-bottom:1px dashed var(--in)}
 .ing li .x{margin-left:8px}
 .syn{flex:none;margin-left:auto;width:46px;height:46px;border-radius:50%;border:0;background:#2d6a4f;padding:0;display:grid;place-items:center;cursor:pointer}.syn svg{width:30px;height:30px;display:block}.syn.spin svg{animation:sp .8s linear infinite;transform-origin:50% 50%}.syn:active{background:#1f4d38}@keyframes sp{to{transform:rotate(360deg)}}
+html.shopping .top,html.shopping .st,html.shopping nav{display:none!important}html.shopping main{padding-top:20px;padding-bottom:30px}
+.shb{margin-left:auto}.shb+.syn{margin-left:0}.shb svg{width:28px;height:28px}.shb.on{background:#fff;box-shadow:inset 0 0 0 3px #2d6a4f}.shb.on path{stroke:#2d6a4f}.shb.on circle{fill:#2d6a4f}.shb.on:active{background:#e6e6e6}
 [hidden]{display:none!important}
 :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 </style>
@@ -233,7 +235,7 @@ html.hc .card.recs{padding:7px 0!important}
     await poll();if(!lastOk)throw new Error("mislukt")},use:async n=>{if(n==="db"){start();return{doc:docRef,collection:colRef}}return null}};
 })();
 </script>
-<main><div class="top"><h1 id="t"></h1><button class="syn" id="syn" aria-label="Nu vernieuwen" title="Nu vernieuwen" onclick="syncNow()"><svg viewBox="0 0 24 24" aria-hidden="true" style="overflow:visible"><g transform="translate(12 12) scale(1.2) translate(-12 -12)"><path d="M5.82 8.71A7 7 0 0 1 17.94 8.29" fill="none" stroke="#fff" stroke-width="1.3" stroke-linecap="butt"/><path d="M19.65 6.87L19.53 10.83L15.91 9.21Z" fill="#fff" stroke="#fff" stroke-width=".7" stroke-linejoin="round"/><path d="M18.18 15.29A7 7 0 0 1 6.06 15.71" fill="none" stroke="#fff" stroke-width="1.3" stroke-linecap="butt"/><path d="M4.35 17.13L4.47 13.17L8.09 14.79Z" fill="#fff" stroke="#fff" stroke-width=".7" stroke-linejoin="round"/></g></svg></button><button class="hcb" id="hc" hidden aria-label="Wissel tussen groene en zwart-witte weergave" aria-pressed="false" onclick="toggleHC()"></button></div><div class="st" id="st"></div><div id="v"></div></main>
+<main><div class="top"><h1 id="t"></h1><button class="syn shb" id="shb" aria-label="Winkelmodus" title="Winkelmodus" aria-pressed="false" onclick="toggleShop()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.8 4.2h2.6l2.3 10.6a1.7 1.7 0 0 0 1.7 1.3h8.2a1.7 1.7 0 0 0 1.7-1.3l1.4-6.6H6.3" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="19.6" r="1.5" fill="#fff"/><circle cx="17" cy="19.6" r="1.5" fill="#fff"/></svg></button><button class="syn" id="syn" aria-label="Nu vernieuwen" title="Nu vernieuwen" onclick="syncNow()"><svg viewBox="0 0 24 24" aria-hidden="true" style="overflow:visible"><g transform="translate(12 12) scale(1.2) translate(-12 -12)"><path d="M5.82 8.71A7 7 0 0 1 17.94 8.29" fill="none" stroke="#fff" stroke-width="1.3" stroke-linecap="butt"/><path d="M19.65 6.87L19.53 10.83L15.91 9.21Z" fill="#fff" stroke="#fff" stroke-width=".7" stroke-linejoin="round"/><path d="M18.18 15.29A7 7 0 0 1 6.06 15.71" fill="none" stroke="#fff" stroke-width="1.3" stroke-linecap="butt"/><path d="M4.35 17.13L4.47 13.17L8.09 14.79Z" fill="#fff" stroke="#fff" stroke-width=".7" stroke-linejoin="round"/></g></svg></button><button class="hcb" id="hc" hidden aria-label="Wissel tussen groene en zwart-witte weergave" aria-pressed="false" onclick="toggleHC()"></button></div><div class="st" id="st"></div><div id="v"></div></main>
 <nav id="nav"></nav>
 <script>
 const D=["Vrijdag","Zaterdag","Zondag","Maandag","Dinsdag","Woensdag","Donderdag"];
@@ -369,6 +371,7 @@ function setShop(on){
   try{if(on)localStorage.setItem(SHK,JSON.stringify({on:true,base:[...shopBase]}));else localStorage.removeItem(SHK)}catch(e){}
   render();scrollTo(0,0)
 }
+function toggleShop(){if(shop){setShop(false)}else{tab="list";setShop(true)}}
 function shopHtml(){
   const all=[];secData().forEach(s=>ordr(s.id,s.a).forEach(x=>all.push(x)));
   const todo=all.filter(x=>!isDone(x[0])),got=all.filter(x=>isDone(x[0])&&!shopBase.has(ek(x[0])));
@@ -545,6 +548,9 @@ function render(){
   document.getElementById("t").textContent=T[tab];
   document.getElementById("nav").innerHTML=Object.keys(T).map(k=>`<button class="${k==tab?"on":""}" onclick="tab='${k}';render()">${T[k]}</button>`).join("");
   paintStatus();
+  if(shop)tab="list";
+  document.documentElement.classList.toggle("shopping",shop&&!failed&&ready.week&&ready.rec);
+  const sb=document.getElementById("shb");sb.classList.toggle("on",shop);sb.setAttribute("aria-pressed",shop);
   const v=document.getElementById("v");
   if(failed){v.innerHTML=`<div class="card"><div class="day">Niet beschikbaar</div><p>${esc(failed)}</p></div>`;return}
   if(!ready.week||!ready.rec){
@@ -562,7 +568,7 @@ function render(){
   }else if(tab=="list"){
     L=ings();LS=SOEP?ings(true):[];
     const row=(t,k)=>`<div class="row ${isDone(k)?"done":""}"><input type="checkbox" ${isDone(k)?"checked":""} onchange="tick(this.dataset.k,this.checked)" data-k="${esc(k)}"><input type="text" class="it" value="${esc(ot(k,t))}" data-k="${esc(k)}" onchange="editIt(this)"><span class="dh" title="Verplaats">⠿</span></div>`;
-    v.innerHTML=`<button class="btn" data-ro-ok onclick="setShop(true)">Winkelmodus</button><button class="btn" data-ro-ok onclick="toKeep(this)">Kopieer lijstje</button><button class="btn" onclick="clearDone()">Wis vinkjes</button>`+
+    v.innerHTML=`<button class="btn" data-ro-ok onclick="toKeep(this)">Kopieer lijstje</button><button class="btn" onclick="clearDone()">Wis vinkjes</button>`+
       (showCopy?`<div class="card" style="margin-top:6px"><div class="day">Kopieer zelf</div><textarea id="copybox" readonly rows="8" onfocus="this.select()">${esc(showCopy)}</textarea><button class="btn" data-ro-ok title="Sluiten" style="margin:8px 0 0" onclick="showCopy='';render()">Sluiten</button></div>`:"")+
       `<h2 style="margin-top:8px">TE KOPEN</h2>`+
       (L.length?"":`<p class="ing">Nog geen gerechten in het menu.</p>`)+
