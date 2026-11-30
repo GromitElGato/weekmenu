@@ -37,6 +37,7 @@ a.btn{display:inline-block;text-decoration:none}
 .btn:disabled,select:disabled,input:disabled{opacity:.55}
 .row{display:flex;gap:14px;align-items:center;padding:10px 0;font-size:17px;border-bottom:1px solid var(--bb)}
 .row input[type=text].it{flex:1;min-width:0;width:auto;margin:0;padding:6px 0;border:0;border-radius:0;background:none;font:inherit;color:inherit}.row.done input[type=text].it{text-decoration:line-through;color:var(--bm)}
+.shoprow{cursor:pointer;padding:14px 0}.shoprow .stx{flex:1;min-width:0;font-size:19px}.shoprow.done .stx{text-decoration:line-through;color:var(--bm)}
 label.inc{display:flex;gap:6px;align-items:center;font-size:13px;font-weight:600;color:var(--mu);line-height:1.2;text-align:left}label.inc input{width:22px;height:22px}
 input[type=checkbox]{width:26px;height:26px;flex:none;accent-color:var(--ac)}
 .row input[type=checkbox]{accent-color:var(--hl)}
@@ -249,6 +250,10 @@ let tab="menu",L=[],LS=[];
 let db=null,ro=false,failed="",msg="",slow=false,pend=0,chain=Promise.resolve(),deferred=false,showCopy="";
 let wref=null,recCol=null,itemsCol=null,titlesCol=null,tm=null,tR=null;
 let pendT=null,pendR=null,openR=null,draft=null,drag=null;
+let shop=false,shopBase=new Set(); // winkelmodus: alleen op dit toestel, wordt niet gedeeld
+// de winkelmodus blijft aan (ook na sluiten of herladen van de app) tot hij manueel wordt uitgezet
+const SHK="weekmenu-shop";
+try{const j=JSON.parse(localStorage.getItem(SHK)||"null");if(j&&j.on){shop=true;shopBase=new Set(j.base||[]);tab="list"}}catch(e){}
 const ready={week:false,rec:false},conf={week:false,rec:false};
 const RAW={week:null,recipes:[],items:[],titles:[]};
 const S={recipes:[],menu:{},inc:{},done:{},soep:{n:"",i:""},ov:{},own:{},order:{},custom:[],titles:[]};
@@ -340,14 +345,33 @@ function ings(soup){
       const k=p.n+"|"+p.u,o=m.get(k);if(o)o.t+=p.t;else m.set(k,p)})});
   return[...m.entries()].map(([k,o])=>({k,t:fmt(o)})).sort((a,b)=>a.t.localeCompare(b.t,"nl"))
 }
-function listSecs(){
-  const f=(id,a)=>ordr(id,a).filter(x=>!isDone(x[0])).map(x=>x[1]);
+// alle items per sectie, met hun sleutel; gedeeld door het gekopieerde lijstje en de winkelmodus
+function secData(){
   const cu=s=>S.custom.filter(o=>o.s===s).map(o=>["c:"+o.id,o.t]);
-  const r=[{h:"TE KOPEN",i:f("main",L.map(o=>["l:"+o.k,ot("l:"+o.k,o.t)]).concat(cu("main")))}];
-  if(LS.length)r.push({h:S.soep.n?S.soep.n.toUpperCase():"SOEP",i:f("soep",LS.map(o=>["s:"+o.k,ot("s:"+o.k,o.t)]))});
-  r.push({h:"NA TE KIJKEN",i:f("extra",EXTRA.map(x=>["e:"+x,ot("e:"+x,x)]))});
-  S.titles.forEach(T=>r.push({h:T.t.toUpperCase(),i:f(T.id,cu(T.id))}));
-  return r.filter(x=>x.i.length)
+  const r=[{h:"TE KOPEN",id:"main",a:L.map(o=>["l:"+o.k,ot("l:"+o.k,o.t)]).concat(cu("main"))}];
+  if(LS.length)r.push({h:S.soep.n?S.soep.n.toUpperCase():"SOEP",id:"soep",a:LS.map(o=>["s:"+o.k,ot("s:"+o.k,o.t)])});
+  r.push({h:"NA TE KIJKEN",id:"extra",a:EXTRA.map(x=>["e:"+x,ot("e:"+x,x)])});
+  S.titles.forEach(T=>r.push({h:T.t.toUpperCase(),id:T.id,a:cu(T.id)}));
+  return r
+}
+function listSecs(){
+  return secData().map(s=>({h:s.h,i:ordr(s.id,s.a).filter(x=>!isDone(x[0])).map(x=>x[1])})).filter(x=>x.i.length)
+}
+// ---- winkelmodus: één lijstje zonder categorieën --------------------------------
+function setShop(on){
+  shop=on;
+  // wat al afgevinkt was bij het openen, blijft weg; wat je er nadien afvinkt komt doorstreept onderaan
+  shopBase=new Set(on?Object.keys(S.done).filter(k=>S.done[k]===true):[]);
+  try{if(on)localStorage.setItem(SHK,JSON.stringify({on:true,base:[...shopBase]}));else localStorage.removeItem(SHK)}catch(e){}
+  render();scrollTo(0,0)
+}
+function shopHtml(){
+  const all=[];secData().forEach(s=>ordr(s.id,s.a).forEach(x=>all.push(x)));
+  const todo=all.filter(x=>!isDone(x[0])),got=all.filter(x=>isDone(x[0])&&!shopBase.has(ek(x[0])));
+  const row=x=>`<label class="row shoprow ${isDone(x[0])?"done":""}"><input type="checkbox" ${isDone(x[0])?"checked":""} onchange="tick(this.dataset.k,this.checked)" data-k="${esc(x[0])}"><span class="stx">${esc(x[1])}</span></label>`;
+  return`<button class="btn" data-ro-ok onclick="setShop(false)">Stop winkelmodus</button>`+
+    (todo.length||got.length?"":`<p class="ing">Alles is afgevinkt.</p>`)+
+    `<div class="sec">`+todo.concat(got).map(row).join("")+`</div>`
 }
 function listText(){return listSecs().map(s=>s.h+"\n"+s.i.map(x=>"• "+x).join("\n")).join("\n\n")}
 function listHtml(){return listSecs().map(s=>`<div><b><u>${esc(s.h)}</u></b></div>`+s.i.map(x=>`<div>• ${esc(x)}</div>`).join("")).join("<div><br></div>")}
@@ -512,7 +536,7 @@ function paintStatus(){const s=status(),e=document.getElementById("st");e.classN
 function lock(){document.querySelectorAll("#v input,#v select,#v button").forEach(el=>{if(!el.hasAttribute("data-ro-ok"))el.disabled=true})}
 
 function render(){
-  const T={menu:"Weekmenu",list:"Lijstje",rec:"Recepten"};
+  const T={menu:"Weekmenu",list:"Lijstje",rec:"Gerechten"};
   document.getElementById("t").textContent=T[tab];
   document.getElementById("nav").innerHTML=Object.keys(T).map(k=>`<button class="${k==tab?"on":""}" onclick="tab='${k}';render()">${T[k]}</button>`).join("");
   paintStatus();
@@ -527,10 +551,13 @@ function render(){
     D.map((d,i)=>{const r=rec(S.menu[d]);return`<div class="card"><div class="hd"><div class="day">${d} <span style="font-weight:600;color:var(--mu)">${dl(i)}</span></div>${S.menu[d]&&S.menu[d]!=="Bestellen"?`<label class="inc"><input type="checkbox" id="inc-${i}" ${S.inc[d]===false?"":"checked"} onchange="setInc('${d}',this.checked)">Ingrediënten meetellen in lijstje</label>`:""}</div>
       ${S.menu[d]===ZELF?ownInput(i):`<select id="sel-${i}" class="${S.menu[d]?"":"leeg"}" onchange="setMenu(${i},this.value)"><option value="" class="bl">Blanco</option>${selRecipes(d).map(o=>`<option ${o.n===S.menu[d]?"selected":""}>${esc(o.n)}</option>`).join("")}<option value="${ZELF}">Vul zelf iets in.</option></select>`}
       ${r&&r.i?`<details data-d="${i}" ${od.has(String(i))?"open":""}><summary>Ingrediënten tonen</summary><ul class="ing" style="margin:8px 0 0;padding-left:20px">${xs(r.i,i).split(",").map(x=>x.trim()).filter(Boolean).map(x=>`<li>${esc(x)}</li>`).join("")}</ul></details>`:""}</div>`}).join("")+(SOEP?soupCard():"")+`<a class="btn" data-ro-ok href="${esc(calHref())}" target="_blank" rel="noopener">Zet menu in agenda</a><button class="btn" onclick="wisMenu()">Wis menu</button>`;
+  }else if(tab=="list"&&shop){
+    L=ings();LS=SOEP?ings(true):[];
+    v.innerHTML=shopHtml();
   }else if(tab=="list"){
     L=ings();LS=SOEP?ings(true):[];
     const row=(t,k)=>`<div class="row ${isDone(k)?"done":""}"><input type="checkbox" ${isDone(k)?"checked":""} onchange="tick(this.dataset.k,this.checked)" data-k="${esc(k)}"><input type="text" class="it" value="${esc(ot(k,t))}" data-k="${esc(k)}" onchange="editIt(this)"><span class="dh" title="Verplaats">⠿</span></div>`;
-    v.innerHTML=`<button class="btn" data-ro-ok onclick="toKeep(this)">Kopieer lijstje</button><button class="btn" onclick="clearDone()">Wis vinkjes</button>`+
+    v.innerHTML=`<button class="btn" data-ro-ok onclick="setShop(true)">Winkelmodus</button><button class="btn" data-ro-ok onclick="toKeep(this)">Kopieer lijstje</button><button class="btn" onclick="clearDone()">Wis vinkjes</button>`+
       (showCopy?`<div class="card" style="margin-top:6px"><div class="day">Kopieer zelf</div><textarea id="copybox" readonly rows="8" onfocus="this.select()">${esc(showCopy)}</textarea><button class="btn" data-ro-ok title="Sluiten" style="margin:8px 0 0" onclick="showCopy='';render()">Sluiten</button></div>`:"")+
       `<h2 style="margin-top:8px">TE KOPEN</h2>`+
       (L.length?"":`<p class="ing">Nog geen gerechten in het menu.</p>`)+
