@@ -650,9 +650,8 @@ function render(){
       `<button class="mn" data-ro-ok onclick="sub='shop';render();scrollTo(0,0)"><span><b>Winkelvolgorde</b><small>Sleep de items in de volgorde van de winkel</small></span><span class="ar">›</span></button>`
   }else if(tab=="more"&&sub=="shop"){
     const o=(S.shops[winkel]&&S.shops[winkel].o)||[];
-    v.innerHTML=`<button class="back" data-ro-ok onclick="sub=null;render();scrollTo(0,0)">‹ Meer</button>`+
-      `<div class="wk wkb" role="group" aria-label="Winkel" style="display:inline-flex;margin:6px 0 10px">`+["Kontich","Mechelen"].map(w=>`<button data-ro-ok class="${w===winkel?"on":""}" aria-pressed="${w===winkel}" onclick="setWinkel('${w}')">${w}</button>`).join("")+`</div>`+
-      `<p class="ing">Houd ⠿ ingedrukt en sleep een item naar de plek waar je het in deze winkel tegenkomt. Bovenaan staat wat je eerst tegenkomt.</p>`+
+    v.innerHTML=`<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px"><button class="back" data-ro-ok style="flex:none;background:none;border:0;padding:10px 0;font:inherit;font-weight:700;color:inherit" onclick="sub=null;render();scrollTo(0,0)">‹ Meer</button>`+
+      `<div class="wk wkb" role="group" aria-label="Winkel" style="display:flex;margin:0;flex:none">`+["Kontich","Mechelen"].map(w=>`<button data-ro-ok class="${w===winkel?"on":""}" aria-pressed="${w===winkel}" onclick="setWinkel('${w}')">${w}</button>`).join("")+`</div></div>`+
       `<div class="sec" data-sec="so">`+(o.length?"":`<p class="ing">Nog geen items voor deze winkel in het tabblad "winkels".</p>`)+
       o.map(t=>`<div class="row" data-t="${esc(t)}"><span class="stx" style="flex:1;min-width:0">${esc(t)}</span><span class="dh" title="Verplaats">⠿</span></div>`).join("")+`</div>`
   }else if(tab=="more"&&sub=="extra"){
