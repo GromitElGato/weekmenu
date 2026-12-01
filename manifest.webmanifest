@@ -5,30 +5,30 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#659781",
+  "background_color": "#035a1f",
   "theme_color": "#ffffff",
   "lang": "nl",
   "icons": [
     {
-      "src": "icon-192.png?v=10",
+      "src": "icon-192.png?v=11",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icon-192.png?v=10",
+      "src": "icon-192.png?v=11",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "maskable"
     },
     {
-      "src": "icon-512.png?v=10",
+      "src": "icon-512.png?v=11",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icon-512.png?v=10",
+      "src": "icon-512.png?v=11",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
