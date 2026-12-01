@@ -289,6 +289,34 @@ function winkelAdd_(names) {
   }
 }
 
+// Zet de volgorde van één winkelkolom (naam = kop). Verwijdert nooit iets:
+// items uit de nieuwe volgorde die niet (meer) in de sheet staan worden genegeerd,
+// items die wel in de sheet staan maar ontbreken in de nieuwe volgorde komen achteraan.
+function winkelSet_(naam, order) {
+  const s = winkelSheet_();
+  const lastCol = s.getLastColumn();
+  if (lastCol < 1) return;
+  const heads = s.getRange(1, 1, 1, lastCol).getValues()[0];
+  let c = -1;
+  heads.forEach(function (h, i) { if (c < 0 && String(h).trim() === naam) c = i + 1; });
+  if (c < 0) return;
+  const lastRow = s.getLastRow();
+  const cur = lastRow > 1
+    ? s.getRange(2, c, lastRow - 1, 1).getValues().map(function (r) { return String(r[0]).trim(); }).filter(Boolean)
+    : [];
+  const have = {};
+  cur.forEach(function (t) { have[t] = (have[t] || 0) + 1; });
+  const out = [];
+  order.forEach(function (t) {
+    t = String(t).trim();
+    if (t && have[t] > 0) { have[t]--; out.push(t); }
+  });
+  cur.forEach(function (t) { if (have[t] > 0) { have[t]--; out.push(t); } });
+  if (out.length !== cur.length) return; // veiligheidscheck
+  if (!out.length) return;
+  s.getRange(2, c, out.length, 1).setValues(out.map(function (t) { return [t]; }));
+}
+
 // De pagina vraagt dit bij het openen en via de sync-knop. Zonder wijziging komt er bijna niets terug.
 // Een wijziging in het tabblad "winkels" telt ook mee voor de versie.
 function api_dump(wk, clientV) {
@@ -327,7 +355,10 @@ function api_write(ops) {
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
-    wops.forEach(function (o) { if (o.data && Array.isArray(o.data.n)) winkelAdd_(o.data.n); });
+    wops.forEach(function (o) {
+      if (o.data && Array.isArray(o.data.n)) winkelAdd_(o.data.n);
+      else if (o.data && Array.isArray(o.data.o) && o.op === 'set') winkelSet_(String(o.path).slice(8), o.data.o);
+    });
     const s = sheet_();
     const rows = rows_(s);
     const idx = {};

@@ -558,6 +558,13 @@ document.addEventListener("pointermove",e=>{if(!drag)return;
 function endDrag(){
   if(!drag)return;const{row,sec}=drag;row.classList.remove("drag");drag=null;
   const id=sec.dataset.sec;
+  if(id==="so"){
+    const names=[...sec.querySelectorAll(".row")].map(r=>r.dataset.t);
+    deferred=false;
+    if(!ok())return render();
+    qw(()=>db.doc("winkels/"+winkel).set({o:names}));
+    return
+  }
   if(id==="xl"){
     const ids=[...sec.querySelectorAll(".row input.it")].map(i=>i.dataset.id);
     deferred=false;
@@ -604,7 +611,7 @@ function paintStatus(){const s=status(),e=document.getElementById("st");e.classN
 function lock(){document.querySelectorAll("#v input,#v select,#v button").forEach(el=>{if(!el.hasAttribute("data-ro-ok"))el.disabled=true})}
 
 function render(){
-  const T={menu:"Weekmenu",list:"Lijstje",more:"Meer"},SUB={rec:"Gerechten",extra:"Wekelijks na te kijken"};
+  const T={menu:"Weekmenu",list:"Lijstje",more:"Meer"},SUB={rec:"Gerechten",extra:"Wekelijks na te kijken",shop:"Winkelvolgorde"};
   document.getElementById("t").textContent=tab=="more"&&sub?SUB[sub]:T[tab];
   document.getElementById("nav").innerHTML=Object.keys(T).map(k=>`<button class="${k==tab?"on":""}" onclick="tab='${k}';sub=null;render();scrollTo(0,0)">${T[k]}</button>`).join("");
   paintStatus();
@@ -639,7 +646,15 @@ function render(){
   }else if(tab=="more"&&!sub){
     const nx=extras().length;
     v.innerHTML=`<button class="mn" data-ro-ok onclick="sub='rec';render();scrollTo(0,0)"><span><b>Gerechten</b><small>Bekijk en beheer je gerechten en recepten</small></span><span class="ar">›</span></button>`+
-      `<button class="mn" data-ro-ok onclick="sub='extra';render();scrollTo(0,0)"><span><b>Wekelijks na te kijken</b><small>${nx} van ${S.xl.length} staan aan in het lijstje</small></span><span class="ar">›</span></button>`
+      `<button class="mn" data-ro-ok onclick="sub='extra';render();scrollTo(0,0)"><span><b>Wekelijks na te kijken</b><small>${nx} van ${S.xl.length} staan aan in het lijstje</small></span><span class="ar">›</span></button>`+
+      `<button class="mn" data-ro-ok onclick="sub='shop';render();scrollTo(0,0)"><span><b>Winkelvolgorde</b><small>Sleep de items in de volgorde van de winkel</small></span><span class="ar">›</span></button>`
+  }else if(tab=="more"&&sub=="shop"){
+    const o=(S.shops[winkel]&&S.shops[winkel].o)||[];
+    v.innerHTML=`<button class="back" data-ro-ok onclick="sub=null;render();scrollTo(0,0)">‹ Meer</button>`+
+      `<div class="wk">`+["Kontich","Mechelen"].map(w=>`<button data-ro-ok class="${w===winkel?"on":""}" aria-pressed="${w===winkel}" onclick="setWinkel('${w}')">${w}</button>`).join("")+`</div>`+
+      `<p class="ing">Houd ⠿ ingedrukt en sleep een item naar de plek waar je het in deze winkel tegenkomt. Bovenaan staat wat je eerst tegenkomt.</p>`+
+      `<div class="sec" data-sec="so">`+(o.length?"":`<p class="ing">Nog geen items voor deze winkel in het tabblad "winkels".</p>`)+
+      o.map(t=>`<div class="row" data-t="${esc(t)}"><span class="stx" style="flex:1;min-width:0">${esc(t)}</span><span class="dh" title="Verplaats">⠿</span></div>`).join("")+`</div>`
   }else if(tab=="more"&&sub=="extra"){
     v.innerHTML=`<button class="back" data-ro-ok onclick="sub=null;render();scrollTo(0,0)">‹ Meer</button><div class="sec" data-sec="xl">`+
       (S.xl.length?"":`<p class="ing">Nog geen items.</p>`)+
