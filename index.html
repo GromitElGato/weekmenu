@@ -106,7 +106,7 @@ html.hc .card.recs{padding:7px 0!important}
 .lnk{display:block;background:none;border:0;color:var(--mu);font:inherit;font-size:14px;text-decoration:underline;padding:14px 0 0}
 .dsp{display:inline-block;min-width:70px;outline:none;border-bottom:1px dashed var(--in)}
 .ing li .x{margin-left:8px}
-.syn{flex:none;margin-left:auto;width:46px;height:46px;border-radius:50%;border:0;background:#2d6a4f;padding:0;display:grid;place-items:center;cursor:pointer}.syn svg{width:30px;height:30px;display:block}.syn.spin svg{animation:sp .8s linear infinite;transform-origin:50% 50%}.syn:active{background:#1f4d38}@keyframes sp{to{transform:rotate(360deg)}}
+.syn{flex:none;margin-left:auto;width:46px;height:46px;border-radius:50%;border:0;background:#2e9d4f;padding:0;display:grid;place-items:center;cursor:pointer}.syn svg{width:30px;height:30px;display:block}.syn.spin svg{animation:sp .8s linear infinite;transform-origin:50% 50%}.syn:active{background:#237a3d}@keyframes sp{to{transform:rotate(360deg)}}
 html.shopping .st,html.shopping nav{display:none!important}html.shopping .top h1{display:none}html.shopping main{padding-bottom:30px}
 *{touch-action:pan-x pan-y}
 .wkb{margin:0 0 0 auto;flex:none}.wkb button{padding:6px 9px;font-size:13px;white-space:nowrap}.wkb button.on{background:#2e9d4f;color:#fff}.wkb:not([hidden])+.shb{margin-left:0}
@@ -651,7 +651,7 @@ function render(){
   }else if(tab=="more"&&sub=="shop"){
     const o=(S.shops[winkel]&&S.shops[winkel].o)||[];
     v.innerHTML=`<button class="back" data-ro-ok onclick="sub=null;render();scrollTo(0,0)">‹ Meer</button>`+
-      `<div class="wk">`+["Kontich","Mechelen"].map(w=>`<button data-ro-ok class="${w===winkel?"on":""}" aria-pressed="${w===winkel}" onclick="setWinkel('${w}')">${w}</button>`).join("")+`</div>`+
+      `<div class="wk wkb" role="group" aria-label="Winkel" style="display:inline-flex;margin:6px 0 10px">`+["Kontich","Mechelen"].map(w=>`<button data-ro-ok class="${w===winkel?"on":""}" aria-pressed="${w===winkel}" onclick="setWinkel('${w}')">${w}</button>`).join("")+`</div>`+
       `<p class="ing">Houd ⠿ ingedrukt en sleep een item naar de plek waar je het in deze winkel tegenkomt. Bovenaan staat wat je eerst tegenkomt.</p>`+
       `<div class="sec" data-sec="so">`+(o.length?"":`<p class="ing">Nog geen items voor deze winkel in het tabblad "winkels".</p>`)+
       o.map(t=>`<div class="row" data-t="${esc(t)}"><span class="stx" style="flex:1;min-width:0">${esc(t)}</span><span class="dh" title="Verplaats">⠿</span></div>`).join("")+`</div>`
