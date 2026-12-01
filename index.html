@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="nl" class="hc"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Weekmenu</title>
 <meta name="theme-color" content="#ffffff">
 <link rel="manifest" href="manifest.webmanifest?v=10">
@@ -55,7 +55,7 @@ select option.bl{color:#777}
 .hd .inc{max-width:none;flex:1;min-width:0;justify-content:flex-end}
 .dh{flex:none;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;padding:4px 2px;font-size:22px;line-height:1;color:var(--bm)}
 .row.drag{opacity:.65;background:rgba(255,255,255,.12);border-radius:10px}
-.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:54px}
 .st{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--bm);margin:-8px 0 14px;min-height:20px}
 .st .dot{width:9px;height:9px;border-radius:50%;background:var(--hl);flex:none}
 .st.warn .dot{background:var(--warn)}
@@ -107,8 +107,11 @@ html.hc .card.recs{padding:7px 0!important}
 .dsp{display:inline-block;min-width:70px;outline:none;border-bottom:1px dashed var(--in)}
 .ing li .x{margin-left:8px}
 .syn{flex:none;margin-left:auto;width:46px;height:46px;border-radius:50%;border:0;background:#2d6a4f;padding:0;display:grid;place-items:center;cursor:pointer}.syn svg{width:30px;height:30px;display:block}.syn.spin svg{animation:sp .8s linear infinite;transform-origin:50% 50%}.syn:active{background:#1f4d38}@keyframes sp{to{transform:rotate(360deg)}}
-html.shopping .top,html.shopping .st,html.shopping nav{display:none!important}html.shopping main{padding-top:20px;padding-bottom:30px}
-.shb{margin-left:auto}.shb+.syn{margin-left:0}.shb svg{width:28px;height:28px}.shb.on{background:#fff;box-shadow:inset 0 0 0 3px #2d6a4f}.shb.on path{stroke:#2d6a4f}.shb.on circle{fill:#2d6a4f}.shb.on:active{background:#e6e6e6}
+html.shopping .st,html.shopping nav{display:none!important}html.shopping .top h1{display:none}html.shopping main{padding-bottom:30px}
+*{touch-action:pan-x pan-y}
+.wkb{margin:0 0 0 auto;flex:none}.wkb button{padding:6px 9px;font-size:13px;white-space:nowrap}.wkb button.on{background:#2e9d4f;color:#fff}.wkb:not([hidden])+.shb{margin-left:0}
+.shb{margin-left:auto}.sw{display:flex;align-items:center;gap:8px;background:var(--bg);border:2px solid var(--bt);border-radius:999px;padding:0 6px 0 12px;height:35px;font:inherit;font-size:13px;white-space:nowrap;font-weight:700;color:var(--bt);text-align:left}.sw .tr{flex:none;position:relative;width:38px;height:22px;border-radius:11px;border:2px solid #000;background:#fff}.sw .kn{position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#d32f2f;transition:transform .15s,background .15s}.sw[aria-checked="true"] .kn{transform:translateX(16px);background:#2e9d4f}.shopsw{margin:0 0 14px}
+.mn{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:16px;margin-bottom:12px;box-shadow:0 2px 10px rgba(0,0,0,.25)}.mn b{display:block;font-size:18px}.mn small{display:block;font-size:13px;color:var(--mu);margin-top:2px;font-weight:600}.mn .ar{margin-left:auto;font-size:26px;color:var(--bm)}html.hc .mn{border:2px solid #000;box-shadow:none}.back{background:none;border:0;font:inherit;font-size:16px;font-weight:700;color:var(--hl);padding:4px 0 12px}
 [hidden]{display:none!important}
 :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 </style>
@@ -235,10 +238,11 @@ html.shopping .top,html.shopping .st,html.shopping nav{display:none!important}ht
     await poll();if(!lastOk)throw new Error("mislukt")},use:async n=>{if(n==="db"){start();return{doc:docRef,collection:colRef}}return null}};
 })();
 </script>
-<main><div class="top"><h1 id="t"></h1><button class="syn shb" id="shb" aria-label="Winkelmodus" title="Winkelmodus" aria-pressed="false" onclick="toggleShop()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.8 4.2h2.6l2.3 10.6a1.7 1.7 0 0 0 1.7 1.3h8.2a1.7 1.7 0 0 0 1.7-1.3l1.4-6.6H6.3" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="19.6" r="1.5" fill="#fff"/><circle cx="17" cy="19.6" r="1.5" fill="#fff"/></svg></button><button class="syn" id="syn" aria-label="Nu vernieuwen" title="Nu vernieuwen" onclick="syncNow()"><svg viewBox="0 0 24 24" aria-hidden="true" style="overflow:visible"><g transform="translate(12 12) scale(1.2) translate(-12 -12)"><path d="M5.82 8.71A7 7 0 0 1 17.94 8.29" fill="none" stroke="#fff" stroke-width="1.3" stroke-linecap="butt"/><path d="M19.65 6.87L19.53 10.83L15.91 9.21Z" fill="#fff" stroke="#fff" stroke-width=".7" stroke-linejoin="round"/><path d="M18.18 15.29A7 7 0 0 1 6.06 15.71" fill="none" stroke="#fff" stroke-width="1.3" stroke-linecap="butt"/><path d="M4.35 17.13L4.47 13.17L8.09 14.79Z" fill="#fff" stroke="#fff" stroke-width=".7" stroke-linejoin="round"/></g></svg></button><button class="hcb" id="hc" hidden aria-label="Wissel tussen groene en zwart-witte weergave" aria-pressed="false" onclick="toggleHC()"></button></div><div class="st" id="st"></div><div id="v"></div></main>
+<main><div class="top"><h1 id="t"></h1><div class="wk wkb" id="wkb" role="group" aria-label="Winkel" hidden></div><button class="sw shb" id="shb" role="switch" aria-checked="false" data-ro-ok onclick="toggleShop()"><span>Winkelmodus</span><span class="tr"><span class="kn"></span></span></button><button class="syn" id="syn" aria-label="Nu vernieuwen" title="Nu vernieuwen" onclick="syncNow()"><svg viewBox="0 0 24 24" aria-hidden="true" style="overflow:visible"><g transform="translate(12 12) scale(1.2) translate(-12 -12)"><path d="M5.82 8.71A7 7 0 0 1 17.94 8.29" fill="none" stroke="#fff" stroke-width="1.3" stroke-linecap="butt"/><path d="M19.65 6.87L19.53 10.83L15.91 9.21Z" fill="#fff" stroke="#fff" stroke-width=".7" stroke-linejoin="round"/><path d="M18.18 15.29A7 7 0 0 1 6.06 15.71" fill="none" stroke="#fff" stroke-width="1.3" stroke-linecap="butt"/><path d="M4.35 17.13L4.47 13.17L8.09 14.79Z" fill="#fff" stroke="#fff" stroke-width=".7" stroke-linejoin="round"/></g></svg></button><button class="hcb" id="hc" hidden aria-label="Wissel tussen groene en zwart-witte weergave" aria-pressed="false" onclick="toggleHC()"></button></div><div class="st" id="st"></div><div id="v"></div></main>
 <nav id="nav"></nav>
 <script>
 const D=["Vrijdag","Zaterdag","Zondag","Maandag","Dinsdag","Woensdag","Donderdag"];
+const XK="_lijst"; // instellingen-doc, staat in recipes/ zodat het zonder aanpassing van Code.gs meegesynchroniseerd wordt
 const EXTRA=["kippenwit","chips","chocolade","fruitkoeken","pasta allerlei","olie","eieren","bananen","kiwi’s","appels","boter","brood","fruitsap","bonen in tomatensaus","couscous","pistolets/ovenbroodjes"];
 // eenheden → basiseenheid + factor
 const BASE={g:["g",1],gr:["g",1],gram:["g",1],kg:["g",1000],ml:["ml",1],cl:["ml",10],dl:["ml",100],l:["ml",1000],el:["el",1],tl:["tl",1]};
@@ -249,7 +253,7 @@ const ZELF="Vul zelf iets in";
 
 // ---- gedeelde staat -------------------------------------------------------
 // Database: recipes/<id> (gedeeld door alle weken), weeks/<vrijdag> met subcollecties items en titles.
-let tab="menu",L=[],LS=[];
+let tab="menu",sub=null,L=[],LS=[];
 let db=null,ro=false,failed="",msg="",slow=false,pend=0,chain=Promise.resolve(),deferred=false,showCopy="";
 let wref=null,recCol=null,itemsCol=null,titlesCol=null,tm=null,tR=null;
 let pendT=null,pendR=null,openR=null,draft=null,drag=null;
@@ -261,8 +265,8 @@ try{const w=localStorage.getItem("weekmenu-winkel");if(w==="Kontich"||w==="Meche
 function setWinkel(w){winkel=w;try{localStorage.setItem("weekmenu-winkel",w)}catch(e){}render()}
 try{const j=JSON.parse(localStorage.getItem(SHK)||"null");if(j&&j.on){shop=true;shopBase=new Set(j.base||[]);tab="list"}}catch(e){}
 const ready={week:false,rec:false},conf={week:false,rec:false};
-const RAW={week:null,recipes:[],items:[],titles:[]};
-const S={recipes:[],menu:{},inc:{},done:{},soep:{n:"",i:""},ov:{},own:{},order:{},custom:[],titles:[]};
+const RAW={week:null,recipes:[],items:[],titles:[],shops:[]};
+const S={shops:{},xl:[],recipes:[],menu:{},inc:{},done:{},soep:{n:"",i:""},ov:{},own:{},order:{},custom:[],titles:[]};
 
 // Menuweek loopt van vrijdag t.e.m. donderdag; op donderdag springt hij naar de komende vrijdag
 const wstart=(()=>{const d=new Date();d.setHours(12,0,0,0);const w=d.getDay();d.setDate(d.getDate()+(w===4?1:-((w-5+7)%7)));return d})();
@@ -283,12 +287,16 @@ const ot=(k,t)=>{const v=S.ov[ek(k)];return v?v:t};
 
 function apply(){
   const w=RAW.week||{};
+  const xd=RAW.recipes.find(r=>r.id===XK),xo=(xd&&xd.xoff)||{};
+  S.xl=xd&&Array.isArray(xd.xl)?xd.xl.map(o=>({...o})):EXTRA.map(t=>({id:t,t:t,on:xo[ek(t)]!==false}));
   S.menu={...w.menu};S.inc={...w.inc};S.done={...w.done};S.ov={...w.ov};S.own={...w.own};
   S.order=JSON.parse(JSON.stringify(w.order||{}));
   S.soep={n:"",i:"",...w.soep};
-  S.recipes=RAW.recipes.map(r=>({...r}));
+  S.shops={};RAW.shops.forEach(o=>{S.shops[o.id]=o});
+  S.recipes=RAW.recipes.filter(r=>r.id!==XK).map(r=>({...r}));
   S.custom=RAW.items.map(o=>({...o})).sort((a,b)=>(a.o||0)-(b.o||0));
   S.titles=RAW.titles.map(o=>({...o})).sort((a,b)=>(a.o||0)-(b.o||0));
+  setTimeout(syncShopItems,0)
 }
 // Een scherm dat door andermans wijziging ververst, haalt nooit een veld weg waarin je net typt of sleept
 function refresh(){
@@ -352,11 +360,22 @@ function ings(soup){
   return[...m.entries()].map(([k,o])=>({k,t:fmt(o)})).sort((a,b)=>a.t.localeCompare(b.t,"nl"))
 }
 // alle items per sectie, met hun sleutel; gedeeld door het gekopieerde lijstje en de winkelmodus
+const extras=()=>S.xl.filter(o=>o.on!==false);
+function saveXL(){render();qw(()=>recCol.doc(XK).set({xl:S.xl.map(o=>({...o}))}))}
+function setXOn(id,on){if(!ok())return render();const o=S.xl.find(x=>x.id===id);if(o){o.on=on;saveXL()}}
+function setXT(id,v){if(!ok())return render();v=v.replace(/,/g," ").trim();const o=S.xl.find(x=>x.id===id);if(!o||!v||v===o.t)return render();o.t=v;saveXL()}
+function delX(id){if(!ok())return render();S.xl=S.xl.filter(x=>x.id!==id);saveXL()}
+function addX(){
+  const i=document.getElementById("xn"),v=i?i.value.replace(/,/g," ").trim():"";
+  if(!v)return;if(!ok())return render();
+  S.xl.push({id:uid(),t:v,on:true});saveXL();
+  const n=document.getElementById("xn");if(n)n.focus()
+}
 function secData(){
   const cu=s=>S.custom.filter(o=>o.s===s).map(o=>["c:"+o.id,o.t]);
   const r=[{h:"TE KOPEN",id:"main",a:L.map(o=>["l:"+o.k,ot("l:"+o.k,o.t)]).concat(cu("main"))}];
   if(LS.length)r.push({h:S.soep.n?S.soep.n.toUpperCase():"SOEP",id:"soep",a:LS.map(o=>["s:"+o.k,ot("s:"+o.k,o.t)])});
-  r.push({h:"NA TE KIJKEN",id:"extra",a:EXTRA.map(x=>["e:"+x,ot("e:"+x,x)])});
+  r.push({h:"WEKELIJKS NA TE KIJKEN",id:"extra",a:extras().map(o=>["e:"+o.id,ot("e:"+o.id,o.t)])});
   S.titles.forEach(T=>r.push({h:T.t.toUpperCase(),id:T.id,a:cu(T.id)}));
   return r
 }
@@ -372,13 +391,44 @@ function setShop(on){
   render();scrollTo(0,0)
 }
 function toggleShop(){if(shop){setShop(false)}else{tab="list";setShop(true)}}
+// Volgorde van de gekozen winkel: komt uit het tabblad "winkels" in de Google Sheet.
+// Daar staat per winkel elk item in een eigen cel, in de volgorde van de winkel.
+const nrm=s=>String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim();
+const iname=t=>{const p=parse(String(t).replace(/\btot x\b/gi,""));return p?p.n:""};
+function shopSort(a){
+  const d=S.shops[winkel];if(!d||!Array.isArray(d.o)||!d.o.length)return a;
+  const cells=d.o.map(nrm),pos=new Map();cells.forEach((c,i)=>{if(!pos.has(c))pos.set(c,i)});
+  const esc2=s=>s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+  const find=x=>{
+    const n=nrm(x[0].startsWith("l:")?x[0].slice(2).split("|")[0]:iname(x[1]));
+    if(pos.has(n))return pos.get(n);
+    // geen exacte treffer: beste cel die aan het begin van een woord in de tekst past
+    const t=nrm(x[1]);let best=-1,bl=0;
+    cells.forEach((c,i)=>{if(c&&c.length>bl&&new RegExp("(^|[^a-z0-9])"+esc2(c)).test(t)){best=i;bl=c.length}});
+    return best<0?1e9:best
+  };
+  return a.map((x,i)=>({x,i,p:find(x)})).sort((u,v)=>u.p-v.p||u.i-v.i).map(o=>o.x)
+}
+// Nieuwe items (uit gerechten, het lijstje of "wekelijks na te kijken") worden automatisch onderaan de winkelkolommen in de sheet gezet.
+const sentX=new Set();
+function syncShopItems(){
+  const ids=Object.keys(S.shops).filter(k=>k[0]!=="_");
+  if(!ids.length||ro||!db||!(conf.week&&conf.rec))return;
+  const known=new Set();ids.forEach(k=>(S.shops[k].o||[]).forEach(t=>known.add(nrm(t))));
+  const found=new Map();
+  const add=t=>{const n=iname(t);if(n){const k=nrm(n);if(!known.has(k)&&!sentX.has(k)&&!found.has(k))found.set(k,n)}};
+  S.recipes.forEach(r=>{if(r.i)String(r.i).split(",").forEach(add)});
+  S.xl.forEach(o=>add(o.t));S.custom.forEach(o=>add(o.t));
+  if(!found.size)return;
+  const names=[...found.values()].sort((a,b)=>a.localeCompare(b,"nl"));
+  found.forEach((v,k)=>sentX.add(k));
+  qw(()=>db.doc("winkels/_nieuw").set({n:names}))
+}
 function shopHtml(){
   const all=[];secData().forEach(s=>ordr(s.id,s.a).forEach(x=>all.push(x)));
-  const todo=all.filter(x=>!isDone(x[0])),got=all.filter(x=>isDone(x[0])&&!shopBase.has(ek(x[0])));
+  const todo=shopSort(all.filter(x=>!isDone(x[0]))),got=all.filter(x=>isDone(x[0])&&!shopBase.has(ek(x[0])));
   const row=x=>`<label class="row shoprow ${isDone(x[0])?"done":""}"><input type="checkbox" ${isDone(x[0])?"checked":""} onchange="tick(this.dataset.k,this.checked)" data-k="${esc(x[0])}"><span class="stx">${esc(x[1])}</span></label>`;
-  return`<button class="btn" data-ro-ok onclick="setShop(false)">Stop winkelmodus</button>`+
-    `<div class="wk" role="group" aria-label="Winkel">`+["Kontich","Mechelen"].map(w=>`<button data-ro-ok class="${w===winkel?"on":""}" aria-pressed="${w===winkel}" onclick="setWinkel('${w}')">${w}</button>`).join("")+`</div>`+
-    (todo.length||got.length?"":`<p class="ing">Alles is afgevinkt.</p>`)+
+  return(todo.length||got.length?"":`<p class="ing">Alles is afgevinkt.</p>`)+
     `<div class="sec">`+todo.concat(got).map(row).join("")+`</div>`
 }
 function listText(){return listSecs().map(s=>s.h+"\n"+s.i.map(x=>"• "+x).join("\n")).join("\n\n")}
@@ -507,7 +557,17 @@ document.addEventListener("pointermove",e=>{if(!drag)return;
   const r=o.getBoundingClientRect();drag.sec.insertBefore(drag.row,e.clientY<r.top+r.height/2?o:o.nextSibling)});
 function endDrag(){
   if(!drag)return;const{row,sec}=drag;row.classList.remove("drag");drag=null;
-  const id=sec.dataset.sec,arr=[...sec.querySelectorAll(".row")].map(r=>r.querySelector("input[type=checkbox]").dataset.k);
+  const id=sec.dataset.sec;
+  if(id==="xl"){
+    const ids=[...sec.querySelectorAll(".row input.it")].map(i=>i.dataset.id);
+    deferred=false;
+    if(!ok())return render();
+    S.xl.sort((a,b)=>ids.indexOf(a.id)-ids.indexOf(b.id));
+    // de vaste volgorde geldt weer in het lijstje van deze week
+    if((S.order.extra||[]).length){S.order.extra=[];wput({order:{extra:[]}})}
+    saveXL();return
+  }
+  const arr=[...sec.querySelectorAll(".row")].map(r=>r.querySelector("input[type=checkbox]").dataset.k);
   if(!ok()){deferred=false;render();return}
   S.order[id]=arr;wput({order:{[id]:arr}});
   if(deferred){deferred=false;refresh()}
@@ -544,13 +604,14 @@ function paintStatus(){const s=status(),e=document.getElementById("st");e.classN
 function lock(){document.querySelectorAll("#v input,#v select,#v button").forEach(el=>{if(!el.hasAttribute("data-ro-ok"))el.disabled=true})}
 
 function render(){
-  const T={menu:"Weekmenu",list:"Lijstje",rec:"Gerechten"};
-  document.getElementById("t").textContent=T[tab];
-  document.getElementById("nav").innerHTML=Object.keys(T).map(k=>`<button class="${k==tab?"on":""}" onclick="tab='${k}';render()">${T[k]}</button>`).join("");
+  const T={menu:"Weekmenu",list:"Lijstje",more:"Meer"},SUB={rec:"Gerechten",extra:"Wekelijks na te kijken"};
+  document.getElementById("t").textContent=tab=="more"&&sub?SUB[sub]:T[tab];
+  document.getElementById("nav").innerHTML=Object.keys(T).map(k=>`<button class="${k==tab?"on":""}" onclick="tab='${k}';sub=null;render();scrollTo(0,0)">${T[k]}</button>`).join("");
   paintStatus();
   if(shop)tab="list";
   document.documentElement.classList.toggle("shopping",shop&&!failed&&ready.week&&ready.rec);
-  const sb=document.getElementById("shb");sb.classList.toggle("on",shop);sb.setAttribute("aria-pressed",shop);
+  const sb=document.getElementById("shb");sb.hidden=tab!=="list";document.getElementById("syn").hidden=tab!=="menu";sb.setAttribute("aria-checked",shop);
+  const wb=document.getElementById("wkb");wb.hidden=!(shop&&tab==="list");wb.innerHTML=wb.hidden?"":["Kontich","Mechelen"].map(w=>`<button data-ro-ok class="${w===winkel?"on":""}" aria-pressed="${w===winkel}" onclick="setWinkel('${w}')">${w}</button>`).join("");
   const v=document.getElementById("v");
   if(failed){v.innerHTML=`<div class="card"><div class="day">Niet beschikbaar</div><p>${esc(failed)}</p></div>`;return}
   if(!ready.week||!ready.rec){
@@ -574,10 +635,19 @@ function render(){
       (L.length?"":`<p class="ing">Nog geen gerechten in het menu.</p>`)+
       sec("main",L.map(o=>["l:"+o.k,row(o.t,"l:"+o.k)]).concat(itemRows("main",row)))+addRow("main")+
       (LS.length?`<h2>${S.soep.n?esc(S.soep.n.toUpperCase()):"SOEP"}</h2>`+sec("soep",LS.map(o=>["s:"+o.k,row(o.t,"s:"+o.k)])):"")+
-      `<h2>NA TE KIJKEN</h2>`+sec("extra",EXTRA.map(t=>["e:"+t,row(t,"e:"+t)]))+customHtml(row)+`<div style="margin:26px 0 0"><button class="cat" onclick="addT()">VOEG EEN CATEGORIE TOE</button><div style="display:flex;gap:8px;margin:10px 0 0"><input type="text" id="ct" placeholder="soep, mealprep..." style="margin:0;font-size:15px;padding:10px" onkeydown="if(event.key==='Enter')addT()"><button class="btn" style="margin:0;padding:10px 14px" onclick="addT()">+</button></div></div>`;
+      `<h2>WEKELIJKS NA TE KIJKEN</h2>`+sec("extra",extras().map(o=>["e:"+o.id,row(o.t,"e:"+o.id)]))+customHtml(row)+`<div style="margin:26px 0 0"><button class="cat" onclick="addT()">VOEG EEN CATEGORIE TOE</button><div style="display:flex;gap:8px;margin:10px 0 0"><input type="text" id="ct" placeholder="soep, mealprep..." style="margin:0;font-size:15px;padding:10px" onkeydown="if(event.key==='Enter')addT()"><button class="btn" style="margin:0;padding:10px 14px" onclick="addT()">+</button></div></div>`;
+  }else if(tab=="more"&&!sub){
+    const nx=extras().length;
+    v.innerHTML=`<button class="mn" data-ro-ok onclick="sub='rec';render();scrollTo(0,0)"><span><b>Gerechten</b><small>Bekijk en beheer je gerechten en recepten</small></span><span class="ar">›</span></button>`+
+      `<button class="mn" data-ro-ok onclick="sub='extra';render();scrollTo(0,0)"><span><b>Wekelijks na te kijken</b><small>${nx} van ${S.xl.length} staan aan in het lijstje</small></span><span class="ar">›</span></button>`
+  }else if(tab=="more"&&sub=="extra"){
+    v.innerHTML=`<button class="back" data-ro-ok onclick="sub=null;render();scrollTo(0,0)">‹ Meer</button><div class="sec" data-sec="xl">`+
+      (S.xl.length?"":`<p class="ing">Nog geen items.</p>`)+
+      S.xl.map(o=>`<div class="row"><input type="checkbox" ${o.on===false?"":"checked"} data-id="${esc(o.id)}" onchange="setXOn(this.dataset.id,this.checked)"><input type="text" class="it" value="${esc(o.t)}" data-id="${esc(o.id)}" onchange="setXT(this.dataset.id,this.value)"><span class="dh" title="Verplaats">⠿</span><button class="x" onclick="delX(this.parentNode.querySelector('.it').dataset.id)" aria-label="Verwijderen">×</button></div>`).join("")+
+      `</div><div style="display:flex;gap:8px;margin:14px 0 4px"><input type="text" id="xn" placeholder="+ Item toevoegen" style="margin:0;font-size:15px;padding:10px" onkeydown="if(event.key==='Enter')addX()"><button class="btn" style="margin:0;padding:10px 14px" onclick="addX()">+</button></div></div>`
   }else{
     const rows=S.recipes.filter(r=>r.n&&r.n!=="Bestellen").sort(byName);
-    v.innerHTML=`<div class="card recs">`+(rows.length?rows.map(r=>{const o=openR===r.id;
+    v.innerHTML=`<button class="back" data-ro-ok onclick="sub=null;render();scrollTo(0,0)">‹ Meer</button><div class="card recs">`+(rows.length?rows.map(r=>{const o=openR===r.id;
       return`<div class="rr"><button class="rh ${o?"o":""}" data-ro-ok onclick="openR=${o?"null":`'${r.id}'`};render()"><span class="rn">${esc(r.n)}</span>${r.off?`<span class="tg">niet in keuzelijst</span>`:""}<span class="ch"></span></button>`+(o?`<div class="rb">
         <div class="lb">Ingrediënten</div><ul class="ing" style="margin:0;padding-left:20px">${ulHtml(r)}</ul>
         <label class="inc" style="justify-content:flex-start;text-align:left;margin-top:14px"><input type="checkbox" id="off-${r.id}" ${r.off?"":"checked"} onchange="setOff('${r.id}',!this.checked)">Toon in keuzelijst van weekmenu</label>
@@ -609,6 +679,7 @@ async function start(){
   wref.onSnapshot(s=>{RAW.week=s.exists?plain(s):null;got("week",s)},onErr);
   recCol.onSnapshot(q=>{RAW.recipes=q.docs.map(d=>({id:d.id,...plain(d)}));got("rec",q)},onErr);
   itemsCol.onSnapshot(q=>{RAW.items=q.docs.map(d=>({id:d.id,...plain(d)}));got("items",q)},onErr);
+  db.collection("winkels").onSnapshot(q=>{RAW.shops=q.docs.map(d=>({id:d.id,...plain(d)}));got("shops",q)},onErr);
   titlesCol.onSnapshot(q=>{RAW.titles=q.docs.map(d=>({id:d.id,...plain(d)}));got("titles",q)},onErr);
   setTimeout(()=>{if(!(conf.week&&conf.rec)){slow=true;refresh()}},10000)
 }

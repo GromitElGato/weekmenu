@@ -221,11 +221,81 @@ function seed_(s) {
   s.getRange(s.getLastRow() + 1, 1, rows.length, 2).setValues(rows);
 }
 
-// De pagina vraagt dit om de paar seconden. Zonder wijziging komt er bijna niets terug.
+// ---- Winkelroutes ---------------------------------------------------------
+// Tabblad "winkels" in deze Google Sheet: één kolom per winkel (kop = naam van de winkel, bv. Kontich).
+// Onder elke kop staan alle mogelijke items, één per cel, in de volgorde waarin je ze in die winkel tegenkomt.
+// Je kunt de cellen zelf verslepen. Nieuwe items uit de app komen automatisch onderaan elke kolom terecht.
+const WINKEL_SHEET = 'winkels';
+
+function winkelSheet_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let s = ss.getSheetByName(WINKEL_SHEET);
+  if (!s) {
+    try {
+      s = ss.insertSheet(WINKEL_SHEET);
+      s.getRange(1, 1, 1, 2).setValues([['Kontich', 'Mechelen']]).setFontWeight('bold');
+      s.setFrozenRows(1);
+      s.setColumnWidths(1, 2, 260);
+    } catch (e) { s = ss.getSheetByName(WINKEL_SHEET); }
+  }
+  return s;
+}
+
+function nrm_(t) {
+  return String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+}
+
+function winkels_() {
+  const s = winkelSheet_();
+  const docs = {};
+  let sig = '0';
+  if (s && s.getLastRow() >= 1 && s.getLastColumn() >= 1) {
+    const vals = s.getRange(1, 1, s.getLastRow(), s.getLastColumn()).getValues();
+    sig = String(Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, JSON.stringify(vals)))).replace(/[^A-Za-z0-9]/g, '').slice(0, 10);
+    for (let c = 0; c < vals[0].length; c++) {
+      const naam = String(vals[0][c]).trim();
+      if (!naam) continue;
+      const o = [];
+      for (let r = 1; r < vals.length; r++) {
+        const t = String(vals[r][c]).trim();
+        if (t) o.push(t);
+      }
+      docs['winkels/' + naam] = { o: o };
+    }
+  }
+  return { docs: docs, sig: sig };
+}
+
+// Voegt nieuwe items onderaan elke winkelkolom toe (alleen wat daar nog niet staat).
+function winkelAdd_(names) {
+  const s = winkelSheet_();
+  const lastCol = s.getLastColumn(), lastRow = Math.max(s.getLastRow(), 1);
+  if (lastCol < 1) return;
+  const vals = s.getRange(1, 1, lastRow, lastCol).getValues();
+  for (let c = 0; c < lastCol; c++) {
+    if (!String(vals[0][c]).trim()) continue;
+    const have = {};
+    let last = 1;
+    for (let r = 1; r < vals.length; r++) {
+      const t = String(vals[r][c]).trim();
+      if (t) { have[nrm_(t)] = true; last = r + 1; }
+    }
+    const add = [];
+    names.forEach(function (n) {
+      const t = String(n).trim(), k = nrm_(t);
+      if (t && !have[k]) { have[k] = true; add.push([t]); }
+    });
+    if (add.length) s.getRange(last + 1, c + 1, add.length, 1).setValues(add);
+  }
+}
+
+// De pagina vraagt dit bij het openen en via de sync-knop. Zonder wijziging komt er bijna niets terug.
+// Een wijziging in het tabblad "winkels" telt ook mee voor de versie.
 function api_dump(wk, clientV) {
   const cache = CacheService.getScriptCache();
   let v = cache.get('v');
-  if (v && clientV && v === clientV) return { same: true, v: v };
+  const w = winkels_();
+  if (v && clientV && (v + '.' + w.sig) === clientV) return { same: true, v: clientV };
   const s = sheet_();
   let rows = rows_(s);
   if (!hasRecipes_(rows)) {
@@ -246,14 +316,18 @@ function api_dump(wk, clientV) {
       try { docs[p] = JSON.parse(r[1]); } catch (e) {}
     }
   });
-  return { same: false, v: v, docs: docs };
+  Object.keys(w.docs).forEach(function (k) { docs[k] = w.docs[k]; });
+  return { same: false, v: v + '.' + w.sig, docs: docs };
 }
 
 // Schrijft een rij wijzigingen in één keer. ops: [{op:'set'|'update'|'delete', path, data}]
 function api_write(ops) {
+  const wops = ops.filter(function (o) { return String(o.path || '').indexOf('winkels/') === 0; });
+  ops = ops.filter(function (o) { return String(o.path || '').indexOf('winkels/') !== 0; });
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
+    wops.forEach(function (o) { if (o.data && Array.isArray(o.data.n)) winkelAdd_(o.data.n); });
     const s = sheet_();
     const rows = rows_(s);
     const idx = {};
