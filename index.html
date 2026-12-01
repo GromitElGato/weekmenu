@@ -53,6 +53,9 @@ select option.bl{color:#777}
 .btn.flash,.btn:active{transition:none;background:#000;color:#fff;transform:scale(.96);box-shadow:inset 0 0 0 2px var(--hl)}
 .hd .day{white-space:nowrap}
 .hd .inc{max-width:none;flex:1;min-width:0;justify-content:flex-end}
+.lk{position:relative;overflow:hidden;display:block;width:100%;margin:0 0 8px;padding:12px 14px;border:2px solid var(--bt);border-radius:999px;background:var(--bg);color:var(--bt);font:inherit;font-weight:700;font-size:15px;text-align:center;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.lk span{position:relative}.lk i{position:absolute;left:0;top:0;bottom:0;width:0;background:#e6e6e6}.lk.hold i{width:100%;transition:width 2s linear}
+.lk.open{background:#e6e6e6}.dh.off{opacity:.25;cursor:default}
 .dh{flex:none;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;padding:4px 2px;font-size:22px;line-height:1;color:var(--bm)}
 .row.drag{opacity:.65;background:rgba(255,255,255,.12);border-radius:10px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:54px}
@@ -253,6 +256,7 @@ const ZELF="Vul zelf iets in";
 
 // ---- gedeelde staat -------------------------------------------------------
 // Database: recipes/<id> (gedeeld door alle weken), weeks/<vrijdag> met subcollecties items en titles.
+let shopOpen=false,holdT=null;
 let tab="menu",sub=null,L=[],LS=[];
 let db=null,ro=false,failed="",msg="",slow=false,pend=0,chain=Promise.resolve(),deferred=false,showCopy="";
 let wref=null,recCol=null,itemsCol=null,titlesCol=null,tm=null,tR=null;
@@ -262,6 +266,8 @@ let shop=false,shopBase=new Set(); // winkelmodus: alleen op dit toestel, wordt 
 const SHK="weekmenu-shop";
 let winkel="Kontich"; // in welke winkel je bent: voorlopig alleen een aanduiding, nog zonder verdere functies
 try{const w=localStorage.getItem("weekmenu-winkel");if(w==="Kontich"||w==="Mechelen")winkel=w}catch(e){}
+function holdStart(e){const b=document.getElementById("lk");if(!b||holdT)return;b.classList.add("hold");holdT=setTimeout(()=>{holdT=null;shopOpen=true;if(navigator.vibrate)try{navigator.vibrate(30)}catch(_){}render()},2000)}
+function holdStop(){if(!holdT)return;clearTimeout(holdT);holdT=null;const b=document.getElementById("lk");if(b)b.classList.remove("hold");if(deferred){deferred=false;refresh()}}
 function setWinkel(w){winkel=w;try{localStorage.setItem("weekmenu-winkel",w)}catch(e){}render()}
 try{const j=JSON.parse(localStorage.getItem(SHK)||"null");if(j&&j.on){shop=true;shopBase=new Set(j.base||[]);tab="list"}}catch(e){}
 const ready={week:false,rec:false},conf={week:false,rec:false};
@@ -303,7 +309,7 @@ function refresh(){
   paintStatus();
   const a=document.activeElement,v=document.getElementById("v");
   const typing=!!(a&&a!==document.body&&v&&v.contains(a)&&((/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)&&a.type!=="checkbox")||a.isContentEditable));
-  if(drag||typing){deferred=true;return}
+  if(drag||typing||holdT){deferred=true;return}
   render()
 }
 document.addEventListener("focusout",()=>{if(deferred)setTimeout(()=>{deferred=false;refresh()},350)});
@@ -549,7 +555,7 @@ if(!GROEN){document.documentElement.classList.add("hc")}
 else{document.getElementById("hc").hidden=false;try{if(localStorage.getItem("weekmenu-hc")==="1"){document.documentElement.classList.add("hc");document.getElementById("hc").setAttribute("aria-pressed","true")}}catch(e){}}
 
 // ---- slepen in het lijstje -------------------------------------------------
-document.addEventListener("pointerdown",e=>{const h=e.target.closest&&e.target.closest(".dh");if(!h)return;const row=h.closest(".row");drag={row,sec:row.parentElement};row.classList.add("drag");try{h.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
+document.addEventListener("pointerdown",e=>{const h=e.target.closest&&e.target.closest(".dh");if(!h)return;if(h.classList.contains("off"))return;const row=h.closest(".row");drag={row,sec:row.parentElement};row.classList.add("drag");try{h.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
 document.addEventListener("pointermove",e=>{if(!drag)return;
   if(e.clientY>innerHeight-90)scrollBy(0,14);else if(e.clientY<90)scrollBy(0,-14);
   const el=document.elementFromPoint(e.clientX,e.clientY),o=el&&el.closest(".row");
@@ -611,6 +617,7 @@ function paintStatus(){const s=status(),e=document.getElementById("st");e.classN
 function lock(){document.querySelectorAll("#v input,#v select,#v button").forEach(el=>{if(!el.hasAttribute("data-ro-ok"))el.disabled=true})}
 
 function render(){
+  if(!(tab=="more"&&sub=="shop"))shopOpen=false;
   const T={menu:"Weekmenu",list:"Lijstje",more:"Meer"},SUB={rec:"Gerechten",extra:"Wekelijks na te kijken",shop:"Winkelvolgorde"};
   document.getElementById("t").textContent=tab=="more"&&sub?SUB[sub]:T[tab];
   document.getElementById("nav").innerHTML=Object.keys(T).map(k=>`<button class="${k==tab?"on":""}" onclick="tab='${k}';sub=null;render();scrollTo(0,0)">${T[k]}</button>`).join("");
@@ -652,8 +659,10 @@ function render(){
     const o=(S.shops[winkel]&&S.shops[winkel].o)||[];
     v.innerHTML=`<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px"><button class="back" data-ro-ok style="flex:none;background:none;border:0;padding:10px 0;font:inherit;font-weight:700;color:inherit" onclick="sub=null;render();scrollTo(0,0)">‹ Meer</button>`+
       `<div class="wk wkb" role="group" aria-label="Winkel" style="display:flex;margin:0;flex:none">`+["Kontich","Mechelen"].map(w=>`<button data-ro-ok class="${w===winkel?"on":""}" aria-pressed="${w===winkel}" onclick="setWinkel('${w}')">${w}</button>`).join("")+`</div></div>`+
+      (shopOpen?`<button class="lk open" data-ro-ok onclick="shopOpen=false;render()"><span>🔓 Slepen aan · tik om te vergrendelen</span></button>`
+        :`<button class="lk" id="lk" data-ro-ok oncontextmenu="return false" onpointerdown="holdStart(event)" onpointerup="holdStop()" onpointercancel="holdStop()" onpointerleave="holdStop()"><i></i><span>🔒 Houd 2 seconden ingedrukt om te ontgrendelen</span></button>`)+
       `<div class="sec" data-sec="so">`+(o.length?"":`<p class="ing">Nog geen items voor deze winkel in het tabblad "winkels".</p>`)+
-      o.map(t=>`<div class="row" data-t="${esc(t)}"><span class="stx" style="flex:1;min-width:0">${esc(t)}</span><span class="dh" title="Verplaats">⠿</span></div>`).join("")+`</div>`
+      o.map(t=>`<div class="row" data-t="${esc(t)}"><span class="stx" style="flex:1;min-width:0">${esc(t)}</span><span class="dh${shopOpen?"":" off"}" title="Verplaats">⠿</span></div>`).join("")+`</div>`
   }else if(tab=="more"&&sub=="extra"){
     v.innerHTML=`<button class="back" data-ro-ok onclick="sub=null;render();scrollTo(0,0)">‹ Meer</button><div class="sec" data-sec="xl">`+
       (S.xl.length?"":`<p class="ing">Nog geen items.</p>`)+
