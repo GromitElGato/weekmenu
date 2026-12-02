@@ -145,6 +145,16 @@ html.hc .btn{margin-top:10px}
 .back:active{background:#c8c8c8}
 /* recepten: grote, leesbare stappen tijdens het koken */
 .kk ul,.kk ol{margin:0;padding-left:22px;font-size:17px;line-height:1.5}.kk li{margin-bottom:8px}.kk ol li{padding-left:2px}.kk .lb{font-size:14px}
+.kcat{font-size:24px;font-weight:800;letter-spacing:.01em;margin:34px 0 8px;padding-bottom:8px;border-bottom:3px solid var(--hl)}
+.kcat+.card.recs{margin-top:0}
+.kfr .rh{font-size:17px;font-weight:600}
+#kfs{position:fixed;inset:0;z-index:100;background:#fff;color:#000;overflow:auto;-webkit-overflow-scrolling:touch;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);--fz:24px}
+#kfs .kh{position:sticky;top:0;background:#fff;border-bottom:2px solid #000;display:flex;align-items:center;gap:8px;padding:10px 14px}
+#kfs .kh b{flex:1;font-size:20px;line-height:1.2}
+#kfs .kh button{background:#ececec;color:#000;border:0;border-radius:999px;padding:10px 16px;font:inherit;font-size:15px;font-weight:700}
+#kfs .kc{max-width:760px;margin:0 auto;padding:18px 18px 60px;font-size:var(--fz);line-height:1.45}
+#kfs .kc h3{font-size:.7em;letter-spacing:.06em;text-transform:uppercase;margin:0 0 8px;padding-bottom:4px;border-bottom:2px solid #000}
+#kfs .kc ul,#kfs .kc ol{margin:0 0 26px;padding-left:1.3em}#kfs .kc li{margin-bottom:.5em}
 .kf textarea{margin:0 0 14px;resize:vertical;line-height:1.45}.kf input[type=text]{margin:0 0 14px}.kf .lb{margin-top:2px}
 .ka{display:flex;flex-wrap:wrap;gap:4px 0;margin-top:14px;align-items:center}.ka .btn{margin:0 8px 0 0}.ka .lnk{padding:0;margin-left:auto}
 </style>
@@ -697,6 +707,30 @@ function kReset(id){
   if(!ok())return;
   setRawK(id,null);render();qw(()=>recCol.doc(id).delete())
 }
+// volledig scherm tijdens het koken: eigen laag boven de app, scherm blijft aan waar de telefoon dat toelaat
+let kfsId=null,kfsZ=24,wl=null;
+function kfsDraw(){
+  const r=kookList().find(x=>x.id===kfsId),e=document.getElementById("kfs");if(!r||!e)return;
+  e.style.setProperty("--fz",kfsZ+"px");
+  e.innerHTML=`<div class="kh"><b>${esc(r.n)}</b><button aria-label="Kleiner" onclick="kfsSize(-2)">A−</button><button aria-label="Groter" onclick="kfsSize(2)">A+</button><button onclick="kfsClose()">✕ Sluiten</button></div>`+
+    `<div class="kc"><h3>Ingrediënten</h3><ul>${r.i.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><h3>Bereiding</h3><ol>${r.s.map(x=>`<li>${esc(x)}</li>`).join("")}</ol></div>`
+}
+function kfsSize(d){kfsZ=Math.max(16,Math.min(40,kfsZ+d));const e=document.getElementById("kfs");if(e)e.style.setProperty("--fz",kfsZ+"px")}
+async function kfsOpen(id){
+  kfsId=id;let e=document.getElementById("kfs");
+  if(!e){e=document.createElement("div");e.id="kfs";document.body.appendChild(e)}
+  document.body.style.overflow="hidden";kfsDraw();e.scrollTop=0;
+  try{if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen()}catch(x){}
+  try{if(navigator.wakeLock)wl=await navigator.wakeLock.request("screen")}catch(x){}
+}
+function kfsClose(){
+  const e=document.getElementById("kfs");if(e)e.remove();kfsId=null;document.body.style.overflow="";
+  try{if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen()}catch(x){}
+  try{if(wl){wl.release();wl=null}}catch(x){}
+}
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&kfsId)kfsClose()});
+document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement&&kfsId)kfsClose()});
+document.addEventListener("visibilitychange",async()=>{if(kfsId&&document.visibilityState==="visible"&&navigator.wakeLock){try{wl=await navigator.wakeLock.request("screen")}catch(x){}}});
 function kFormHtml(){
   const cats=[...new Set(kookList().map(r=>r.c))];
   return`<div class="card kf" id="kf"><div class="day" style="margin-bottom:12px">${kd.id?"Recept aanpassen":"Nieuw recept"}</div>`+
@@ -712,11 +746,11 @@ function kookHtml(){
   const cats=[...new Set(K.map(x=>x.c))];
   return`<button class="back" data-ro-ok onclick="closeSub()">‹ Terug</button>`+
     (K.length?"":`<p class="ing">Geen recepten gevonden.</p>`)+
-    cats.map(c=>`<h2>${esc(c.toUpperCase())}</h2><div class="card recs">`+
+    cats.map(c=>`<h2 class="kcat">${esc(c)}</h2><div class="card recs kfr">`+
       K.filter(x=>x.c===c).sort((a,b)=>a.n.localeCompare(b.n,"nl",{sensitivity:"base"})).map(r=>{const o=openK===r.id;
         return`<div class="rr"><button class="rh ${o?"o":""}" data-ro-ok onclick="openK=${o?"null":`'${r.id}'`};render()"><span class="rn">${esc(r.n)}</span><span class="ch"></span></button>`+
           (o?`<div class="rb kk"><div class="lb">Ingrediënten</div><ul>${r.i.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><div class="lb" style="margin-top:18px">Bereiding</div><ol>${r.s.map(x=>`<li>${esc(x)}</li>`).join("")}</ol>`+
-            `<div class="ka"><button class="btn" onclick="kForm(kookList().find(x=>x.id==='${r.id}'))">Aanpassen</button>`+
+            `<div class="ka"><button class="btn" data-ro-ok onclick="kfsOpen('${r.id}')">Volledig scherm</button><button class="btn" onclick="kForm(kookList().find(x=>x.id==='${r.id}'))">Aanpassen</button>`+
             (r.edited?`<button class="btn" onclick="kReset('${r.id}')">Herstel origineel</button>`:"")+
             `<button class="lnk" onclick="kDel('${r.id}')">${pendK===r.id?"Zeker? Tik nogmaals":"Recept verwijderen"}</button></div></div>`:"")+`</div>`}).join("")+`</div>`).join("")+
     `<div style="margin:18px 0 4px"><button class="btn" onclick="kForm(null)">+ Recept toevoegen</button></div>`
