@@ -1,890 +1,780 @@
 <!DOCTYPE html>
-<html lang="nl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=720, viewport-fit=cover, user-scalable=no">
-<meta name="theme-color" content="#fc4c02">
-<meta name="mobile-web-app-capable" content="yes">
+<html lang="nl" class="hc"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Weekmenu</title>
+<meta name="theme-color" content="#ffffff">
+<link rel="manifest" href="manifest.webmanifest?v=13">
+<link rel="icon" href="icon-192.png?v=13" type="image/png">
+<link rel="apple-touch-icon" href="icon-180.png?v=13">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="W-Sync">
-<link rel="manifest" href="manifest.webmanifest?v=3">
-<link rel="icon" type="image/png" href="icon-192.png?v=3">
-<link rel="apple-touch-icon" href="icon-192.png?v=3">
-<title>W-Sync</title>
+<meta name="apple-mobile-web-app-title" content="Weekmenu">
+<script src="config.js"></script>
+<script>try{if(localStorage.getItem("weekmenu-calm")==="1")document.documentElement.classList.add("calm")}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-  :root {
-    color-scheme: light;
-    --orange: #fc4c02; --fill: #ff9a5c; --green: #039c42; --inset: 14px; --ink: #111111; --paper: #ffffff;
-    --ok: #0b3d1c; --ok-bg: #dff5e5; --ok-line: #14692f;
-    --err: #6e0f09; --err-bg: #fde8e6; --err-line: #a8261d;
-  }
-  * { box-sizing: border-box; }
-  html, body { margin: 0; background-color: #ffc2a5; }
-  body {
-    color: var(--ink);
-    font: 26px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    padding-bottom: 240px;
-  }
-  body.kmv { padding-bottom: 240px; }
-  .top {
-    background: var(--orange); border-bottom: 8px solid var(--ink);
-    padding: calc(44px + env(safe-area-inset-top, 0px)) 24px 34px;
-    position: relative; overflow: hidden;
-  }
-  .topfill {
-    position: absolute; inset: 0; background: var(--green);
-    transform: scaleX(0); transform-origin: left center; pointer-events: none;
-  }
-  .top.holding .topfill { animation: hold 2s linear forwards; }
-  /* Tijdens het indrukken: tekst "Synchronisatie laden". Zwarte laag + witte laag die met dezelfde veeg
-     als het groen zichtbaar wordt, zodat de tekst pas wit wordt wanneer het groen hem raakt. */
-  .top.holding #lbl { visibility: hidden; }
-  .topwait {
-    display: none; position: absolute; inset: 0; z-index: 2; pointer-events: none;
-    padding: calc(44px + env(safe-area-inset-top, 0px)) 24px 34px;
-  }
-  .top.holding .topwait { display: block; }
-  .topwait.white h2 { color: #fff; }
-  .dots { margin-left: 0; }
-  .dots i {
-    display: inline-block; width: .24em; height: .24em; margin-left: .14em; border-radius: 50%;
-    background: currentColor; opacity: .25; animation: dot 1.2s ease-in-out infinite;
-  }
-  .dots i:nth-child(2) { animation-delay: .2s; }
-  .dots i:nth-child(3) { animation-delay: .4s; }
-  @keyframes dot { 0%, 60%, 100% { opacity: .25; transform: translateY(0); } 30% { opacity: 1; transform: translateY(-.14em); } }
-  .topwait.white { clip-path: inset(0 100% 0 0); }
-  .top.holding .topwait.white { animation: wipe 2s linear forwards; }
-  @keyframes wipe { to { clip-path: inset(0 0 0 0); } }
-  .topin { position: relative; z-index: 1; }
-  .topin { min-height: 100px; max-width: 632px; margin: 0 auto; display: flex; align-items: center; justify-content: flex-start; gap: 24px; padding: 0 calc(632px - var(--w, 632px) + var(--inset)) 0 var(--inset); }
-  h2 {
-    flex: none; margin: 0; white-space: nowrap;
-    font-size: 3.3rem; line-height: 1.02; font-weight: 900;
-    letter-spacing: -0.02em; color: var(--ink);
-  }
-  main { max-width: 680px; margin: 0 auto; padding: 32px 24px 0; }
+/* Weekmenu: één kolom met kaarten per dag, zwart-wit; recepten, menu en lijstje worden live gedeeld */
+:root{color-scheme:light;box-sizing:border-box;--bg:#fff;--bt:#000;--bm:#000;--bb:#000;--hl:#000;--card:#fff;--tx:#000;--mu:#000;--ac:#000;--acx:#fff;--bd:#000;--in:#000;--fo:#000;--warn:#000}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--bt);font:16px/1.45 "Nunito","Quicksand","Varela Round",ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:640px;margin:0 auto;padding:16px 14px 90px}
+h1{font-size:30px;font-weight:800;margin:4px 0 6px;color:var(--bt);letter-spacing:.01em}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#fff;border-top:1px solid var(--bb);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;padding:16px 4px;border:0;background:none;color:var(--bm);font:inherit;font-size:13px;line-height:1.3;font-weight:600}
+nav button.on{color:var(--hl);font-weight:800;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:16px;margin-bottom:14px;color:var(--tx);box-shadow:0 2px 10px rgba(0,0,0,.25)}.hd{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:0}summary{font-size:14px;color:var(--mu);margin-top:10px;cursor:pointer}
+.day{font-size:16px;font-weight:800;color:var(--ac)}
+select,input[type=text],input[type=date],textarea{width:100%;font:inherit;font-size:17px;padding:12px;border-radius:14px;border:1.5px solid var(--in);background:#fff;color:var(--tx);margin-top:4px}
+select:focus,input:focus,textarea:focus{outline:2px solid var(--fo);outline-offset:1px}
+select{-webkit-appearance:none;appearance:none;padding-right:44px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 9l7 7 7-7' fill='none' stroke='%23444' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 18px center;background-size:14px 14px}
+html.hc select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 9l7 7 7-7' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.ing{font-size:14px;line-height:1.5;color:var(--bm);margin-top:8px}
+.card .ing{color:var(--mu)}
+.btn{border:0;border-radius:999px;padding:13px 16px;font:inherit;font-weight:600;background:#e6e6e6;color:#000;margin:0 6px 8px 0}
+a.btn{display:inline-block;text-decoration:none}
+.card .btn{background:var(--ac);color:var(--acx)}
+.btn.alt,.card .btn.alt{background:none;color:#e6e6e6;border:1px solid #e6e6e6}
+.btn:disabled,select:disabled,input:disabled{opacity:.55}
+.row{display:flex;gap:14px;align-items:center;padding:10px 0;font-size:17px;border-bottom:1px solid var(--bb)}
+.row input[type=text].it{flex:1;min-width:0;width:auto;margin:0;padding:6px 0;border:0;border-radius:0;background:none;font:inherit;color:inherit}.row.done input[type=text].it{text-decoration:line-through;color:var(--bm)}
+.wk{display:flex;margin:6px 0 10px;border:2px solid var(--bt);border-radius:999px;overflow:hidden}.wk button{flex:1;border:0;background:var(--bg);color:var(--bt);font:inherit;font-weight:700;padding:12px 8px}.wk button.on{background:var(--bt);color:var(--bg)}
+.shoprow{cursor:pointer;padding:14px 0}.shoprow .stx{flex:1;min-width:0;font-size:19px}.shoprow.done .stx{text-decoration:line-through;color:var(--bm)}
+label.inc{display:flex;gap:6px;align-items:center;font-size:13px;font-weight:600;color:var(--mu);line-height:1.2;text-align:left}label.inc input{width:22px;height:22px}
+input[type=checkbox]{width:26px;height:26px;flex:none;accent-color:var(--ac)}
+.row input[type=checkbox]{accent-color:var(--hl)}
+h2{font-size:14px;color:var(--bt);font-weight:800;letter-spacing:.04em;margin:26px 0 2px;padding-bottom:6px;border-bottom:2px solid var(--hl)}
+.x{float:right;background:none;border:0;color:var(--bm);font-size:18px}
+.card .x{color:var(--mu)}
+select.leeg,select option.bl{color:#777}
+select option{color:#000}
+select option.bl{color:#777}
+.cat{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:2px solid var(--hl);color:var(--bm);font:inherit;font-size:14px;font-weight:800;letter-spacing:.04em;padding:12px 0 6px;margin:0}
+.btn{transition:background .15s,color .15s,transform .15s}
+.btn.flash,.btn:active{transition:none;background:#000;color:#fff;transform:scale(.96);box-shadow:inset 0 0 0 2px var(--hl)}
+.hd .day{white-space:nowrap}
+.hd .inc{max-width:none;flex:1;min-width:0;justify-content:flex-end}
+.lk{position:relative;overflow:hidden;display:block;width:100%;margin:0 0 8px;padding:12px 14px;border:2px solid var(--bt);border-radius:999px;background:var(--bg);color:var(--bt);font:inherit;font-weight:700;font-size:15px;text-align:center;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.lk span{position:relative}.lk i{position:absolute;left:0;top:0;bottom:0;width:0;background:#e6e6e6}.lk.hold i{width:100%;transition:width 2s linear}
+.lk.open{background:#e6e6e6}.dh.off{opacity:.25;cursor:default}
+.dh{flex:none;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;padding:4px 2px;font-size:22px;line-height:1;color:var(--bm)}
+.row.drag{opacity:.65;background:rgba(255,255,255,.12);border-radius:10px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:54px}
+.st{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--bm);margin:-8px 0 14px;min-height:20px}
+.st .dot{width:9px;height:9px;border-radius:50%;background:var(--hl);flex:none}
+.st.warn .dot{background:var(--warn)}
+.st:empty{display:none}
+input[type=checkbox]{-webkit-appearance:none;appearance:none;margin:0;display:inline-grid;place-content:center;background:#fff;border:2px solid var(--in);border-radius:7px}
+input[type=checkbox]:checked{background:var(--hl);border-color:var(--hl)}
+input[type=checkbox]:checked::after{content:"";width:6px;height:12px;border:solid #000;border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.row input[type=checkbox]{border-color:#fff}
+.row input[type=checkbox]:checked{border-color:var(--hl)}
+.card input[type=checkbox]:checked{background:var(--ac);border-color:var(--ac)}
+.card input[type=checkbox]:checked::after{border-color:#fff}
+html.hc input[type=checkbox]{border-color:#000}
+html.hc input[type=checkbox]:checked{background:#000}
+html.hc input[type=checkbox]:checked::after{border-color:#fff}
+.hcb{flex:none;position:relative;width:54px;height:30px;padding:0;margin:0;border-radius:999px;border:2px solid #fff;background:rgba(255,255,255,.2);transition:background .2s}
+.hcb::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s}
+html.hc{--bg:#fff;--bt:#000;--bm:#000;--bb:#000;--hl:#000;--card:#fff;--tx:#000;--mu:#000;--ac:#000;--acx:#fff;--bd:#000;--in:#000;--fo:#000;--warn:#000}
+html.hc .hcb{border-color:#000;background:#fff}
+html.hc .hcb::after{background:#000;transform:translateX(24px)}
+html.hc nav{background:#fff;border-top:2px solid #000}
+html.hc nav button{color:#000;font-weight:700}
+html.hc nav button.on{font-weight:800;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px}
+html.hc .card{border:0;border-bottom:1px solid #000;border-radius:0;box-shadow:none;margin-bottom:0;padding:14px 0!important}
+html.hc .card:last-of-type{border-bottom:0}
+html.hc .card .hd{align-items:flex-start}
+html.hc .card select,html.hc .card input[type=text]{margin-top:4px}
+html.hc .btn{margin-top:14px}
+html.hc select,html.hc input[type=text],html.hc input[type=date],html.hc textarea{border:2px solid #000;color:#000}
+html.hc .row input[type=text].it{border:0}
+html.hc ::placeholder{color:#000;opacity:.65}
+html.hc select option,html.hc select option.bl,html.hc select.leeg{color:#000}
+html.hc select.leeg{font-style:italic}
+html.hc .row{border-bottom:1px solid #000}
+html.hc .row.drag{background:rgba(0,0,0,.1)}
+html.hc .btn,html.hc .card .btn,html.hc .btn.alt,html.hc .card .btn.alt,html.hc .btn[title="Sluiten"]{background:#e6e6e6!important;color:#000!important;border:1px solid #9a9a9a}
+html.hc .btn.flash,html.hc .btn:active,html.hc .card .btn:active{background:#c8c8c8!important;color:#000!important;box-shadow:none}
+.card.recs{padding:1px 16px;margin-top:-5px}
+html.hc .card.recs{padding:7px 0!important}
+.rr{border-bottom:1px solid var(--bd)}.rr:last-child{border-bottom:0}
+.rh{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;padding:15px 0;font:inherit;font-size:17px;font-weight:700;color:var(--tx);text-align:left}
+.rn{flex:1}
+.tg{font-size:12px;font-weight:600;color:var(--mu);border:1px solid var(--bd);border-radius:99px;padding:2px 9px}
+.ch{flex:none;width:9px;height:9px;border:solid var(--mu);border-width:0 2px 2px 0;transform:rotate(45deg);margin:-4px 4px 0 0;transition:transform .15s}
+.rh.o .ch{transform:rotate(-135deg);margin-top:4px}
+.rb{padding:0 0 16px}
+.rb input[type=text]{margin:0 0 14px;font-weight:700}
+.lb{font-size:13px;font-weight:700;color:var(--mu);margin-bottom:6px}
+.lnk{display:block;background:none;border:0;color:var(--mu);font:inherit;font-size:14px;text-decoration:underline;padding:14px 0 0}
+.dsp{display:inline-block;min-width:70px;outline:none;border-bottom:1px dashed var(--in)}
+.ing li .x{margin-left:8px}
+.syn{flex:none;margin-left:auto;width:46px;height:46px;border-radius:50%;border:0;background:#2e9d4f;padding:0;display:grid;place-items:center;cursor:pointer}.syn svg{width:30px;height:30px;display:block}.syn.spin svg{animation:sp .8s linear infinite;transform-origin:50% 50%}.syn:active{background:#237a3d}@keyframes sp{to{transform:rotate(360deg)}}
+html.shopping .st,html.shopping nav{display:none!important}html.shopping .top h1{display:none}html.shopping main{padding-bottom:30px}
+*{touch-action:pan-x pan-y}
+.wkb{margin:0 0 0 auto;flex:none}.wkb button{padding:6px 9px;font-size:13px;white-space:nowrap}.wkb button.on{background:#2e9d4f;color:#fff}.wkb:not([hidden])+.shb{margin-left:0}
+.shb{margin-left:auto}.sw{display:flex;align-items:center;gap:8px;background:var(--bg);border:2px solid var(--bt);border-radius:999px;padding:0 6px 0 12px;height:35px;font:inherit;font-size:13px;white-space:nowrap;font-weight:700;color:var(--bt);text-align:left}.sw .tr{flex:none;position:relative;width:38px;height:22px;border-radius:11px;border:2px solid #000;background:#fff}.sw .kn{position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#d32f2f;transition:transform .15s,background .15s}.sw[aria-checked="true"] .kn{transform:translateX(16px);background:#2e9d4f}.shopsw{margin:0 0 14px}
+.mn{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:16px;margin-bottom:12px;box-shadow:0 2px 10px rgba(0,0,0,.25)}.mn b{display:block;font-size:18px}.mn small{display:block;font-size:13px;color:var(--mu);margin-top:2px;font-weight:600}.mn .ar{margin-left:auto;font-size:26px;color:var(--bm)}html.hc .mn{border:2px solid #000;box-shadow:none}.back{background:none;border:0;font:inherit;font-size:16px;font-weight:700;color:var(--hl);padding:4px 0 12px}
+.qrk{display:flex;justify-content:center;padding:72px 0 96px}.qrk img{image-rendering:pixelated;width:min(100%,340px);height:auto;display:block;background:#fff}
+[hidden]{display:none!important}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+/* ===== Rustig & organisch: warm papier, zachte salie, geen harde randen ===== */
+html.hc.calm{--bg:#f6f3ec;--bt:#2d2a26;--bm:#6f695f;--bb:#e7e1d5;--hl:#4f7352;--card:#fffdf9;--tx:#2d2a26;--mu:#7a746b;--ac:#5f7f61;--acx:#fff;--bd:#e7e1d5;--in:#e0d9ca;--fo:#5f7f61;--warn:#b5651d}
+html.hc.calm body{background:var(--bg);color:var(--bt)}
+html.hc.calm h1{font-size:28px;font-weight:700;letter-spacing:0}
+html.hc.calm nav{background:rgba(246,243,236,.98);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-top:1px solid var(--bb);padding-top:6px}
+html.hc.calm nav button{color:var(--mu);font-weight:600;font-size:13px;padding:10px 4px;margin:0 5px;border-radius:999px}
+html.hc.calm nav button.on{color:#35523a;font-weight:700;text-decoration:none;background:rgba(95,127,97,.16)}
+html.hc.calm .card{background:var(--card);border:0;border-radius:24px;box-shadow:0 1px 2px rgba(70,55,30,.05),0 8px 22px rgba(70,55,30,.06);margin-bottom:12px;padding:16px 18px!important}
+html.hc.calm .card:last-of-type{border-bottom:0}
+html.hc.calm .day{color:#3f5e43;font-weight:800}
+html.hc.calm .hd .day span{color:var(--mu)!important;font-weight:600!important}
+html.hc.calm select,html.hc.calm input[type=text],html.hc.calm input[type=date],html.hc.calm textarea{border:1.5px solid var(--in);background-color:#fbf8f1;color:var(--tx);border-radius:16px}
+html.hc.calm select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 9l7 7 7-7' fill='none' stroke='%237a746b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+html.hc.calm select.leeg{color:#9a9488;font-style:normal}
+html.hc.calm ::placeholder{color:#9a9488;opacity:1}
+html.hc.calm select:focus,html.hc.calm input:focus,html.hc.calm textarea:focus{outline:2px solid rgba(95,127,97,.45);border-color:var(--ac)}
+html.hc.calm .row input[type=text].it{border:0;background:none}
+html.hc.calm .btn,html.hc.calm .card .btn,html.hc.calm .btn.alt,html.hc.calm .card .btn.alt{background:rgba(95,127,97,.15)!important;color:#35523a!important;border:0;font-weight:700}
+html.hc.calm .btn.flash,html.hc.calm .btn:active,html.hc.calm .card .btn:active{background:rgba(95,127,97,.3)!important;color:#35523a!important}
+html.hc.calm .btn{margin-top:10px}
+html.hc.calm summary{color:var(--mu);font-weight:600}
+html.hc.calm .ing,html.hc.calm .card .ing{color:var(--mu)}
+html.hc.calm .row{border-bottom:1px solid #ece6da}
+html.hc.calm .row.drag{background:rgba(95,127,97,.12)}
+html.hc.calm input[type=checkbox]{border:2px solid #c9c1b0;border-radius:50%;background:#fff}
+html.hc.calm input[type=checkbox]:checked{background:var(--ac);border-color:var(--ac)}
+html.hc.calm input[type=checkbox]:checked::after{border-color:#fff}
+html.hc.calm .row input[type=checkbox],html.hc.calm .row input[type=checkbox]:checked{border-color:#c9c1b0}
+html.hc.calm .row input[type=checkbox]:checked{border-color:var(--ac)}
+html.hc.calm .row.done input[type=text].it,html.hc.calm .shoprow.done .stx{color:#a59e90}
+html.hc.calm h2,html.hc.calm .cat{font-size:12px;font-weight:800;letter-spacing:.1em;color:var(--mu);border-bottom:1px solid var(--bb);margin-top:28px}
+html.hc.calm .cat{margin-top:0}
+html.hc.calm .dh{color:#b7af9f}
+html.hc.calm .x,html.hc.calm .card .x{color:#a59e90}
+html.hc.calm .lnk{color:var(--mu)}
+html.hc.calm .back{color:#4f7352;font-weight:700}
+html.hc.calm .st{color:var(--mu)}
+html.hc.calm .st .dot{background:var(--ac)}html.hc.calm .st.warn .dot{background:var(--warn)}
+html.hc.calm .syn{background:var(--ac)}html.hc.calm .syn:active{background:#4c6a4e}
+html.hc.calm .sw{border:0;background:rgba(95,127,97,.14);color:#35523a;height:38px}
+html.hc.calm .sw .tr{border:0;background:#d6cfbf;width:40px;height:24px}
+html.hc.calm .sw .kn{background:#fff;top:3px;left:3px;width:18px;height:18px;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+html.hc.calm .sw[aria-checked="true"] .tr{background:var(--ac)}
+html.hc.calm .sw[aria-checked="true"] .kn{background:#fff;transform:translateX(16px)}
+html.hc.calm .wk{border:0;background:rgba(95,127,97,.14)}
+html.hc.calm .wk button{background:none;color:#35523a;font-weight:700}
+html.hc.calm .wk button.on,html.hc.calm .wkb button.on{background:var(--ac);color:#fff}
+html.hc.calm .mn{border:0;border-radius:24px;box-shadow:0 1px 2px rgba(70,55,30,.05),0 8px 22px rgba(70,55,30,.06)}
+html.hc.calm .mn .ar{color:#b7af9f}
+html.hc.calm .card.recs{padding:4px 18px!important}
+html.hc.calm .rr{border-bottom:1px solid #ece6da}
+html.hc.calm .tg{color:var(--mu);border-color:var(--bd)}
+html.hc.calm .ch{border-color:#b7af9f}
+html.hc.calm .lk{border:0;background:rgba(95,127,97,.14);color:#35523a}
+html.hc.calm .lk i{background:rgba(95,127,97,.35)}
+html.hc.calm .lk.open{background:rgba(95,127,97,.3)}
+html.hc.calm .shoprow{padding:16px 0}
+html.hc.calm .dsp{border-bottom-color:var(--in)}
 
-  .shoes { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; }
-  /* Schuifbalk altijd aanwezig op desktop, zodat de onderbalk nooit een paar pixels opschuift */
-  html { overflow-y: scroll; scrollbar-gutter: stable; }
-  html, body, button { touch-action: pan-x pan-y; -webkit-tap-highlight-color: transparent; }
-  html, body { overscroll-behavior: none; }
-  /* Past alles op één scherm, dan staat scrollen (en de bounce) helemaal uit */
-  @media (hover: none) { html.lock, html.lock body { overflow: hidden; } }
-  .shoe {
-    appearance: none; -webkit-appearance: none; text-align: left; cursor: pointer;
-    background: var(--paper); color: var(--ink);
-    border: 5px solid var(--ink); border-radius: 18px;
-    box-shadow: 0 7px 0 var(--ink);
-    padding: 24px 22px; font: inherit; font-weight: 900; font-size: 1.5rem;
-    line-height: 1.15; min-height: 104px; display: flex; align-items: center; gap: 22px;
-    width: var(--w, auto); max-width: 100%;
-    position: relative; overflow: hidden; isolation: isolate;
-    transition: transform .04s, box-shadow .04s, width .08s ease-out, background .04s;
-  }
-  .shoe > * { position: relative; z-index: 1; }
-  .shoe > .prog {
-    position: absolute; z-index: 0; left: 0; top: 0; bottom: 0; width: 0;
-    background: var(--fill); pointer-events: none;
-    transition: width .7s ease-out;
-  }
-  .shoe:active { transform: translateY(5px); box-shadow: 0 2px 0 var(--ink); background: var(--orange); }
-  .shoe .dot {
-    width: 38px; height: 38px; border-radius: 50%; flex: none;
-    border: 5px solid var(--ink); background: var(--paper);
-  }
-  .shoe[aria-checked="true"] { background: var(--orange); }
-  .shoe[aria-checked="true"] .dot {
-    background: radial-gradient(var(--ink) 0 42%, var(--paper) 46%);
-  }
-  .shoe .skm { margin-left: auto; padding-left: 20px; font-size: 1.3rem; font-weight: 900; white-space: nowrap; }
-  .shoe small { display: block; font-size: 1.05rem; font-weight: 700; margin-top: 2px; }
-  .shoe:focus-visible, .go:focus-visible { outline: 5px solid var(--orange); outline-offset: 4px; }
-  .skeleton { width: 100%; height: 104px; border-radius: 18px; border: 5px solid #e3e3e3; }
-
-  .bar {
-    position: fixed; z-index: 10; left: 0; right: 0; bottom: -4px; background: var(--orange);
-    border-top: 6px solid var(--ink);
-    padding: 22px 24px calc(26px + env(safe-area-inset-bottom, 0px));
-  }
-  .go {
-    display: block; width: 100%; max-width: 680px; margin: 0 auto;
-    border: 5px solid var(--ink); border-radius: 18px; padding: 0 16px; height: 104px; min-height: 104px;
-    position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center;
-    white-space: nowrap; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
-    background: var(--orange); color: var(--ink);
-    box-shadow: 0 7px 0 var(--ink);
-    font: inherit; font-weight: 900; font-size: 1.7rem; cursor: pointer;
-    text-transform: uppercase; letter-spacing: .05em;
-    transition: transform .08s, box-shadow .08s;
-  }
-  .barin { display: flex; align-items: stretch; gap: 16px; max-width: 632px; margin: 0 auto; padding-right: calc(632px - var(--w, 632px)); }
-  .barin .go { flex: 1; width: auto; margin: 0; min-width: 0; }
-  .sq {
-    flex: 0 0 104px; width: 104px; min-height: 104px; padding: 0; cursor: pointer;
-    display: grid; place-items: center;
-    background: var(--orange); border: 5px solid var(--ink); border-radius: 18px;
-    box-shadow: 0 7px 0 var(--ink); transition: transform .08s, box-shadow .08s;
-  }
-  .sq svg { width: 48px; height: 48px; display: block; }
-  .sq:active { transform: translateY(5px); box-shadow: 0 2px 0 var(--ink); }
-  .sq:focus-visible { outline: 5px solid var(--orange); outline-offset: 4px; }
-  .go:active:not([disabled]) { transform: translateY(5px); box-shadow: 0 2px 0 var(--ink); }
-  .go[disabled] { background: #d9d9d9; color: #555; box-shadow: 0 7px 0 #8a8a8a; border-color: #8a8a8a; cursor: default; }
-
-  /* Ronde synchroniseerknop naast de titel: vult van onder naar boven terwijl je indrukt */
-  .sync {
-    flex: none; margin-left: auto; position: relative; overflow: hidden; padding: 0; cursor: pointer;
-    width: 100px; height: 100px; border-radius: 50%;
-    display: grid; place-items: center;
-    background: var(--paper); color: var(--ink);
-    border: 4px solid var(--ink); box-shadow: 0 5px 0 var(--ink);
-    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
-    transition: transform .08s, box-shadow .08s;
-  }
-  @keyframes hold { to { transform: scaleX(1); } }
-  .sync .lbl { position: relative; display: grid; place-items: center; }
-  .sync svg { width: 66px; height: 66px; display: block; }
-  /* Tijdens het synchroniseren draait het icoon mee in de richting van de pijlen (tegen de klok in) */
-  .sync.busy .lbl { animation: rr .9s linear infinite; }
-  @keyframes rr { to { transform: rotate(-360deg); } }
-  .sync:active:not([disabled]) { transform: translateY(3px); box-shadow: 0 2px 0 var(--ink); }
-  .sync:focus-visible { outline: 5px solid var(--paper); outline-offset: 4px; }
-  .sync[disabled] { background: #d9d9d9; color: #555; box-shadow: 0 5px 0 #8a8a8a; border-color: #8a8a8a; cursor: default; }
-
-  .spin {
-    display: inline-block; flex: none; width: 26px; height: 26px; margin-right: 16px;
-    border-radius: 50%;
-    border: 5px solid currentColor; border-right-color: transparent;
-    animation: r .8s linear infinite;
-  }
-  @keyframes r { to { transform: rotate(360deg); } }
-  @media (prefers-reduced-motion: reduce) { .spin, .sync.busy .lbl { animation-duration: 2.5s; } .shoe { transition: none; } }
-
-  .status { margin-top: 34px; border-radius: 18px; padding: 22px 24px; display: none; font-size: 1.25rem; font-weight: 700; border: 5px solid; }
-  .status.show { display: block; }
-  .status.ok { background: var(--ok-bg); color: var(--ok); border-color: var(--ok-line); }
-  .status.err { background: var(--err-bg); color: var(--err); border-color: var(--err-line); }
-  .status strong { display: block; margin-bottom: 4px; font-size: 1.45rem; font-weight: 900; }
-  .last:empty { display: none; }
-  .last { display: inline-block; background: var(--paper); border: 4px solid var(--ink); border-radius: 14px; padding: 10px 16px; color: var(--ink); font-weight: 800; font-size: 1.1rem; margin-top: 28px; }
-
-  .intro { font-weight: 800; font-size: 1.3rem; margin: 0 0 22px; }
-  .field {
-    display: block; width: 100%; border: 5px solid var(--ink); border-radius: 18px;
-    padding: 24px 22px; font: inherit; font-weight: 800; font-size: 1.4rem;
-    background: var(--paper); color: var(--ink); margin-bottom: 26px;
-  }
-  .field:focus { outline: 5px solid var(--orange); outline-offset: 4px; }
-  .go.static { position: static; }
-  .walk {
-    background: var(--paper); border: 5px solid var(--ink); border-radius: 18px;
-    padding: 18px 20px; margin-bottom: 16px;
-    display: flex; align-items: center; justify-content: space-between; gap: 16px;
-  }
-  .walk .d { font-weight: 900; font-size: 1.3rem; line-height: 1.2; }
-  .walk .m { font-weight: 800; font-size: 1.15rem; margin-top: 6px; }
-  .walk .p { display: flex; align-items: center; gap: 7px; margin-top: 5px; font-weight: 700; font-size: 1.05rem; }
-  .walk .p svg { width: 13px; height: 17px; flex: none; display: block; }
-  .open {
-    flex: none; display: inline-flex; align-items: center; gap: 8px;
-    background: var(--orange); color: var(--ink); text-decoration: none;
-    border: 4px solid var(--ink); border-radius: 14px; padding: 10px 14px;
-    font-weight: 900; font-size: 1.05rem; text-transform: uppercase; letter-spacing: .04em;
-    box-shadow: 0 4px 0 var(--ink);
-  }
-  .open svg { width: 18px; height: 18px; display: block; }
-  .morerow { display: flex; justify-content: center; gap: 14px; margin-top: 8px; }
-  .open.more { display: flex; margin: 0; padding: 16px 26px; font: inherit; font-weight: 900; font-size: 1.15rem; text-transform: uppercase; letter-spacing: .04em; cursor: pointer; }
-  .open:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
-  .open:focus-visible { outline: 5px solid var(--orange); outline-offset: 4px; }
-  .open.more.up { padding: 16px 20px; }
-  .month {
-    display: inline-block; margin: 30px 0 14px; padding: 8px 18px;
-    background: var(--ink); color: #fff; border-radius: 12px;
-    font-weight: 900; font-size: 1.05rem; text-transform: uppercase; letter-spacing: .08em;
-  }
-  #walklist > .month:first-child { margin-top: 0; }
-  .tab {
-    flex: 1; min-width: 0; height: 104px; cursor: pointer;
-    background: var(--paper); color: var(--ink); border: 5px solid var(--ink); border-radius: 18px;
-    box-shadow: 0 7px 0 var(--ink); font: inherit; font-weight: 900; font-size: 1.35rem;
-    text-transform: uppercase; letter-spacing: .04em; transition: transform .08s, box-shadow .08s;
-  }
-  .tabsq { flex: 0 0 104px; width: 104px; padding: 0; display: grid; place-items: center; }
-  .tabsq svg { width: 48px; height: 48px; display: block; }
-  .ystat {
-    background: var(--paper); border: 5px solid var(--ink); border-radius: 18px;
-    padding: 18px 20px; margin-bottom: 16px; position: relative; overflow: hidden;
-  }
-  .ystat .bar2 { position: absolute; left: 0; top: 0; bottom: 0; background: var(--fill); }
-  .ystat .row { position: relative; display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
-  .ystat .y { font-weight: 900; font-size: 1.6rem; }
-  .ystat .k { font-weight: 900; font-size: 1.6rem; }
-  .ystat .n { position: relative; font-weight: 700; font-size: 1.05rem; margin-top: 4px; }
-  .tab[aria-selected="true"] { background: var(--fill); }
-  .tab:active { transform: translateY(5px); box-shadow: 0 2px 0 var(--ink); }
-  .tab:focus-visible { outline: 5px solid var(--orange); outline-offset: 4px; }
-  .mnav {
-    display: flex; align-items: stretch; margin-bottom: 26px; overflow: hidden;
-    background: var(--ink); color: #fff; border: 5px solid var(--ink); border-radius: 18px;
-    box-shadow: 0 7px 0 var(--ink);
-  }
-  .mnav .arr {
-    flex: 0 0 96px; min-height: 88px; display: grid; place-items: center; padding: 0;
-    background: none; border: 0; color: #fff; cursor: pointer;
-  }
-  .mnav .arr { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-  .mnav .arr svg { width: 40px; height: 40px; display: block; }
-  .mnav .arr:active:not([disabled]) { background: #333; }
-  .mnav .arr[disabled] { opacity: .3; cursor: default; }
-  .mnav .arr:focus-visible { outline: 5px solid var(--orange); outline-offset: -5px; }
-  .mt {
-    flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; text-align: center;
-    padding: 8px 4px; font-weight: 900; font-size: 2.1rem; text-transform: capitalize;
-  }
-  .mt { gap: 8px; }
-  .msel {
-    -webkit-appearance: none; appearance: none; color: #fff; border: 3px solid rgba(255,255,255,.35); border-radius: 12px;
-    background-color: rgba(255,255,255,.14);
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 9l7 7 7-7'/%3E%3C/svg%3E");
-    background-repeat: no-repeat; background-position: right 8px center; background-size: 20px 20px;
-    font: inherit; font-weight: 900; font-size: 1.9rem; text-transform: capitalize; text-align: left;
-    padding: 6px 34px 6px 12px; margin: 0; cursor: pointer; min-width: 0;
-  }
-  .msel option { color: #000; background: #fff; font-size: 1.2rem; text-transform: capitalize; }
-  .msel:active { background: #333; }
-  .msel:focus-visible { outline: 5px solid var(--orange); outline-offset: -2px; }
-  .empty { font-weight: 800; font-size: 1.2rem; text-align: center; padding: 20px 0; }
-  [hidden] { display: none !important; }
+html.hc.calm .mn .sw{margin-left:auto;flex:none;height:34px;padding:0 6px}
+.mn .sw{margin-left:auto;flex:none;padding:0 6px;height:35px}
 </style>
-</head>
-<body>
-<header class="top" id="top">
-  <span class="topfill"></span>
-  <div class="topin">
-    <h2 id="lbl">Kies je schoenen.</h2>
-    <button class="sync" id="go" type="button" disabled aria-label="Synchroniseren (houd 2 seconden ingedrukt)"><span class="lbl" id="golbl"></span></button>
-  </div>
-  <div class="topwait" aria-hidden="true"><div class="topin"><h2>Synchronisatie<br>laden<span class="dots"><i></i><i></i><i></i></span></h2></div></div>
-  <div class="topwait white" aria-hidden="true"><div class="topin"><h2>Synchronisatie<br>laden<span class="dots"><i></i><i></i><i></i></span></h2></div></div>
-</header>
-<main>
-  <div id="setup" hidden>
-    <p class="intro" id="setupMsg">Voer één keer je sleutel in.</p>
-    <input class="field" id="keyInput" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Sleutel">
-    <button class="go static" id="saveKey">Opslaan</button>
-  </div>
-
-  <div id="appview">
-    <div class="shoes" id="shoes" role="radiogroup" aria-labelledby="lbl">
-      <div class="skeleton"></div><div class="skeleton"></div>
-    </div>
-    <div class="status" id="status" role="status" aria-live="polite"></div>
-    <div class="last" id="last"></div>
-  </div>
-
-  <div id="walkview" hidden>
-    <div class="mnav">
-      <button class="arr" id="mnewer" type="button" aria-label="Volgende maand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></button>
-      <div class="mt"><select class="msel" id="msel" aria-label="Maand"></select><select class="msel" id="ysel" aria-label="Jaar"></select></div>
-      <button class="arr" id="molder" type="button" aria-label="Vorige maand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"/></svg></button>
-    </div>
-    <div id="walklist"></div>
-    <div class="status" id="walkstatus" role="status" aria-live="polite"></div>
-  </div>
-
-  <div id="statsview" hidden>
-    <div id="statslist"></div>
-  </div>
-</main>
-
-<div class="bar" id="bar">
-  <div class="barin">
-    <button class="tab" id="tabShoes" type="button" aria-selected="true">Schoenen</button>
-    <button class="tab" id="tabWalks" type="button" aria-selected="false">Wandelingen</button>
-    <button class="tab tabsq" id="tabStats" type="button" aria-selected="false" aria-label="Statistieken"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="2" y="11" width="5.5" height="10" rx="1.6"/><rect x="9.25" y="2" width="5.5" height="19" rx="1.6"/><rect x="16.5" y="7" width="5.5" height="14" rx="1.6"/></svg></button>
-  </div>
-</div>
-
+</head><body>
 <script>
-  // Adres van je Apps Script-webapp (de "motor" op de achtergrond)
-  var API_URL = 'https://script.google.com/macros/s/AKfycbwc6hIYAZ_qDrTggeKxDIYJm4pqfmDHxaqtdZHnVvny5TQh0vAZuKe3VK7FiVLIjvl8wA/exec';
-
-  var FALLBACK_SHOES = ['BLANCO'];
-  var selected = null;
-  var busy = false;
-  var cooldown = false;
-  var key = '';
-  var $ = function (id) { return document.getElementById(id); };
-  var SHOE_MAX_KM = 1500; // balk is vol bij 1500 km
-  var SYNC_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.9-3M4 4v4.5h4.5M4 13a8 8 0 0 0 14.9 3M20 20v-4.5h-4.5"/></svg>';
-  $('golbl').innerHTML = SYNC_ICON;
-
-  function store(k, v) {
-    try {
-      if (v === undefined) return localStorage.getItem(k);
-      if (v === null) { localStorage.removeItem(k); return null; }
-      localStorage.setItem(k, v);
-    } catch (e) { return null; }
-  }
-
-  function api(params) {
-    params.key = key;
-    var q = Object.keys(params).map(function (k) {
-      return encodeURIComponent(k) + '=' + encodeURIComponent(params[k]);
-    }).join('&');
-    var ctrl = new AbortController();
-    var timer = setTimeout(function () { ctrl.abort(); }, 45000);
-    return fetch(API_URL + '?' + q, { redirect: 'follow', signal: ctrl.signal })
-      .then(function (r) { return r.json(); })
-      .then(function (res) { clearTimeout(timer); return res; })
-      .catch(function (e) {
-        clearTimeout(timer);
-        if (e && e.name === 'AbortError') throw new Error('Geen antwoord. Probeer het opnieuw.');
-        throw new Error('Geen verbinding. Controleer je internet en probeer opnieuw.');
-      });
-  }
-
-  // ---------- weergave ----------
-  function showSetup(msg) {
-    $('lbl').textContent = 'Sleutel.';
-    $('setupMsg').textContent = msg || 'Voer één keer je sleutel in.';
-    $('setup').hidden = false;
-    $('appview').hidden = true;
-    $('walkview').hidden = true;
-    $('statsview').hidden = true;
-    $('bar').hidden = true;
-    $('go').hidden = true;
-  }
-
-  var tab = 'shoes';
-  function setTab(t) {
-    tab = t;
-    $('lbl').textContent = t === 'shoes' ? 'Kies je schoenen.' : t === 'walks' ? 'Wandelingen.' : 'Statistieken.';
-    $('appview').hidden = t !== 'shoes';
-    $('bar').hidden = false;
-    $('walkview').hidden = t !== 'walks';
-    $('statsview').hidden = t !== 'stats';
-    $('go').hidden = t !== 'shoes';
-    if (t === 'shoes' && $('shoes').querySelector('.shoe')) measure();
-    $('tabShoes').setAttribute('aria-selected', t === 'shoes');
-    $('tabWalks').setAttribute('aria-selected', t === 'walks');
-    $('tabStats').setAttribute('aria-selected', t === 'stats');
-    document.body.classList.toggle('kmv', t !== 'shoes');
-    if (t === 'walks') { viewIdx = curIdx(); loadWalks(); }
-    if (t === 'stats') loadWalks();
-  }
-
-  // Past alles op één scherm, dan staat scrollen (en de bounce) helemaal uit.
-  function fitScroll() {
-    var de = document.documentElement;
-    de.classList.remove('lock');
-    if (de.scrollHeight <= window.innerHeight + 1) de.classList.add('lock');
-  }
-  if (window.ResizeObserver) new ResizeObserver(fitScroll).observe(document.body);
-  window.addEventListener('resize', fitScroll);
-  fitScroll();
-
-
-  function showApp() {
-    $('setup').hidden = true;
-    setTab(tab);
-  }
-
-  function resetKey(msg) {
-    store('key', null);
-    key = '';
-    $('keyInput').value = '';
-    showSetup(msg);
-  }
-
-  function renderShoes(list) {
-    var box = $('shoes');
-    box.innerHTML = '';
-    // BLANCO staat altijd onderaan.
-    var isB = function (n) { return String(n).trim().toUpperCase() === 'BLANCO'; };
-    list = list.filter(function (n) { return !isB(n); }).concat(list.filter(isB));
-    // Standaard niets gekozen; een keuze die je net gemaakt hebt blijft staan als de lijst ververst.
-    if (list.indexOf(selected) < 0) selected = null;
-    list.forEach(function (name) {
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'shoe';
-      b.setAttribute('role', 'radio');
-      b.setAttribute('aria-checked', name === selected);
-      var prog = document.createElement('span'); prog.className = 'prog';
-      prog.setAttribute('data-shoe', name); prog.style.width = pctFor(name) + '%';
-      b.appendChild(prog);
-      var dot = document.createElement('span'); dot.className = 'dot';
-      var txt = document.createElement('span'); txt.textContent = name;
-      b.appendChild(dot); b.appendChild(txt);
-      var skm = document.createElement('span'); skm.className = 'skm';
-      skm.setAttribute('data-shoe', name); skm.textContent = kmText(name);
-      b.appendChild(skm);
-      if (String(name).trim().toUpperCase() === 'BLANCO') {
-        var hint = document.createElement('small');
-        hint.textContent = 'telt niet mee';
-        txt.appendChild(hint);
-      }
-      b.onclick = function () {
-        if (busy) return;
-        selected = name;
-        Array.prototype.forEach.call(box.children, function (c) {
-          c.setAttribute('aria-checked', c === b);
-        });
-        $('go').disabled = cooldown;
-      };
-      box.appendChild(b);
-    });
-    $('go').disabled = cooldown || !selected;
-    measure();
-  }
-
-  // Alle tegels even breed als de langste naam; de gekozen tegel rekt uit naar volle breedte.
-  function measure() {
-    var box = $('shoes'), root = document.documentElement;
-    var prevW = root.style.getPropertyValue('--w');
-    root.style.removeProperty('--w');
-    var max = 0;
-    Array.prototype.forEach.call(box.querySelectorAll('.shoe'), function (b) {
-      var prev = b.style.width;
-      b.style.transition = 'none';
-      b.style.width = 'auto';
-      max = Math.max(max, Math.ceil(b.getBoundingClientRect().width));
-      b.style.width = prev;
-      void b.offsetWidth;
-      b.style.transition = '';
-    });
-    if (max) {
-      // Breed genoeg voor de titel + sync-knop, zodat de knop precies tot het einde van de balken loopt
-      var probe = document.createElement('h2');
-      probe.textContent = 'Kies je schoenen.';
-      probe.style.cssText = 'position:absolute;visibility:hidden;left:0;top:0;flex:none';
-      document.querySelector('.topin').appendChild(probe);
-      var headMin = Math.ceil(probe.getBoundingClientRect().width) + 24 + 100 + 2 * 14;
-      probe.remove();
-      var wv = Math.min(632, Math.max(max, headMin)) + 'px';
-      root.style.setProperty('--w', wv);
-      store('w', wv);
-    } else if (prevW) {
-      // Tab Schoenen is verborgen (alles meet 0): oude waarde terugzetten, anders verspringt de onderbalk.
-      root.style.setProperty('--w', prevW);
-    }
-  }
-  window.addEventListener('resize', function () {
-    if ($('shoes').querySelector('.shoe')) measure();
-  });
-
-  function show(type, title, msg) {
-    var s = $('status');
-    s.className = 'status show ' + type;
-    s.innerHTML = '';
-    var t = document.createElement('strong'); t.textContent = title;
-    s.appendChild(t);
-    if (msg) s.appendChild(document.createTextNode(msg));
-  }
-
-  function showLast() {
-    var t = store('last');
-    $('last').textContent = t ? 'Laatste synchronisatie: ' + t : '';
-  }
-
-  // ---------- kilometers ----------
-  function fmtKm(n) {
-    return n.toLocaleString('nl-NL', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' km';
-  }
-
-  var kmMap = {};
-  function kmText(name) {
-    if (name === 'BLANCO' || kmMap[name] === undefined) return '';
-    return fmtKm(kmMap[name]);
-  }
-  function pctFor(name) {
-    var km = (name === 'BLANCO' ? 0 : Number(kmMap[name])) || 0;
-    return Math.max(0, Math.min(100, km / SHOE_MAX_KM * 100));
-  }
-  function updateShoeKm() {
-    Array.prototype.forEach.call(document.querySelectorAll('.skm'), function (el) {
-      el.textContent = kmText(el.getAttribute('data-shoe'));
-    });
-    Array.prototype.forEach.call(document.querySelectorAll('.prog'), function (el) {
-      el.style.width = pctFor(el.getAttribute('data-shoe')) + '%';
-    });
-    measure();
-  }
-  function setKmMap(list) {
-    kmMap = {};
-    (list || []).forEach(function (x) { kmMap[x.n] = Number(x.km) || 0; });
-  }
-
-  // ---------- wandelingen ----------
-  var walkData = [], viewIdx = 0; // viewIdx = jaar * 12 + maand (0-11) van de getoonde maand
-  function monthIdx(y, m) { return y * 12 + m; }
-  function curIdx() { var n = new Date(); return monthIdx(n.getFullYear(), n.getMonth()); }
-
-  function parseWalk(str) {
-    var m = /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?/.exec(str || '');
-    if (!m) return null;
-    var hasTime = m[4] !== undefined && !(m[4] === '00' && m[5] === '00');
-    return { date: new Date(+m[1], +m[2] - 1, +m[3]), time: hasTime ? m[4] + ':' + m[5] : '' };
-  }
-
-  function linkInfo(u) {
-    if (!/^https?:\/\//i.test(u || '')) return null;
-    var h = '';
-    try { h = new URL(u).hostname.toLowerCase(); } catch (e) { return null; }
-    return { u: u, n: h.indexOf('strava') >= 0 ? 'Strava' : h.indexOf('garmin') >= 0 ? 'Garmin' : 'Link' };
-  }
-
-  // Op Android opent een gewone Strava-link in de browser. Met een intent-link opent de Strava-app,
-  // en valt het toestel terug op de gewone webpagina als de app niet geïnstalleerd is.
-  function stravaAppLink(u) {
-    var m = /strava\.com\/(?:[a-z]{2}(?:-[A-Za-z]{2})?\/)?activities\/(\d+)/i.exec(u || '');
-    if (!m || !/Android/i.test(navigator.userAgent)) return null;
-    return 'intent://activities/' + m[1] + '#Intent;scheme=strava;package=com.strava;S.browser_fallback_url=' +
-      encodeURIComponent(u) + ';end';
-  }
-
-  // Garmin noemt een wandeling meestal "<plaats> Wandelen": haal het soort activiteit eraf, dan blijft de plaats over.
-  function placeFrom(name) {
-    var raw = String(name || '').trim();
-    // Generieke namen ("Ochtendwandeling", "Morning Walk", "Avondwandeling") bevatten geen plaats.
-    if (/^(ochtend|voormiddag|middag|namiddag|avond|nacht|lunch|morning|afternoon|evening|night)[\s\-]*(wandeling|wandelen|walk|hike|hiking)?$/i.test(raw)) return '';
-    // Eén samengesteld woord als "Kerstwandeling" is ook geen plaats.
-    if (/^\S+(wandeling|wandelen)$/i.test(raw)) return '';
-    var t = raw
-      .replace(/\b(wandelen|wandeling|walking|walk|hiking|hike|lopen)\b/gi, '')
-      .replace(/^[\s\-\u2013\u2014\u00B7,:]+|[\s\-\u2013\u2014\u00B7,:]+$/g, '')
-      .replace(/\s{2,}/g, ' ');
-    return t.length > 1 && t.length <= 40 ? t : '';
-  }
-
-  function walkCard(w) {
-    var pw = parseWalk(w.d);
-    if (!pw) return null;
-    var card = document.createElement('div'); card.className = 'walk';
-    var left = document.createElement('div');
-    var d = document.createElement('div'); d.className = 'd';
-    d.textContent = pw.date.toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-    var m = document.createElement('div'); m.className = 'm';
-    var km = (Number(w.m) / 1000).toLocaleString('nl-NL', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' km';
-    m.textContent = (pw.time ? pw.time + ' \u00B7 ' : '') + km;
-    left.appendChild(d); left.appendChild(m);
-    // Eerst de plaats uit kolom "Plaats" van de sheet, anders afgeleid uit de naam; "-" betekent: geen plaats
-    var place = (w.p && w.p !== '-') ? w.p : placeFrom(w.n);
-    if (place) {
-      var pl = document.createElement('div'); pl.className = 'p';
-      var ns0 = 'http://www.w3.org/2000/svg';
-      var pin = document.createElementNS(ns0, 'svg');
-      pin.setAttribute('viewBox', '0 0 24 32'); pin.setAttribute('fill', '#111'); pin.setAttribute('aria-hidden', 'true');
-      var pp = document.createElementNS(ns0, 'path');
-      pp.setAttribute('d', 'M12 0C5.4 0 0 5.4 0 12c0 9 12 20 12 20s12-11 12-20C24 5.4 18.6 0 12 0zm0 17a5 5 0 1 1 0-10 5 5 0 0 1 0 10z');
-      pp.setAttribute('fill-rule', 'evenodd');
-      pin.appendChild(pp); pl.appendChild(pin);
-      var pt = document.createElement('span'); pt.textContent = place; pl.appendChild(pt);
-      left.appendChild(pl);
-    }
-    card.appendChild(left);
-
-    var li = linkInfo(w.u);
-    if (li) {
-      var a = document.createElement('a');
-      var appHref = li.n === 'Strava' ? stravaAppLink(li.u) : null;
-      a.className = 'open'; a.href = appHref || li.u;
-      if (!appHref) { a.target = '_blank'; a.rel = 'noopener'; }
-      a.setAttribute('aria-label', 'Open wandeling');
-      a.appendChild(document.createTextNode('Open'));
-      var ns = 'http://www.w3.org/2000/svg';
-      var svg = document.createElementNS(ns, 'svg');
-      svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('fill', 'none'); svg.setAttribute('stroke', '#111');
-      svg.setAttribute('stroke-width', '4'); svg.setAttribute('stroke-linecap', 'round'); svg.setAttribute('stroke-linejoin', 'round');
-      svg.setAttribute('aria-hidden', 'true');
-      var path = document.createElementNS(ns, 'path'); path.setAttribute('d', 'M7 17L17 7M8 7h9v9');
-      svg.appendChild(path); a.appendChild(svg); card.appendChild(a);
-    }
-    return card;
-  }
-
-  function renderWalks() {
-    var box = $('walklist'); box.innerHTML = '';
-    var cur = curIdx(), oldest = cur;
-    walkData.forEach(function (w) {
-      var p = parseWalk(w.d);
-      if (p) oldest = Math.min(oldest, monthIdx(p.date.getFullYear(), p.date.getMonth()));
-    });
-    viewIdx = Math.min(Math.max(viewIdx, oldest), cur);
-    var oy = Math.floor(oldest / 12), cy = Math.floor(cur / 12), vy = Math.floor(viewIdx / 12), vm = viewIdx % 12;
-    var ys = $('ysel'), ms = $('msel');
-    ys.innerHTML = '';
-    for (var y = cy; y >= oy; y--) {
-      var yo = document.createElement('option'); yo.value = y; yo.textContent = y; ys.appendChild(yo);
-    }
-    ys.value = vy;
-    if (!ms.options.length) {
-      for (var m = 0; m < 12; m++) {
-        var mo = document.createElement('option'); mo.value = m;
-        mo.textContent = new Date(2000, m, 1).toLocaleDateString('nl-NL', { month: 'long' });
-        ms.appendChild(mo);
-      }
-    }
-    for (var k = 0; k < 12; k++) ms.options[k].disabled = monthIdx(vy, k) < oldest || monthIdx(vy, k) > cur;
-    ms.value = vm;
-    $('molder').disabled = viewIdx <= oldest;
-    $('mnewer').disabled = viewIdx >= cur;
-    var shown = 0, list = [];
-    walkData.forEach(function (w) {
-      var pw = parseWalk(w.d);
-      if (pw && monthIdx(pw.date.getFullYear(), pw.date.getMonth()) === viewIdx) list.push(w);
-    });
-    // walkData staat van recent naar oud. Altijd tonen van oud naar recent.
-    list.reverse();
-    list.forEach(function (w) {
-      var c = walkCard(w);
-      if (c) { box.appendChild(c); shown++; }
-    });
-    if (!shown) {
-      var e = document.createElement('div'); e.className = 'empty';
-      e.textContent = 'Geen wandelingen in deze maand.';
-      box.appendChild(e);
-    }
-  }
-
-  function renderStats() {
-    var box = $('statslist'); box.innerHTML = '';
-    var sum = {}, cnt = {}, cy = new Date().getFullYear(), oy = cy;
-    walkData.forEach(function (w) {
-      var p = parseWalk(w.d); if (!p) return;
-      var y = p.date.getFullYear();
-      sum[y] = (sum[y] || 0) + (Number(w.m) || 0) / 1000;
-      cnt[y] = (cnt[y] || 0) + 1;
-      oy = Math.min(oy, y);
-    });
-    var max = 0;
-    for (var y = oy; y <= cy; y++) max = Math.max(max, sum[y] || 0);
-    if (!walkData.length) {
-      var e = document.createElement('div'); e.className = 'empty';
-      e.textContent = 'Nog geen wandelingen.'; box.appendChild(e); return;
-    }
-    for (var yy = cy; yy >= oy; yy--) {
-      var km = sum[yy] || 0, n = cnt[yy] || 0;
-      var c = document.createElement('div'); c.className = 'ystat';
-      var bar = document.createElement('span'); bar.className = 'bar2';
-      bar.style.width = (max ? km / max * 100 : 0) + '%';
-      var row = document.createElement('div'); row.className = 'row';
-      var ye = document.createElement('span'); ye.className = 'y'; ye.textContent = yy;
-      var ke = document.createElement('span'); ke.className = 'k'; ke.textContent = fmtKm(km);
-      row.appendChild(ye); row.appendChild(ke);
-      var ne = document.createElement('div'); ne.className = 'n';
-      ne.textContent = n + (n === 1 ? ' wandeling' : ' wandelingen');
-      c.appendChild(bar); c.appendChild(row); c.appendChild(ne);
-      box.appendChild(c);
-    }
-  }
-
-  function loadWalks() {
-    try { walkData = JSON.parse(store('walks') || '[]'); } catch (e) { walkData = []; }
-    var hadCache = walkData.length > 0;
-    if (hadCache) { renderWalks(); renderStats(); }
-    $('walkstatus').className = 'status';
-
-    api({ action: 'walks' }).then(function (res) {
-      if (!res.success) {
-        if (res.code === 'BAD_KEY') { resetKey('Die sleutel klopt niet. Probeer opnieuw.'); return; }
-        throw new Error(res.error || 'Onbekende fout');
-      }
-      walkData = res.walks || [];
-      store('walks', JSON.stringify(walkData));
-      renderWalks();
-      renderStats();
-    }).catch(function (e) {
-      if (!hadCache) {
-        var s = $('walkstatus');
-        s.className = 'status show err';
-        s.innerHTML = '';
-        var t = document.createElement('strong'); t.textContent = 'Wandelingen laden mislukt';
-        s.appendChild(t); s.appendChild(document.createTextNode(e.message));
-      }
-    });
-  }
-
-  function loadTotals() {
-    try { setKmMap(JSON.parse(store('km') || '[]')); } catch (e) {}
-    api({ action: 'totals' }).then(function (res) {
-      if (!res.success) {
-        if (res.code === 'BAD_KEY') resetKey('Die sleutel klopt niet. Probeer opnieuw.');
-        return;
-      }
-      store('km', JSON.stringify(res.shoes || []));
-      setKmMap(res.shoes || []);
-      updateShoeKm();
-    }).catch(function () {});
-  }
-
-  // Elk scherm krijgt een eigen geschiedenisstap, zodat de terugknop van de telefoon (of veeggebaar) werkt.
-  function openTab(t) {
-    // Wisselen tussen wandelingen en statistieken vervangt de stap, zodat terug altijd naar schoenen gaat.
-    if (tab === 'shoes') history.pushState({ t: t }, ''); else history.replaceState({ t: t }, '');
-    setTab(t);
-    window.scrollTo(0, 0);
-  }
-  if (history.state && history.state.t) history.replaceState(null, '');
-  window.addEventListener('popstate', function (e) {
-    if (!$('setup').hidden) return;
-    var t = e.state && e.state.t;
-    setTab(t === 'walks' || t === 'stats' ? t : 'shoes');
-    window.scrollTo(0, 0);
-  });
-  $('tabShoes').onclick = function () {
-    if (tab === 'shoes') return;
-    if (history.state && history.state.t) history.back();
-    else { setTab('shoes'); window.scrollTo(0, 0); }
+// Verbinding met de Google Sheet: houdt een kopie in het geheugen, stuurt wijzigingen door
+// en haalt om de paar seconden de wijzigingen van de ander op.
+(function(){
+  const POLL=window.POLL_MS||7000;
+  const cache=new Map(),subs=[];
+  let lastOk=true,loaded=false,v=null,queue=[],inflight=false,polling=false,fails=0,started=false,offline=false,rt=null,sending=[];
+  const clone=o=>JSON.parse(JSON.stringify(o));
+  const merge=(a,b)=>{for(const k in b){if(b[k]&&typeof b[k]==="object"&&!Array.isArray(b[k])){a[k]=merge(a[k]&&typeof a[k]==="object"&&!Array.isArray(a[k])?a[k]:{},b[k])}else a[k]=b[k]}return a};
+  const meta={fromCache:false,hasPendingWrites:false};
+  // Praat met de Apps Script-API (zie config.js). GET voor lezen, POST (text/plain) voor schrijven.
+  // Sleutel: komt uit de link (#k=...) of wordt één keer gevraagd en onthouden op dit toestel.
+  const KEYN="weekmenu-key";let asked=false;
+  try{const m=/[#&]k=([^&]+)/.exec(location.hash);if(m){localStorage.setItem(KEYN,decodeURIComponent(m[1]));history.replaceState(null,"",location.pathname+location.search)}}catch(e){}
+  const getKey=()=>{
+    let k="";try{k=localStorage.getItem(KEYN)||""}catch(e){}
+    if(!k&&!asked){asked=true;k=(prompt("Geef de sleutel van het weekmenu in:")||"").trim();if(k){try{localStorage.setItem(KEYN,k)}catch(e){}}}
+    if(!k)throw new Error("sleutel ontbreekt");
+    return k
   };
-  $('tabWalks').onclick = function () { if (tab !== 'walks') openTab('walks'); };
-  $('tabStats').onclick = function () { if (tab !== 'stats') openTab('stats'); };
-  // Rechts = een maand terug, links = een maand vooruit
-  // Kort tikken = één maand; lang indrukken = helemaal naar het einde (renderWalks klemt de waarde vast).
-  function arrow(id, step, farIdx) {
-    var el = $(id), timer = null, fired = false;
-    function stop() { if (timer) { clearTimeout(timer); timer = null; } }
-    el.addEventListener('pointerdown', function () {
-      fired = false; stop();
-      timer = setTimeout(function () { timer = null; fired = true; viewIdx = farIdx; renderWalks(); }, 600);
-    });
-    ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (ev) { el.addEventListener(ev, stop); });
-    el.addEventListener('contextmenu', function (e) { e.preventDefault(); });
-    el.addEventListener('click', function () {
-      if (fired) { fired = false; return; }
-      viewIdx += step; renderWalks();
-    });
-  }
-  arrow('molder', -1, 0);          // rechts: lang = oudste maand
-  arrow('mnewer', 1, 1e9);         // links: lang = huidige maand
-  $('msel').onchange = function () { viewIdx = monthIdx(+$('ysel').value, +this.value); renderWalks(); };
-  $('ysel').onchange = function () { viewIdx = monthIdx(+this.value, +$('msel').value); renderWalks(); };
-
-  // ---------- acties ----------
-  function loadShoes() {
-    loadTotals();
-    var cached = [];
-    try { cached = JSON.parse(store('shoes') || '[]'); } catch (e) {}
-    if (cached.length) renderShoes(cached);
-
-    api({ action: 'shoes' }).then(function (res) {
-      if (!res.success) {
-        if (res.code === 'BAD_KEY') { resetKey('Die sleutel klopt niet. Probeer opnieuw.'); return; }
-        throw new Error(res.error || 'Onbekende fout');
-      }
-      var list = res.shoes && res.shoes.length ? res.shoes : FALLBACK_SHOES;
-      if (JSON.stringify(list) !== JSON.stringify(cached)) {
-        store('shoes', JSON.stringify(list));
-        renderShoes(list);
-      }
-    }).catch(function (e) {
-      if (!cached.length) {
-        renderShoes(FALLBACK_SHOES);
-        show('err', 'Schoenen laden mislukt', e.message);
-      }
-    });
-  }
-
-  function runSync() {
-    if (busy || !selected) return;
-    busy = true;
-    var btn = $('go');
-    btn.disabled = true;
-    btn.classList.add('busy');
-    btn.setAttribute('aria-label', 'Bezig met synchroniseren');
-    $('status').className = 'status';
-    api({ action: 'sync', shoe: selected }).then(function (res) {
-      if (!res.success) {
-        if (res.code === 'BAD_KEY') { resetKey('Die sleutel klopt niet. Probeer opnieuw.'); return; }
-        throw new Error(res.error || 'Onbekende fout');
-      }
-      show('ok', 'Synchronisatie gestart', 'Nieuwe wandelingen staan binnen enkele minuten in je sheet.');
-      store('last', new Date().toLocaleString('nl-NL', { dateStyle: 'short', timeStyle: 'short' }) + ' (' + selected + ')');
-      showLast();
-      cooldown = true;
-      setTimeout(function () { cooldown = false; $('go').disabled = !selected; }, 8000);
-    }).catch(function (e) {
-      show('err', 'Synchronisatie mislukt', e.message || 'Probeer het opnieuw.');
-    }).then(function () {
-      busy = false;
-      btn.disabled = cooldown || !selected;
-      btn.classList.remove('busy');
-      btn.setAttribute('aria-label', 'Synchroniseren (houd 2 seconden ingedrukt)');
-    });
-  }
-
-  // Synchroniseren start pas nadat je de knop 2 seconden ingedrukt houdt.
-  var HOLD_MS = 2000, holdT = null;
-
-  function holdReset() {
-    $('top').classList.remove('holding');
-  }
-  function holdStart() {
-    var g = $('go');
-    if (holdT || busy || g.disabled || !selected) return;
-    $('top').classList.add('holding');
-    $('status').className = 'status';
-    holdT = setTimeout(function () { holdT = null; holdReset(); runSync(); }, HOLD_MS);
-  }
-  function holdCancel() {
-    if (!holdT) return;
-    clearTimeout(holdT); holdT = null;
-    holdReset();
-  }
-  (function () {
-    var g = $('go');
-    g.addEventListener('pointerdown', function (e) { if (e.button > 0) return; holdStart(); });
-    ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (ev) { g.addEventListener(ev, holdCancel); });
-    g.addEventListener('contextmenu', function (e) { e.preventDefault(); });
-    g.addEventListener('keydown', function (e) {
-      if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) { e.preventDefault(); holdStart(); }
-    });
-    g.addEventListener('keyup', function (e) { if (e.key === 'Enter' || e.key === ' ') holdCancel(); });
-    g.addEventListener('blur', holdCancel);
-    document.addEventListener('visibilitychange', holdCancel);
-  })();
-
-  $('saveKey').onclick = function () {
-    var v = $('keyInput').value.trim();
-    if (!v) { $('setupMsg').textContent = 'Vul je sleutel in.'; return; }
-    key = v;
-    store('key', v);
-    showApp();
-    showLast();
-    loadShoes();
+  const netErr=m=>{const e=new Error(m);e.net=true;return e};
+  const run=async(fn,...a)=>{
+    const url=window.API_URL;
+    if(!url)throw new Error("API_URL ontbreekt in config.js");
+    const key=getKey();
+    if(navigator.onLine===false)throw netErr("offline");
+    const ctl=new AbortController(),tt=setTimeout(()=>ctl.abort(),15000);
+    let j;
+    try{
+      let r;
+      if(fn==="api_dump")r=await fetch(url+"?action=dump&wk="+encodeURIComponent(a[0]||"")+"&v="+encodeURIComponent(a[1]||"")+"&key="+encodeURIComponent(key),{signal:ctl.signal});
+      else r=await fetch(url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"write",key:key,ops:a[0]}),signal:ctl.signal});
+      if(!r.ok)throw new Error("HTTP "+r.status);
+      j=await r.json()
+    }catch(e){
+      if(e&&(e.name==="AbortError"||e instanceof TypeError||e instanceof SyntaxError))throw netErr(String(e));
+      throw e
+    }finally{clearTimeout(tt)}
+    if(j&&j.error==="ongeldige sleutel"){try{localStorage.removeItem(KEYN)}catch(e){}asked=false;throw new Error(j.error)}
+    if(j&&j.error)throw new Error(j.error);
+    return j
   };
-
-  // ---------- start ----------
-  try { var w0 = store('w'); if (w0) document.documentElement.style.setProperty('--w', w0); } catch (e) {}
-  // Sleutel uit de link halen (#k=...), onthouden en uit de adresbalk verwijderen
-  try {
-    var hm = /[#&]k=([^&]+)/.exec(location.hash);
-    if (hm) {
-      store('key', decodeURIComponent(hm[1]));
-      history.replaceState(null, '', location.pathname + location.search);
+  // Offline-opslag: de laatst bekende gegevens en nog niet verstuurde wijzigingen blijven op dit toestel bewaard.
+  const DK="weekmenu-data",QK="weekmenu-queue";
+  const paint=()=>{try{if(typeof paintStatus==="function")paintStatus()}catch(e){}};
+  const save=()=>{
+    try{localStorage.setItem(DK,JSON.stringify({v:v,docs:[...cache]}));localStorage.setItem(QK,JSON.stringify(sending.concat(queue)))}catch(e){}
+    paint()
+  };
+  const load=()=>{
+    try{
+      const d=JSON.parse(localStorage.getItem(DK)||"null");
+      if(d&&Array.isArray(d.docs)&&d.docs.length){d.docs.forEach(e=>cache.set(e[0],e[1]));v=d.v||null;loaded=true}
+      const q=JSON.parse(localStorage.getItem(QK)||"[]");
+      if(Array.isArray(q))queue=q
+    }catch(e){}
+  };
+  const setOffline=x=>{if(offline!==x){offline=x;paint()}};
+  const fireNow=()=>{if(loaded)subs.slice().forEach(s=>s())};
+  const notify=()=>{try{if(typeof flash==="function")flash("Opslaan in de Google Sheet mislukt. Controleer je verbinding en probeer opnieuw.")}catch(e){}};
+  const snapDoc=p=>({id:p.split("/").pop(),exists:cache.has(p),data:()=>cache.has(p)?clone(cache.get(p)):undefined,metadata:meta});
+  const inCol=c=>[...cache.keys()].filter(k=>k.startsWith(c+"/")&&k.slice(c.length+1).indexOf("/")<0).sort();
+  const unsub=f=>()=>{const i=subs.indexOf(f);if(i>=0)subs.splice(i,1)};
+  async function poll(){
+    if(polling||inflight||queue.length)return;
+    polling=true;
+    try{
+      const r=await run("api_dump",typeof wk!=="undefined"?wk:"",v);lastOk=true;setOffline(false);
+      if(!inflight&&!queue.length){
+        if(r.same){v=r.v;if(!loaded){loaded=true;fireNow()}}
+        else{
+          const m=new Map(Object.entries(r.docs)),changed=!loaded||JSON.stringify([...m])!==JSON.stringify([...cache]);
+          cache.clear();m.forEach((x,k)=>cache.set(k,x));v=r.v;loaded=true;if(changed)fireNow()
+        }
+        save()
+      }
+    }catch(e){lastOk=false;if(e&&e.net)setOffline(true)}
+    polling=false
+  }
+  async function flush(){
+    if(inflight||!queue.length)return;
+    clearTimeout(rt);
+    inflight=true;let ok=true,net=false,dropped=false;
+    const ops=queue.splice(0);sending=ops;
+    try{await run("api_write",ops);fails=0;setOffline(false)}
+    catch(e){
+      ok=false;
+      if(e&&e.net){queue=ops.concat(queue);net=true;setOffline(true)}
+      else{fails++;if(fails<3)queue=ops.concat(queue);else{fails=0;v=null;dropped=true;notify()}}
     }
-  } catch (e) {}
-  key = store('key') || '';
-  if (key) {
-    showApp();
-    showLast();
-    loadShoes();
-  } else {
-    showSetup();
+    sending=[];inflight=false;save();
+    if(net)rt=setTimeout(flush,20000);
+    else if(!ok&&queue.length)setTimeout(flush,2000);
+    else if(queue.length)flush();
+    else if(dropped)poll()
   }
-
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js').catch(function () {});
-    });
+  const sched=()=>setTimeout(flush,250);
+  const docRef=p=>({id:p.split("/").pop(),path:p,
+    get:async()=>snapDoc(p),
+    set:async d=>{cache.set(p,clone(d));queue.push({op:"set",path:p,data:clone(d)});save();sched();fireNow()},
+    update:async d=>{if(!cache.has(p)){const e=new Error("bestaat niet");e.code="invalid_argument";throw e}
+      cache.set(p,merge(clone(cache.get(p)),clone(d)));queue.push({op:"update",path:p,data:clone(d)});save();sched();fireNow()},
+    delete:async()=>{cache.delete(p);queue.push({op:"delete",path:p});save();sched();fireNow()},
+    onSnapshot:n=>{const f=()=>n(snapDoc(p));subs.push(f);if(loaded)setTimeout(f,0);return unsub(f)},
+    collection:c=>colRef(p+"/"+c)});
+  const colRef=c=>({path:c,doc:id=>docRef(c+"/"+(id||Math.random().toString(36).slice(2))),
+    onSnapshot:n=>{const f=()=>{const docs=inCol(c).map(snapDoc);n({docs,size:docs.length,empty:!docs.length,metadata:meta})};subs.push(f);if(loaded)setTimeout(f,0);return unsub(f)}});
+  // Eén keer laden bij het openen; daarna haal je wijzigingen van de ander alleen op via de sync-knop.
+  function start(){
+    if(started)return;started=true;load();
+    (queue.length?flush():Promise.resolve()).then(poll);
+    window.addEventListener("online",()=>{if(queue.length)flush()});
+    document.addEventListener("visibilitychange",()=>{if(!document.hidden&&queue.length)flush()})
   }
-  ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (ev) {
-    document.addEventListener(ev, function (e) { e.preventDefault(); });
-  });
+  window.claude={info:()=>({offline:offline,pending:sending.length+queue.length}),refresh:async()=>{
+    const wait=async()=>{let t=0;while((polling||inflight)&&t++<80)await new Promise(r=>setTimeout(r,250))};
+    v=null;await wait();
+    if(queue.length){await flush();await wait()}
+    if(queue.length)throw new Error("offline");
+    await poll();if(!lastOk)throw new Error("mislukt")},use:async n=>{if(n==="db"){start();return{doc:docRef,collection:colRef}}return null}};
+})();
 </script>
-</body>
-</html>
+<main><div class="top"><h1 id="t"></h1><div class="wk wkb" id="wkb" role="group" aria-label="Winkel" hidden></div><button class="sw shb" id="shb" role="switch" aria-checked="false" data-ro-ok onclick="toggleShop()"><span>Winkelmodus</span><span class="tr"><span class="kn"></span></span></button><button class="syn" id="syn" aria-label="Nu vernieuwen" title="Nu vernieuwen" onclick="syncNow()"><svg viewBox="0 0 24 24" aria-hidden="true" style="overflow:visible"><g transform="translate(12 12) scale(1.2) translate(-12 -12)"><path d="M5.82 8.71A7 7 0 0 1 17.94 8.29" fill="none" stroke="#fff" stroke-width="1.3" stroke-linecap="butt"/><path d="M19.65 6.87L19.53 10.83L15.91 9.21Z" fill="#fff" stroke="#fff" stroke-width=".7" stroke-linejoin="round"/><path d="M18.18 15.29A7 7 0 0 1 6.06 15.71" fill="none" stroke="#fff" stroke-width="1.3" stroke-linecap="butt"/><path d="M4.35 17.13L4.47 13.17L8.09 14.79Z" fill="#fff" stroke="#fff" stroke-width=".7" stroke-linejoin="round"/></g></svg></button><button class="hcb" id="hc" hidden aria-label="Wissel tussen groene en zwart-witte weergave" aria-pressed="false" onclick="toggleHC()"></button></div><div class="st" id="st"></div><div id="v"></div></main>
+<nav id="nav"></nav>
+<script>
+const D=["Vrijdag","Zaterdag","Zondag","Maandag","Dinsdag","Woensdag","Donderdag"];
+const XK="_lijst"; // instellingen-doc, staat in recipes/ zodat het zonder aanpassing van Code.gs meegesynchroniseerd wordt
+const EXTRA=["kippenwit","chips","chocolade","fruitkoeken","pasta allerlei","olie","eieren","bananen","kiwi’s","appels","boter","brood","fruitsap","bonen in tomatensaus","couscous","pistolets/ovenbroodjes"];
+// eenheden → basiseenheid + factor
+const BASE={g:["g",1],gr:["g",1],gram:["g",1],kg:["g",1000],ml:["ml",1],cl:["ml",10],dl:["ml",100],l:["ml",1000],el:["el",1],tl:["tl",1]};
+const AL={eieren:"ei",ajuinen:"ajuin",tomaten:"tomaat",courgettes:"courgette",sjalotten:"sjalot",wortels:"wortelen"};
+const PL={ei:"eieren",ajuin:"ajuinen",tomaat:"tomaten",courgette:"courgettes",sjalot:"sjalotten"};
+const SOEP=false; // soep voorlopig uitgeschakeld: zet op true om terug te krijgen
+const ZELF="Vul zelf iets in";
+
+// ---- gedeelde staat -------------------------------------------------------
+// Database: recipes/<id> (gedeeld door alle weken), weeks/<vrijdag> met subcollecties items en titles.
+let shopOpen=false,holdT=null;
+let tab="menu",sub=null,L=[],LS=[];
+let db=null,ro=false,failed="",msg="",slow=false,pend=0,chain=Promise.resolve(),deferred=false,showCopy="";
+let wref=null,recCol=null,itemsCol=null,titlesCol=null,tm=null,tR=null;
+let pendT=null,pendR=null,openR=null,draft=null,drag=null;
+let shop=false,shopBase=new Set(); // winkelmodus: alleen op dit toestel, wordt niet gedeeld
+// de winkelmodus blijft aan (ook na sluiten of herladen van de app) tot hij manueel wordt uitgezet
+const SHK="weekmenu-shop";
+let winkel="Kontich"; // in welke winkel je bent: voorlopig alleen een aanduiding, nog zonder verdere functies
+try{const w=localStorage.getItem("weekmenu-winkel");if(w==="Kontich"||w==="Mechelen")winkel=w}catch(e){}
+function holdStart(e){const b=document.getElementById("lk");if(!b||holdT)return;b.classList.add("hold");holdT=setTimeout(()=>{holdT=null;shopOpen=true;if(navigator.vibrate)try{navigator.vibrate(30)}catch(_){}render()},2000)}
+function holdStop(){if(!holdT)return;clearTimeout(holdT);holdT=null;const b=document.getElementById("lk");if(b)b.classList.remove("hold");if(deferred){deferred=false;refresh()}}
+function setWinkel(w){winkel=w;try{localStorage.setItem("weekmenu-winkel",w)}catch(e){}render()}
+try{const j=JSON.parse(localStorage.getItem(SHK)||"null");if(j&&j.on){shop=true;shopBase=new Set(j.base||[]);tab="list"}}catch(e){}
+const ready={week:false,rec:false},conf={week:false,rec:false};
+const RAW={week:null,recipes:[],items:[],titles:[],shops:[]};
+const S={shops:{},xl:[],recipes:[],menu:{},inc:{},done:{},soep:{n:"",i:""},ov:{},own:{},order:{},custom:[],titles:[]};
+
+// Menuweek loopt van vrijdag t.e.m. donderdag; op donderdag springt hij naar de komende vrijdag
+const wstart=(()=>{const d=new Date();d.setHours(12,0,0,0);const w=d.getDay();d.setDate(d.getDate()+(w===4?1:-((w-5+7)%7)));return d})();
+const dl=i=>{const d=new Date(wstart);d.setDate(d.getDate()+i);return String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0")+"/"+d.getFullYear()};
+const xs=(t,i)=>t.replace(/\btot x\b/gi,"tot "+dl(i).slice(0,5));
+const wk=wstart.toISOString().slice(0,10);
+
+const rec=n=>S.recipes.find(r=>r.n===n);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const num2=x=>String(+x.toFixed(2)).replace(".",",");
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const byName=(a,b)=>(a.n||"").localeCompare(b.n||"","nl",{sensitivity:"base"});
+// sleutels van vinkjes en aangepaste regels veilig maken als veldnaam in de database
+const ek=k=>k.replace(/[^A-Za-z0-9_-]/g,c=>"~"+c.charCodeAt(0).toString(16)+"~");
+const isDone=k=>S.done[ek(k)]===true;
+const ot=(k,t)=>{const v=S.ov[ek(k)];return v?v:t};
+
+function apply(){
+  const w=RAW.week||{};
+  const xd=RAW.recipes.find(r=>r.id===XK),xo=(xd&&xd.xoff)||{};
+  S.xl=xd&&Array.isArray(xd.xl)?xd.xl.map(o=>({...o})):EXTRA.map(t=>({id:t,t:t,on:xo[ek(t)]!==false}));
+  S.menu={...w.menu};S.inc={...w.inc};S.done={...w.done};S.ov={...w.ov};S.own={...w.own};
+  S.order=JSON.parse(JSON.stringify(w.order||{}));
+  S.soep={n:"",i:"",...w.soep};
+  S.shops={};RAW.shops.forEach(o=>{S.shops[o.id]=o});
+  S.recipes=RAW.recipes.filter(r=>r.id!==XK).map(r=>({...r}));
+  S.custom=RAW.items.map(o=>({...o})).sort((a,b)=>(a.o||0)-(b.o||0));
+  S.titles=RAW.titles.map(o=>({...o})).sort((a,b)=>(a.o||0)-(b.o||0));
+  setTimeout(syncShopItems,0)
+}
+// Een scherm dat door andermans wijziging ververst, haalt nooit een veld weg waarin je net typt of sleept
+function refresh(){
+  paintStatus();
+  const a=document.activeElement,v=document.getElementById("v");
+  const typing=!!(a&&a!==document.body&&v&&v.contains(a)&&((/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)&&a.type!=="checkbox")||a.isContentEditable));
+  if(drag||typing||holdT){deferred=true;return}
+  render()
+}
+document.addEventListener("focusout",()=>{if(deferred)setTimeout(()=>{deferred=false;refresh()},350)});
+
+async function syncNow(){const b=document.getElementById("syn");if(b.classList.contains("spin"))return;b.classList.add("spin");try{await window.claude.refresh();flash("Bijgewerkt")}catch(e){const i=window.claude.info();flash(i.pending?"Nog offline: je wijzigingen staan bewaard en worden verstuurd zodra er verbinding is.":"Vernieuwen mislukt, controleer je verbinding.")}b.classList.remove("spin")}
+function flash(m){msg=m;clearTimeout(tm);tm=setTimeout(()=>{msg="";paintStatus()},6000);paintStatus()}
+function ok(){
+  if(ro){flash("Alleen lezen: je kunt hier niets wijzigen.");return false}
+  if(!conf.week||!conf.rec){flash("Nog bezig met verbinden, probeer zo opnieuw.");return false}
+  return true
+}
+// Schrijfacties één voor één; zolang er iets onderweg is, blijft je eigen scherm leidend
+function qw(fn){
+  pend++;
+  chain=chain.then(async()=>{
+    try{await fn()}
+    catch(e){
+      if(e&&e.code==="unavailable"){try{await sleep(400+Math.random()*600);await fn();return}catch(e2){e=e2}}
+      flash("Opslaan mislukt. Probeer opnieuw; blijft het mislukken, dan heb je mogelijk alleen leesrechten.")
+    }
+  }).then(()=>{pend--;if(!pend){apply();refresh()}})
+}
+function wput(patch){qw(async()=>{
+  try{await wref.update(patch);return}catch(e){if(!(e&&e.code==="invalid_argument"))throw e}
+  await wref.set(Object.assign({wk},patch))
+})}
+
+// ---- boodschappenlijst berekenen -----------------------------------------
+function parse(it){
+  it=it.trim().replace("±","");if(!it)return null;
+  let n=it,q="";
+  if(it.includes(":")){[n,q]=it.split(":").map(s=>s.trim())}
+  else{const m=it.match(/^([\d.,]+)\s*(kg|gr|g|ml|cl|dl|l)?\s+(.+)$/i);if(m){q=m[1]+(m[2]||"");n=m[3]}}
+  let t=1,u="";const x=q.match(/^([\d.,]+)\s*([a-z]*)/i);
+  if(x){t=parseFloat(x[1].replace(",","."))||1;const w=x[2].toLowerCase();if(BASE[w]){t*=BASE[w][1];u=BASE[w][0]}}
+  n=n.toLowerCase().trim();return{n:AL[n]||n,u,t}
+}
+function fmt(o){
+  let{n,u,t}=o;
+  if(u==="g"&&t>=1000){t/=1000;u="kg"}
+  else if(u==="ml"&&t>=1000){t/=1000;u="l"}
+  if(u)return`${num2(t)} ${u} ${n}`;
+  if(t===1)return n;
+  return`${num2(t)} ${PL[n]||n}`
+}
+function ings(soup){
+  const m=new Map();
+  (soup?["Soep"]:D).forEach((d,di)=>{
+    if(S.inc[d]===false||S.menu[d]==="Bestellen")return;
+    const r=d==="Soep"?S.soep:rec(S.menu[d]);
+    const txt=[r&&r.i&&(d==="Soep"?r.i:xs(r.i,di))].filter(Boolean).join(",");if(!txt)return;
+    txt.split(",").forEach(it=>{const p=parse(it);if(!p)return;
+      const k=p.n+"|"+p.u,o=m.get(k);if(o)o.t+=p.t;else m.set(k,p)})});
+  return[...m.entries()].map(([k,o])=>({k,t:fmt(o)})).sort((a,b)=>a.t.localeCompare(b.t,"nl"))
+}
+// alle items per sectie, met hun sleutel; gedeeld door het gekopieerde lijstje en de winkelmodus
+const extras=()=>S.xl.filter(o=>o.on!==false);
+function saveXL(){render();qw(()=>recCol.doc(XK).set({xl:S.xl.map(o=>({...o}))}))}
+function setXOn(id,on){if(!ok())return render();const o=S.xl.find(x=>x.id===id);if(o){o.on=on;saveXL()}}
+function setXT(id,v){if(!ok())return render();v=v.replace(/,/g," ").trim();const o=S.xl.find(x=>x.id===id);if(!o||!v||v===o.t)return render();o.t=v;saveXL()}
+function delX(id){if(!ok())return render();S.xl=S.xl.filter(x=>x.id!==id);saveXL()}
+function addX(){
+  const i=document.getElementById("xn"),v=i?i.value.replace(/,/g," ").trim():"";
+  if(!v)return;if(!ok())return render();
+  S.xl.push({id:uid(),t:v,on:true});saveXL();
+  const n=document.getElementById("xn");if(n)n.focus()
+}
+function secData(){
+  const cu=s=>S.custom.filter(o=>o.s===s).map(o=>["c:"+o.id,o.t]);
+  const r=[{h:"TE KOPEN",id:"main",a:L.map(o=>["l:"+o.k,ot("l:"+o.k,o.t)]).concat(cu("main"))}];
+  if(LS.length)r.push({h:S.soep.n?S.soep.n.toUpperCase():"SOEP",id:"soep",a:LS.map(o=>["s:"+o.k,ot("s:"+o.k,o.t)])});
+  r.push({h:"WEKELIJKS NA TE KIJKEN",id:"extra",a:extras().map(o=>["e:"+o.id,ot("e:"+o.id,o.t)])});
+  S.titles.forEach(T=>r.push({h:T.t.toUpperCase(),id:T.id,a:cu(T.id)}));
+  return r
+}
+function listSecs(){
+  return secData().map(s=>({h:s.h,i:ordr(s.id,s.a).filter(x=>!isDone(x[0])).map(x=>x[1])})).filter(x=>x.i.length)
+}
+// ---- winkelmodus: één lijstje zonder categorieën --------------------------------
+function setShop(on){
+  shop=on;
+  // wat al afgevinkt was bij het openen, blijft weg; wat je er nadien afvinkt komt doorstreept onderaan
+  shopBase=new Set(on?Object.keys(S.done).filter(k=>S.done[k]===true):[]);
+  try{if(on)localStorage.setItem(SHK,JSON.stringify({on:true,base:[...shopBase]}));else localStorage.removeItem(SHK)}catch(e){}
+  render();scrollTo(0,0)
+}
+function toggleShop(){if(shop){setShop(false)}else{tab="list";setShop(true)}}
+// Volgorde van de gekozen winkel: komt uit het tabblad "winkels" in de Google Sheet.
+// Daar staat per winkel elk item in een eigen cel, in de volgorde van de winkel.
+const nrm=s=>String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim();
+const iname=t=>{const p=parse(String(t).replace(/\btot x\b/gi,""));return p?p.n:""};
+function shopSort(a){
+  const d=S.shops[winkel];if(!d||!Array.isArray(d.o)||!d.o.length)return a;
+  const cells=d.o.map(nrm),pos=new Map();cells.forEach((c,i)=>{if(!pos.has(c))pos.set(c,i)});
+  const esc2=s=>s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+  const find=x=>{
+    const n=nrm(x[0].startsWith("l:")?x[0].slice(2).split("|")[0]:iname(x[1]));
+    if(pos.has(n))return pos.get(n);
+    // geen exacte treffer: beste cel die aan het begin van een woord in de tekst past
+    const t=nrm(x[1]);let best=-1,bl=0;
+    cells.forEach((c,i)=>{if(c&&c.length>bl&&new RegExp("(^|[^a-z0-9])"+esc2(c)).test(t)){best=i;bl=c.length}});
+    return best<0?1e9:best
+  };
+  return a.map((x,i)=>({x,i,p:find(x)})).sort((u,v)=>u.p-v.p||u.i-v.i).map(o=>o.x)
+}
+// Nieuwe items (uit gerechten, het lijstje of "wekelijks na te kijken") worden automatisch onderaan de winkelkolommen in de sheet gezet.
+const sentX=new Set();
+function syncShopItems(){
+  const ids=Object.keys(S.shops).filter(k=>k[0]!=="_");
+  if(!ids.length||ro||!db||!(conf.week&&conf.rec))return;
+  const known=new Set();ids.forEach(k=>(S.shops[k].o||[]).forEach(t=>known.add(nrm(t))));
+  const found=new Map();
+  const add=t=>{const n=iname(t);if(n){const k=nrm(n);if(!known.has(k)&&!sentX.has(k)&&!found.has(k))found.set(k,n)}};
+  S.recipes.forEach(r=>{if(r.i)String(r.i).split(",").forEach(add)});
+  S.xl.forEach(o=>add(o.t));S.custom.forEach(o=>add(o.t));
+  if(!found.size)return;
+  const names=[...found.values()].sort((a,b)=>a.localeCompare(b,"nl"));
+  found.forEach((v,k)=>sentX.add(k));
+  qw(()=>db.doc("winkels/_nieuw").set({n:names}))
+}
+function shopHtml(){
+  const all=[];secData().forEach(s=>ordr(s.id,s.a).forEach(x=>all.push(x)));
+  const todo=shopSort(all.filter(x=>!isDone(x[0]))),got=all.filter(x=>isDone(x[0])&&!shopBase.has(ek(x[0])));
+  const row=x=>`<label class="row shoprow ${isDone(x[0])?"done":""}"><input type="checkbox" ${isDone(x[0])?"checked":""} onchange="tick(this.dataset.k,this.checked)" data-k="${esc(x[0])}"><span class="stx">${esc(x[1])}</span></label>`;
+  return(todo.length||got.length?"":`<p class="ing">Alles is afgevinkt.</p>`)+
+    `<div class="sec">`+todo.concat(got).map(row).join("")+`</div>`+
+    `<div class="qrk"><img src="qr-klantenkaart.png" alt="Klantenkaart" width="820" height="820"></div>`
+}
+function listText(){return listSecs().map(s=>s.h+"\n"+s.i.map(x=>"• "+x).join("\n")).join("\n\n")}
+function listHtml(){return listSecs().map(s=>`<div><b><u>${esc(s.h)}</u></b></div>`+s.i.map(x=>`<div>• ${esc(x)}</div>`).join("")).join("<div><br></div>")}
+
+// ---- acties: weekmenu ------------------------------------------------------
+function setMenu(i,v){
+  if(!ok())return render();
+  const d=D[i];S.menu[d]=v;render();wput({menu:{[d]:v}});
+  if(v===ZELF){const e=document.getElementById("co-"+i);if(e)e.focus()}
+}
+function setOwn(i,v){if(!ok())return render();const d=D[i];S.own[d]=v;wput({own:{[d]:v}})}
+function setInc(k,v){if(!ok())return render();S.inc[k]=v;render();wput({inc:{[k]:v}})}
+function setSoep(f,v){if(!ok())return render();S.soep[f]=v;wput({soep:{[f]:v}})}
+function tick(k,v){if(!ok())return render();S.done[ek(k)]=v;render();wput({done:{[ek(k)]:v}})}
+function clearDone(){
+  if(!ok())return render();
+  const ks=Object.keys(S.done).filter(k=>S.done[k]===true);if(!ks.length)return;
+  ks.forEach(k=>{S.done[k]=false});render();wput({done:Object.fromEntries(ks.map(k=>[k,false]))})
+}
+function editIt(el){
+  if(!ok())return render();
+  const k=el.dataset.k,v=el.value.trim();
+  if(k.startsWith("c:")){
+    const id=k.slice(2),o=S.custom.find(x=>x.id===id);
+    if(o&&v){o.t=v;qw(()=>itemsCol.doc(id).update({t:v}))}else el.value=o?o.t:""
+  }else if(v){S.ov[ek(k)]=v;wput({ov:{[ek(k)]:v}})}
+  else if(S.ov[ek(k)]){delete S.ov[ek(k)];wput({ov:{[ek(k)]:""}});render()}
+  else render()
+}
+function addT(){
+  const i=document.getElementById("ct"),t=i.value.trim();if(!t)return;
+  if(!ok())return render();
+  const id=uid(),o=Date.now();S.titles.push({id,t,o});render();qw(()=>titlesCol.doc(id).set({t,o}))
+}
+function addI(s){
+  const i=document.getElementById("ci-"+s),t=i.value.trim();if(!t)return;
+  if(!ok())return render();
+  const id=uid(),o=Date.now();S.custom.push({id,s,t,o});render();qw(()=>itemsCol.doc(id).set({s,t,o}))
+}
+function delI(id){if(!ok())return render();S.custom=S.custom.filter(o=>o.id!==id);render();qw(()=>itemsCol.doc(id).delete())}
+function askT(id){if(pendT===id){delT(id)}else{pendT=id;render()}}
+function delT(id){
+  pendT=null;if(!ok())return render();
+  const its=S.custom.filter(o=>o.s===id);
+  S.titles=S.titles.filter(o=>o.id!==id);S.custom=S.custom.filter(o=>o.s!==id);render();
+  qw(async()=>{for(const o of its)await itemsCol.doc(o.id).delete();await titlesCol.doc(id).delete()})
+}
+function wisMenu(){
+  if(!ok())return render();
+  const its=S.custom.slice(),tis=S.titles.slice(),ord=JSON.parse(JSON.stringify(S.order));
+  S.menu={};S.inc={};S.done={};S.soep={n:"",i:""};S.ov={};S.own={};S.custom=[];S.titles=[];pendT=null;render();
+  qw(async()=>{
+    await wref.set({wk,menu:{},inc:{},done:{},ov:{},own:{},order:ord,soep:{n:"",i:""}});
+    for(const o of its)await itemsCol.doc(o.id).delete();
+    for(const o of tis)await titlesCol.doc(o.id).delete()
+  })
+}
+
+// ---- acties: recepten ------------------------------------------------------
+function setOff(id,off){
+  if(!ok())return render();
+  const r=S.recipes.find(x=>x.id===id);if(r)r.off=off;
+  qw(()=>recCol.doc(id).update({off}))
+}
+function delR(id){
+  const r=S.recipes.find(x=>x.id===id);if(!r||r.seed)return;
+  if(pendR!==id){pendR=id;render();clearTimeout(tR);tR=setTimeout(()=>{pendR=null;refresh()},4000);return}
+  clearTimeout(tR);pendR=null;
+  if(!ok())return render();
+  S.recipes=S.recipes.filter(x=>x.id!==id);openR=null;render();qw(()=>recCol.doc(id).delete())
+}
+function addR(){draft={n:"",di:[]};openR=null;render();const h=document.getElementById("nd");if(h)h.scrollIntoView({block:"center"})}
+function cancelR(){draft=null;render()}
+function dHtml(){return draft.di.map((x,k)=>`<li><button class="x" onclick="dDel(${k})">×</button><span class="dsp" contenteditable="true" spellcheck="false" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur()}" onblur="dEdit(${k},this.textContent)">${esc(x)}</span></li>`).join("")}
+function dSet(){const u=document.getElementById("dl");if(u)u.innerHTML=dHtml()}
+function dEdit(k,v){if(!draft||k>=draft.di.length)return;draft.di[k]=v.replace(/,/g," ").trim()}
+function dDel(k){draft.di.splice(k,1);dSet()}
+function dAdd(){const a=draft.di;if(a[a.length-1]!=="")a.push("");dSet();const s=document.querySelectorAll("#dl .dsp");if(s.length)s[s.length-1].focus()}
+function dSave(){
+  const f=document.getElementById("rn"),n=f.value.trim();if(!n){f.focus();return}
+  if(S.recipes.some(r=>(r.n||"").toLowerCase()===n.toLowerCase())){flash("Er bestaat al een recept met die naam.");return}
+  if(!ok())return;
+  const id=uid(),i=draft.di.filter(Boolean).join(", ");
+  S.recipes.push({id,n,i});draft=null;openR=null;render();
+  qw(()=>recCol.doc(id).set({n,i}))
+}
+
+// ---- agenda en kopiëren ----------------------------------------------------
+const iso=d=>`${d.getFullYear()}${String(d.getMonth()+1).padStart(2,"0")}${String(d.getDate()).padStart(2,"0")}`;
+function nextMonday(){const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+((1-d.getDay()+7)%7||7));return d}
+const dn=d=>S.menu[d]===ZELF?(S.own[d]||""):(S.menu[d]||"");
+function calHref(){
+  const s=nextMonday(),e=new Date(s);e.setDate(e.getDate()+1);
+  const txt=D.map((d,i)=>`${["VR","ZA","ZO","MA","DI","WO","DO"][i]} ${dn(d)}`.trim()).concat(SOEP&&S.soep.n?["SOEP "+S.soep.n]:[]).join("\n");
+  return "https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent("MENU")+
+    "&dates="+iso(s)+"/"+iso(e)+"&details="+encodeURIComponent(txt)
+}
+async function toKeep(b){
+  const tx=listText(),h=listHtml(),ok=()=>{};
+  try{
+    if(window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write){
+      await navigator.clipboard.write([new ClipboardItem({"text/html":new Blob([h],{type:"text/html"}),"text/plain":new Blob([tx],{type:"text/plain"})})]);return ok()}
+  }catch(e){}
+  try{ // rich fallback
+    const d=document.createElement("div");d.contentEditable="true";d.style.cssText="position:fixed;left:-9999px;top:0";d.innerHTML=h;document.body.appendChild(d);
+    const g=window.getSelection(),r=document.createRange();r.selectNodeContents(d);g.removeAllRanges();g.addRange(r);
+    const y=document.execCommand("copy");g.removeAllRanges();d.remove();if(y)return ok()
+  }catch(e){}
+  try{await navigator.clipboard.writeText(tx);ok()}catch(e){showCopy=tx;render()}
+}
+document.addEventListener("pointerdown",e=>{const b=e.target.closest&&e.target.closest(".btn");if(b)b.classList.add("flash")});
+const unflash=()=>setTimeout(()=>document.querySelectorAll(".btn.flash").forEach(b=>b.classList.remove("flash")),160);
+document.addEventListener("pointerup",unflash);document.addEventListener("pointercancel",unflash);
+function toggleCalm(){const on=document.documentElement.classList.toggle("calm");try{localStorage.setItem("weekmenu-calm",on?"1":"0")}catch(e){}const m=document.querySelector('meta[name=theme-color]');if(m)m.content=on?"#f6f3ec":"#ffffff";render()}
+function toggleHC(){const on=document.documentElement.classList.toggle("hc");document.getElementById("hc").setAttribute("aria-pressed",on);try{localStorage.setItem("weekmenu-hc",on?"1":"0")}catch(e){}}
+const GROEN=false; // groene weergave staat uit; zet op true om haar en de schakelaar terug te krijgen
+if(!GROEN){document.documentElement.classList.add("hc")}
+else{document.getElementById("hc").hidden=false;try{if(localStorage.getItem("weekmenu-hc")==="1"){document.documentElement.classList.add("hc");document.getElementById("hc").setAttribute("aria-pressed","true")}}catch(e){}}
+
+// ---- slepen in het lijstje -------------------------------------------------
+document.addEventListener("pointerdown",e=>{const h=e.target.closest&&e.target.closest(".dh");if(!h)return;if(h.classList.contains("off"))return;const row=h.closest(".row");drag={row,sec:row.parentElement};row.classList.add("drag");try{h.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
+document.addEventListener("pointermove",e=>{if(!drag)return;
+  if(e.clientY>innerHeight-90)scrollBy(0,14);else if(e.clientY<90)scrollBy(0,-14);
+  const el=document.elementFromPoint(e.clientX,e.clientY),o=el&&el.closest(".row");
+  if(!o||o===drag.row||o.parentElement!==drag.sec)return;
+  const r=o.getBoundingClientRect();drag.sec.insertBefore(drag.row,e.clientY<r.top+r.height/2?o:o.nextSibling)});
+function endDrag(){
+  if(!drag)return;const{row,sec}=drag;row.classList.remove("drag");drag=null;
+  const id=sec.dataset.sec;
+  if(id==="so"){
+    const names=[...sec.querySelectorAll(".row")].map(r=>r.dataset.t);
+    deferred=false;
+    if(!ok())return render();
+    qw(()=>db.doc("winkels/"+winkel).set({o:names}));
+    return
+  }
+  if(id==="xl"){
+    const ids=[...sec.querySelectorAll(".row input.it")].map(i=>i.dataset.id);
+    deferred=false;
+    if(!ok())return render();
+    S.xl.sort((a,b)=>ids.indexOf(a.id)-ids.indexOf(b.id));
+    // de vaste volgorde geldt weer in het lijstje van deze week
+    if((S.order.extra||[]).length){S.order.extra=[];wput({order:{extra:[]}})}
+    saveXL();return
+  }
+  const arr=[...sec.querySelectorAll(".row")].map(r=>r.querySelector("input[type=checkbox]").dataset.k);
+  if(!ok()){deferred=false;render();return}
+  S.order[id]=arr;wput({order:{[id]:arr}});
+  if(deferred){deferred=false;refresh()}
+}
+document.addEventListener("pointerup",endDrag);document.addEventListener("pointercancel",endDrag);
+
+// ---- weergave --------------------------------------------------------------
+function soupCard(){return`<div class="card"><div class="hd"><div class="day">Soep</div><label class="inc"><input type="checkbox" id="inc-soep" ${S.inc.Soep===false?"":"checked"} onchange="setInc('Soep',this.checked)">Ingrediënten meetellen in lijstje</label></div><input type="text" id="soep-n" placeholder="Welke soep?" value="${esc(S.soep.n)}" onchange="setSoep('n',this.value)"><input type="text" id="soep-i" placeholder="Ingrediënten, bv. prei: 3, patatten: 4" style="margin-top:8px" value="${esc(S.soep.i)}" onchange="setSoep('i',this.value)"></div>`}
+function ownInput(i){return`<div style="display:flex;gap:6px;align-items:center;margin-top:4px"><input type="text" id="co-${i}" placeholder="Vul zelf iets in." style="margin:0" value="${esc(S.own[D[i]]||"")}" onchange="setOwn(${i},this.value)"><button class="x" title="Terug naar de keuzelijst" onclick="setMenu(${i},'')">×</button></div>`}
+function addRow(s){return`<div style="display:flex;gap:8px;margin:10px 0 4px"><input type="text" id="ci-${s}" placeholder="+ Item toevoegen" style="margin:0;font-size:15px;padding:10px" onkeydown="if(event.key==='Enter')addI('${s}')"><button class="btn" style="margin:0;padding:10px 14px" onclick="addI('${s}')">+</button></div>`}
+// afgevinkte items onderaan hun sectie; zelf gekozen volgorde blijft behouden (stabiel)
+const ordr=(id,a)=>{const o=S.order[id]||[],ix=x=>{const n=o.indexOf(x[0]);return n<0?1e6:n};return a.slice().sort((x,y)=>ix(x)-ix(y))};
+const part=a=>a.filter(x=>!isDone(x[0])).concat(a.filter(x=>isDone(x[0]))).map(x=>x[1]).join("");
+const sec=(id,a)=>`<div class="sec" data-sec="${id}">`+part(ordr(id,a))+`</div>`;
+function itemRows(s,row){
+  return S.custom.filter(o=>o.s===s).map(o=>["c:"+o.id,row(o.t,"c:"+o.id).replace(/<\/div>$/,`<button class="x" style="margin-left:auto" onclick="event.preventDefault();delI('${o.id}')">×</button></div>`)])
+}
+function customHtml(row){
+  return S.titles.map(T=>`<h2><button class="x" style="padding:6px 10px;margin:-8px -6px 0 0;${pendT===T.id?'font-size:13px;font-weight:700;color:var(--hl)':'font-size:22px'}" onclick="askT('${T.id}')">${pendT===T.id?'Verwijderen?':'×'}</button>${esc(T.t.toUpperCase())}</h2>`+sec(T.id,itemRows(T.id,row))+addRow(T.id)).join("")
+}
+const selRecipes=d=>S.recipes.filter(r=>r.n&&(!r.off||r.n===S.menu[d])).sort(byName);
+const ulHtml=r=>(r.i||"").split(",").map(x=>x.trim()).filter(Boolean).map(x=>`<li>${esc(x)}</li>`).join("");
+
+function status(){
+  if(failed)return{t:"Niet verbonden",w:true};
+  if(msg)return{t:msg,w:true};
+  if(ro)return{t:"Alleen lezen",w:true};
+  if(!conf.week||!conf.rec)return{t:slow?"Verbinding zoeken… wat je ziet kan verouderd zijn":"Laden…",w:slow};
+  const c=window.claude&&window.claude.info?window.claude.info():null;
+  if(c&&c.offline)return{t:c.pending?"Offline: "+c.pending+(c.pending===1?" wijziging wacht":" wijzigingen wachten")+" om verstuurd te worden":"Offline: je ziet de laatst opgeslagen gegevens",w:true};
+  return{t:"",w:false}
+}
+function paintStatus(){const s=status(),e=document.getElementById("st");e.className="st"+(s.w?" warn":"");e.innerHTML=s.t?`<span class="dot"></span><span>${esc(s.t)}</span>`:""}
+function lock(){document.querySelectorAll("#v input,#v select,#v button").forEach(el=>{if(!el.hasAttribute("data-ro-ok"))el.disabled=true})}
+
+function render(){
+  if(!(tab=="more"&&sub=="shop"))shopOpen=false;
+  const T={menu:"Weekmenu",list:"Lijstje",more:"Meer"},SUB={rec:"Gerechten",extra:"Wekelijks na te kijken",shop:"Winkelvolgorde"};
+  document.getElementById("t").textContent=tab=="more"&&sub?SUB[sub]:T[tab];
+  document.getElementById("nav").innerHTML=Object.keys(T).map(k=>`<button class="${k==tab?"on":""}" onclick="tab='${k}';sub=null;render();scrollTo(0,0)">${T[k]}</button>`).join("");
+  paintStatus();
+  if(shop)tab="list";
+  document.documentElement.classList.toggle("shopping",shop&&!failed&&ready.week&&ready.rec);
+  const sb=document.getElementById("shb");sb.hidden=tab!=="list";document.getElementById("syn").hidden=tab!=="menu";sb.setAttribute("aria-checked",shop);
+  const wb=document.getElementById("wkb");wb.hidden=!(shop&&tab==="list");wb.innerHTML=wb.hidden?"":["Kontich","Mechelen"].map(w=>`<button data-ro-ok class="${w===winkel?"on":""}" aria-pressed="${w===winkel}" onclick="setWinkel('${w}')">${w}</button>`).join("");
+  const v=document.getElementById("v");
+  if(failed){v.innerHTML=`<div class="card"><div class="day">Niet beschikbaar</div><p>${esc(failed)}</p></div>`;return}
+  if(!ready.week||!ready.rec){
+    v.innerHTML=`<div class="card"><div class="day">Weekmenu laden…</div><p class="ing">${slow?"De gedeelde gegevens zijn nog niet bereikbaar. Controleer je verbinding, de pagina blijft het proberen.":"Even geduld, het menu van deze week wordt opgehaald."}</p></div>`;return
+  }
+  if(tab=="menu"){
+    const od=new Set([...document.querySelectorAll("#v details[open]")].map(e=>e.dataset.d));
+    v.innerHTML=
+    D.map((d,i)=>{const r=rec(S.menu[d]);return`<div class="card"><div class="hd"><div class="day">${d} <span style="font-weight:600;color:var(--mu)">${dl(i)}</span></div>${S.menu[d]&&S.menu[d]!=="Bestellen"?`<label class="inc"><input type="checkbox" id="inc-${i}" ${S.inc[d]===false?"":"checked"} onchange="setInc('${d}',this.checked)">Ingrediënten meetellen in lijstje</label>`:""}</div>
+      ${S.menu[d]===ZELF?ownInput(i):`<select id="sel-${i}" class="${S.menu[d]?"":"leeg"}" onchange="setMenu(${i},this.value)"><option value="" class="bl">Blanco</option>${selRecipes(d).map(o=>`<option ${o.n===S.menu[d]?"selected":""}>${esc(o.n)}</option>`).join("")}<option value="${ZELF}">Vul zelf iets in.</option></select>`}
+      ${r&&r.i?`<details data-d="${i}" ${od.has(String(i))?"open":""}><summary>Ingrediënten tonen</summary><ul class="ing" style="margin:8px 0 0;padding-left:20px">${xs(r.i,i).split(",").map(x=>x.trim()).filter(Boolean).map(x=>`<li>${esc(x)}</li>`).join("")}</ul></details>`:""}</div>`}).join("")+(SOEP?soupCard():"")+`<a class="btn" data-ro-ok href="${esc(calHref())}" target="_blank" rel="noopener">Zet menu in agenda</a><button class="btn" onclick="wisMenu()">Wis menu</button>`;
+  }else if(tab=="list"&&shop){
+    L=ings();LS=SOEP?ings(true):[];
+    v.innerHTML=shopHtml();
+  }else if(tab=="list"){
+    L=ings();LS=SOEP?ings(true):[];
+    const row=(t,k)=>`<div class="row ${isDone(k)?"done":""}"><input type="checkbox" ${isDone(k)?"checked":""} onchange="tick(this.dataset.k,this.checked)" data-k="${esc(k)}"><input type="text" class="it" value="${esc(ot(k,t))}" data-k="${esc(k)}" onchange="editIt(this)"><span class="dh" title="Verplaats">⠿</span></div>`;
+    v.innerHTML=`<button class="btn" data-ro-ok onclick="toKeep(this)">Kopieer lijstje</button><button class="btn" onclick="clearDone()">Wis vinkjes</button>`+
+      (showCopy?`<div class="card" style="margin-top:6px"><div class="day">Kopieer zelf</div><textarea id="copybox" readonly rows="8" onfocus="this.select()">${esc(showCopy)}</textarea><button class="btn" data-ro-ok title="Sluiten" style="margin:8px 0 0" onclick="showCopy='';render()">Sluiten</button></div>`:"")+
+      `<h2 style="margin-top:8px">TE KOPEN</h2>`+
+      (L.length?"":`<p class="ing">Nog geen gerechten in het menu.</p>`)+
+      sec("main",L.map(o=>["l:"+o.k,row(o.t,"l:"+o.k)]).concat(itemRows("main",row)))+addRow("main")+
+      (LS.length?`<h2>${S.soep.n?esc(S.soep.n.toUpperCase()):"SOEP"}</h2>`+sec("soep",LS.map(o=>["s:"+o.k,row(o.t,"s:"+o.k)])):"")+
+      `<h2>WEKELIJKS NA TE KIJKEN</h2>`+sec("extra",extras().map(o=>["e:"+o.id,row(o.t,"e:"+o.id)]))+customHtml(row)+`<div style="margin:26px 0 0"><button class="cat" onclick="addT()">VOEG EEN CATEGORIE TOE</button><div style="display:flex;gap:8px;margin:10px 0 0"><input type="text" id="ct" placeholder="soep, mealprep..." style="margin:0;font-size:15px;padding:10px" onkeydown="if(event.key==='Enter')addT()"><button class="btn" style="margin:0;padding:10px 14px" onclick="addT()">+</button></div></div>`;
+  }else if(tab=="more"&&!sub){
+    const nx=extras().length,calm=document.documentElement.classList.contains("calm");
+    v.innerHTML=`<button class="mn" data-ro-ok onclick="sub='rec';render();scrollTo(0,0)"><span><b>Gerechten</b><small>Bekijk en beheer je gerechten en recepten</small></span><span class="ar">›</span></button>`+
+      `<button class="mn" data-ro-ok onclick="sub='extra';render();scrollTo(0,0)"><span><b>Wekelijks na te kijken</b><small>${nx} van ${S.xl.length} staan aan in het lijstje</small></span><span class="ar">›</span></button>`+
+      `<button class="mn" data-ro-ok onclick="sub='shop';render();scrollTo(0,0)"><span><b>Winkelvolgorde</b><small>Sleep de items in de volgorde van de winkel</small></span><span class="ar">›</span></button>`+
+      `<button class="mn" data-ro-ok role="switch" aria-checked="${calm}" onclick="toggleCalm()"><span><b>Rustige weergave</b><small>Zachtere kleuren en vormen</small></span><span class="sw" aria-checked="${calm}"><span class="tr"><span class="kn"></span></span></span></button>`
+  }else if(tab=="more"&&sub=="shop"){
+    const o=(S.shops[winkel]&&S.shops[winkel].o)||[];
+    v.innerHTML=`<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px"><button class="back" data-ro-ok style="flex:none;background:none;border:0;padding:10px 0;font:inherit;font-weight:700;color:inherit" onclick="sub=null;render();scrollTo(0,0)">‹ Terug</button>`+
+      `<div class="wk wkb" role="group" aria-label="Winkel" style="display:flex;margin:0;flex:none">`+["Kontich","Mechelen"].map(w=>`<button data-ro-ok class="${w===winkel?"on":""}" aria-pressed="${w===winkel}" onclick="setWinkel('${w}')">${w}</button>`).join("")+`</div></div>`+
+      (shopOpen?`<button class="lk open" data-ro-ok onclick="shopOpen=false;render()"><span>🔓 Slepen aan · tik om te vergrendelen</span></button>`
+        :`<button class="lk" id="lk" data-ro-ok oncontextmenu="return false" onpointerdown="holdStart(event)" onpointerup="holdStop()" onpointercancel="holdStop()" onpointerleave="holdStop()"><i></i><span>🔒 Houd 2 seconden ingedrukt om te ontgrendelen</span></button>`)+
+      `<div class="sec" data-sec="so">`+(o.length?"":`<p class="ing">Nog geen items voor deze winkel in het tabblad "winkels".</p>`)+
+      o.map(t=>`<div class="row" data-t="${esc(t)}"><span class="stx" style="flex:1;min-width:0">${esc(t)}</span><span class="dh${shopOpen?"":" off"}" title="Verplaats">⠿</span></div>`).join("")+`</div>`
+  }else if(tab=="more"&&sub=="extra"){
+    v.innerHTML=`<button class="back" data-ro-ok onclick="sub=null;render();scrollTo(0,0)">‹ Terug</button><div class="sec" data-sec="xl">`+
+      (S.xl.length?"":`<p class="ing">Nog geen items.</p>`)+
+      S.xl.map(o=>`<div class="row"><input type="checkbox" ${o.on===false?"":"checked"} data-id="${esc(o.id)}" onchange="setXOn(this.dataset.id,this.checked)"><input type="text" class="it" value="${esc(o.t)}" data-id="${esc(o.id)}" onchange="setXT(this.dataset.id,this.value)"><span class="dh" title="Verplaats">⠿</span><button class="x" onclick="delX(this.parentNode.querySelector('.it').dataset.id)" aria-label="Verwijderen">×</button></div>`).join("")+
+      `</div><div style="display:flex;gap:8px;margin:14px 0 4px"><input type="text" id="xn" placeholder="+ Item toevoegen" style="margin:0;font-size:15px;padding:10px" onkeydown="if(event.key==='Enter')addX()"><button class="btn" style="margin:0;padding:10px 14px" onclick="addX()">+</button></div></div>`
+  }else{
+    const rows=S.recipes.filter(r=>r.n&&r.n!=="Bestellen").sort(byName);
+    v.innerHTML=`<button class="back" data-ro-ok onclick="sub=null;render();scrollTo(0,0)">‹ Terug</button><div class="card recs">`+(rows.length?rows.map(r=>{const o=openR===r.id;
+      return`<div class="rr"><button class="rh ${o?"o":""}" data-ro-ok onclick="openR=${o?"null":`'${r.id}'`};render()"><span class="rn">${esc(r.n)}</span>${r.off?`<span class="tg">niet in keuzelijst</span>`:""}<span class="ch"></span></button>`+(o?`<div class="rb">
+        <div class="lb">Ingrediënten</div><ul class="ing" style="margin:0;padding-left:20px">${ulHtml(r)}</ul>
+        <label class="inc" style="justify-content:flex-start;text-align:left;margin-top:14px"><input type="checkbox" id="off-${r.id}" ${r.off?"":"checked"} onchange="setOff('${r.id}',!this.checked)">Toon in keuzelijst van weekmenu</label>
+        ${r.seed?"":`<button class="lnk" onclick="delR('${r.id}')">${pendR===r.id?"Zeker? Tik nogmaals":"Recept verwijderen"}</button>`}</div>`:"")+`</div>`}).join(""):`<p class="ing">Nog geen recepten.</p>`)+`</div>`+
+    (draft?`<div class="card" id="nd" style="margin-top:14px"><div class="rb" style="padding:0"><div class="lb" style="font-size:15px;color:var(--tx)">Nieuw recept</div><input type="text" id="rn" placeholder="Naam van het gerecht" value="${esc(draft.n)}" onchange="draft.n=this.value"><div class="lb">Ingrediënten</div><ul class="ing" id="dl" style="margin:0;padding-left:20px">${dHtml()}</ul><button class="btn" style="margin:8px 0 0;padding:8px 14px;font-size:14px" onclick="dAdd()">+ Ingrediënt</button><div style="margin-top:16px"><button class="btn" style="margin:0 10px 0 0" onclick="dSave()">Bewaar recept</button><button class="lnk" style="display:inline;padding:0" onclick="cancelR()">Annuleren</button></div></div></div>`:`<button class="btn" style="margin-top:4px" onclick="addR()">+ Nieuw recept</button>`);
+  }
+  if(ro)lock()
+}
+
+// ---- verbinden met de gedeelde database --------------------------------------
+function onErr(e){
+  if(e&&e.code==="revoked"){failed="Je toegang is ingetrokken. Open de link opnieuw of vraag opnieuw toegang.";render()}
+  else flash("De verbinding is verstoord, de pagina probeert het opnieuw.")
+}
+function got(k,snap){
+  if(k in ready){ready[k]=true;if(!snap.metadata.fromCache)conf[k]=true}
+  if(conf.week&&conf.rec)slow=false;
+  if(!pend)apply();
+  refresh()
+}
+const plain=d=>JSON.parse(JSON.stringify(d.data()));
+async function start(){
+  const cl=window.claude;
+  try{db=cl&&cl.use?await cl.use("db"):null}catch(e){db=null}
+  if(!db||!window.API_URL){failed="Er is nog geen API-adres ingesteld. Zet de Web-app-URL van Apps Script in config.js.";render();return}
+  try{const u=await cl.use("user");if(u){const c=await u.can("data.write");ro=c===false}}catch(e){}
+  wref=db.doc("weeks/"+wk);recCol=db.collection("recipes");
+  itemsCol=wref.collection("items");titlesCol=wref.collection("titles");
+  wref.onSnapshot(s=>{RAW.week=s.exists?plain(s):null;got("week",s)},onErr);
+  recCol.onSnapshot(q=>{RAW.recipes=q.docs.map(d=>({id:d.id,...plain(d)}));got("rec",q)},onErr);
+  itemsCol.onSnapshot(q=>{RAW.items=q.docs.map(d=>({id:d.id,...plain(d)}));got("items",q)},onErr);
+  db.collection("winkels").onSnapshot(q=>{RAW.shops=q.docs.map(d=>({id:d.id,...plain(d)}));got("shops",q)},onErr);
+  titlesCol.onSnapshot(q=>{RAW.titles=q.docs.map(d=>({id:d.id,...plain(d)}));got("titles",q)},onErr);
+  setTimeout(()=>{if(!(conf.week&&conf.rec)){slow=true;refresh()}},10000)
+}
+render();
+start();
+if("serviceWorker" in navigator)window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})});
+</script>
+
+</body></html>
