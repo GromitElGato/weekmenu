@@ -713,10 +713,6 @@ function kDel(id){
   if(r.base){setRawK(id,{del:true});render();qw(()=>recCol.doc(id).set({del:true}))}
   else{setRawK(id,null);render();qw(()=>recCol.doc(id).delete())}
 }
-function kReset(id){
-  if(!ok())return;
-  setRawK(id,null);render();qw(()=>recCol.doc(id).delete())
-}
 // volledig scherm tijdens het koken: eigen laag boven de app, scherm blijft aan waar de telefoon dat toelaat
 let kfsId=null,kfsZ=24,wl=null;
 function kfsDraw(){
@@ -761,7 +757,6 @@ function kookHtml(){
         return`<div class="rr"><button class="rh ${o?"o":""}" data-ro-ok onclick="openK=${o?"null":`'${r.id}'`};render()"><span class="rn">${esc(r.n)}</span><span class="ch"></span></button>`+
           (o?`<div class="rb kk"><button class="fsb pen" aria-label="Aanpassen" title="Aanpassen" onclick="kForm(kookList().find(x=>x.id==='${r.id}'))"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></button><button class="fsb" data-ro-ok aria-label="Volledig scherm" title="Volledig scherm" onclick="kfsOpen('${r.id}')"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button><div class="lb">Ingrediënten</div><ul>${r.i.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><div class="lb" style="margin-top:18px">Bereiding</div><ol>${r.s.map(x=>`<li>${esc(x)}</li>`).join("")}</ol>`+
             `<div class="ka">`+
-            (r.edited?`<button class="btn" onclick="kReset('${r.id}')">Herstel origineel</button>`:"")+
             `<button class="trb" id="trb-${r.id}" aria-label="Recept verwijderen (2 seconden ingedrukt houden)" title="Houd 2 seconden ingedrukt om te verwijderen" oncontextmenu="return false" onpointerdown="kHoldStart('${r.id}')" onpointerup="kHoldStop()" onpointercancel="kHoldStop()" onpointerleave="kHoldStop()"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></div></div>`:"")+`</div>`}).join("")+`</div>`).join("")+
     `<div style="margin:18px 0 4px"><button class="btn" onclick="kForm(null)">+ Recept toevoegen</button></div>`
 }
