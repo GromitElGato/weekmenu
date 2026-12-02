@@ -9,7 +9,6 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Weekmenu">
 <script src="config.js"></script>
-<script>try{const c=localStorage.getItem("weekmenu-calm")==="1",d=localStorage.getItem("weekmenu-dark")==="1",h=document.documentElement.classList;if(c)h.add("calm");if(d)h.add("dark");const m=document.querySelector("meta[name=theme-color]");if(m&&c)m.content=d?"#1b1a18":"#f6f3ec"}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -119,74 +118,6 @@ html.shopping .st,html.shopping nav{display:none!important}html.shopping .top h1
 .qrk{display:flex;justify-content:center;padding:72px 0 96px}.qrk img{image-rendering:pixelated;width:min(100%,340px);height:auto;display:block;background:#fff}
 [hidden]{display:none!important}
 :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-.tgl{flex:none;margin-left:auto;position:relative;width:46px;height:28px;border-radius:14px;border:2px solid #000;background:#fff}.tgl .kn{position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#d32f2f;transition:transform .15s,background .15s}.tgl[aria-checked="true"] .kn{transform:translateX(18px);background:#035a1f}
-/* ===== Rustige weergave (aan te zetten via Meer), met optionele donkere variant ===== */
-html.hc.calm{color-scheme:light;background:#f6f3ec;--bg:#f6f3ec;--bt:#2d2a26;--bm:#6f695f;--bb:#e7e1d5;--hl:#4f7352;--card:#fffdf9;--tx:#2d2a26;--mu:#7a746b;--ac:#5f7f61;--acx:#fff;--bd:#e7e1d5;--in:#e0d9ca;--fo:#5f7f61;--warn:#b5651d;--c-tint:rgba(95,127,97,.15);--c-tint2:rgba(95,127,97,.3);--c-on:#35523a;--c-field:#fbf8f1;--c-line:#ece6da;--c-faint:#b7af9f;--c-check:#c9c1b0;--c-ph:#9a9488;--c-track:#d6cfbf;--c-shadow:0 1px 2px rgba(70,55,30,.05),0 8px 22px rgba(70,55,30,.06);--c-day:#3f5e43;--c-done:#a59e90;--c-navbg:rgba(246,243,236,.98);--c-checkmark:#fff}
-html.hc.calm.dark{color-scheme:dark;background:#1b1a18;--bg:#1b1a18;--bt:#ece7dd;--bm:#aaa396;--bb:#34312c;--hl:#9fc4a2;--card:#252320;--tx:#ece7dd;--mu:#a39c8f;--ac:#8fb592;--acx:#1b1a18;--bd:#34312c;--in:#3d3a34;--fo:#8fb592;--warn:#e0a060;--c-tint:rgba(143,181,146,.16);--c-tint2:rgba(143,181,146,.32);--c-on:#cfe6d1;--c-field:#2d2a26;--c-line:#322f2a;--c-faint:#6e685d;--c-check:#5c574d;--c-ph:#7d776c;--c-track:#47433b;--c-shadow:0 1px 2px rgba(0,0,0,.3),0 8px 22px rgba(0,0,0,.28);--c-day:#b7d6b9;--c-done:#6e685d;--c-navbg:rgba(27,26,24,.98);--c-checkmark:#1b1a18}
-html.hc.calm body{background:var(--bg);color:var(--bt)}
-html.hc.calm h1{font-size:28px;font-weight:700;letter-spacing:0}
-html.hc.calm nav{background:var(--c-navbg);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-top:1px solid var(--bb);padding-top:6px}
-html.hc.calm nav button{color:var(--mu);font-weight:600;font-size:13px;padding:10px 4px;margin:0 5px;border-radius:999px}
-html.hc.calm nav button.on{color:var(--c-on);font-weight:700;text-decoration:none;background:var(--c-tint)}
-html.hc.calm .card{background:var(--card);border:0;border-radius:24px;box-shadow:var(--c-shadow);margin-bottom:12px;padding:16px 18px!important}
-html.hc.calm .card:last-of-type{border-bottom:0}
-html.hc.calm .day{color:var(--c-day);font-weight:800}
-html.hc.calm .hd .day span{color:var(--mu)!important;font-weight:600!important}
-html.hc.calm select,html.hc.calm input[type=text],html.hc.calm input[type=date],html.hc.calm textarea{border:1.5px solid var(--in);background-color:var(--c-field);color:var(--tx);border-radius:16px}
-html.hc.calm select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 9l7 7 7-7' fill='none' stroke='%237a746b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
-html.hc.calm.dark select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 9l7 7 7-7' fill='none' stroke='%23a39c8f' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
-html.hc.calm select option,html.hc.calm select option.bl{color:var(--tx);background:var(--card)}
-html.hc.calm select option.bl{color:var(--c-ph)}
-html.hc.calm select.leeg{color:var(--c-ph);font-style:normal}
-html.hc.calm ::placeholder{color:var(--c-ph);opacity:1}
-html.hc.calm select:focus,html.hc.calm input:focus,html.hc.calm textarea:focus{outline:2px solid var(--c-tint2);border-color:var(--ac)}
-html.hc.calm .row input[type=text].it{border:0;background:none;color:inherit}
-html.hc.calm .btn,html.hc.calm .card .btn,html.hc.calm .btn.alt,html.hc.calm .card .btn.alt{background:var(--c-tint)!important;color:var(--c-on)!important;border:0;font-weight:700}
-html.hc.calm .btn.flash,html.hc.calm .btn:active,html.hc.calm .card .btn:active{background:var(--c-tint2)!important;color:var(--c-on)!important}
-html.hc.calm .btn{margin-top:10px}
-html.hc.calm summary{color:var(--mu);font-weight:600}
-html.hc.calm .ing,html.hc.calm .card .ing{color:var(--mu)}
-html.hc.calm .row{border-bottom:1px solid var(--c-line)}
-html.hc.calm .row.drag{background:var(--c-tint)}
-html.hc.calm input[type=checkbox]{border:2px solid var(--c-check);border-radius:50%;background:var(--c-field)}
-html.hc.calm input[type=checkbox]:checked{background:var(--ac);border-color:var(--ac)}
-html.hc.calm input[type=checkbox]:checked::after{border-color:var(--c-checkmark)}
-html.hc.calm .row input[type=checkbox]{border-color:var(--c-check)}
-html.hc.calm .row input[type=checkbox]:checked{border-color:var(--ac)}
-html.hc.calm .row.done input[type=text].it,html.hc.calm .shoprow.done .stx{color:var(--c-done)}
-html.hc.calm h2,html.hc.calm .cat{font-size:12px;font-weight:800;letter-spacing:.1em;color:var(--mu);border-bottom:1px solid var(--bb);margin-top:28px}
-html.hc.calm .cat{margin-top:0}
-html.hc.calm .dh{color:var(--c-faint)}
-html.hc.calm .x,html.hc.calm .card .x{color:var(--c-faint)}
-html.hc.calm .lnk{color:var(--mu)}
-html.hc.calm .back{color:var(--hl);font-weight:700}
-html.hc.calm .st{color:var(--mu)}
-html.hc.calm .st .dot{background:var(--ac)}html.hc.calm .st.warn .dot{background:var(--warn)}
-html.hc.calm .syn{background:var(--ac)}html.hc.calm .syn:active{background:var(--hl)}
-html.hc.calm.dark .syn{background:#4f7352}
-html.hc.calm .sw{border:0;background:var(--c-tint);color:var(--c-on);height:38px}
-html.hc.calm .sw .tr{border:0;background:var(--c-track);width:40px;height:24px}
-html.hc.calm .sw .kn{background:#fff;top:3px;left:3px;width:18px;height:18px;box-shadow:0 1px 2px rgba(0,0,0,.2)}
-html.hc.calm .sw[aria-checked="true"] .tr{background:var(--ac)}
-html.hc.calm .sw[aria-checked="true"] .kn{background:#fff;transform:translateX(16px)}
-html.hc.calm .tgl{border:0;background:var(--c-track)}
-html.hc.calm .tgl .kn{background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25)}
-html.hc.calm .tgl[aria-checked="true"]{background:var(--ac)}
-html.hc.calm .tgl[aria-checked="true"] .kn{background:#fff}
-html.hc.calm .wk{border:0;background:var(--c-tint)}
-html.hc.calm .wk button{background:none;color:var(--c-on);font-weight:700}
-html.hc.calm .wk button.on,html.hc.calm .wkb button.on{background:var(--ac);color:var(--acx)}
-html.hc.calm .mn{border:0;border-radius:24px;box-shadow:var(--c-shadow)}
-html.hc.calm .mn .ar{color:var(--c-faint)}
-html.hc.calm .card.recs{padding:4px 18px!important}
-html.hc.calm .rr{border-bottom:1px solid var(--c-line)}
-html.hc.calm .tg{color:var(--mu);border-color:var(--bd)}
-html.hc.calm .ch{border-color:var(--c-faint)}
-html.hc.calm .lk{border:0;background:var(--c-tint);color:var(--c-on)}
-html.hc.calm .lk i{background:var(--c-tint2)}
-html.hc.calm .lk.open{background:var(--c-tint2)}
-html.hc.calm .shoprow{padding:16px 0}
-html.hc.calm .dsp{border-bottom-color:var(--in)}
 </style>
 </head><body>
 <script>
@@ -622,9 +553,6 @@ async function toKeep(b){
 document.addEventListener("pointerdown",e=>{const b=e.target.closest&&e.target.closest(".btn");if(b)b.classList.add("flash")});
 const unflash=()=>setTimeout(()=>document.querySelectorAll(".btn.flash").forEach(b=>b.classList.remove("flash")),160);
 document.addEventListener("pointerup",unflash);document.addEventListener("pointercancel",unflash);
-function applyTheme(){const h=document.documentElement.classList,m=document.querySelector('meta[name=theme-color]');if(m)m.content=h.contains("calm")?(h.contains("dark")?"#1b1a18":"#f6f3ec"):"#ffffff"}
-function toggleCalm(){const on=document.documentElement.classList.toggle("calm");try{localStorage.setItem("weekmenu-calm",on?"1":"0")}catch(e){}applyTheme();render()}
-function toggleDark(){const on=document.documentElement.classList.toggle("dark");try{localStorage.setItem("weekmenu-dark",on?"1":"0")}catch(e){}applyTheme();render()}
 function toggleHC(){const on=document.documentElement.classList.toggle("hc");document.getElementById("hc").setAttribute("aria-pressed",on);try{localStorage.setItem("weekmenu-hc",on?"1":"0")}catch(e){}}
 const GROEN=false; // groene weergave staat uit; zet op true om haar en de schakelaar terug te krijgen
 if(!GROEN){document.documentElement.classList.add("hc")}
@@ -727,12 +655,10 @@ function render(){
       (LS.length?`<h2>${S.soep.n?esc(S.soep.n.toUpperCase()):"SOEP"}</h2>`+sec("soep",LS.map(o=>["s:"+o.k,row(o.t,"s:"+o.k)])):"")+
       `<h2>WEKELIJKS NA TE KIJKEN</h2>`+sec("extra",extras().map(o=>["e:"+o.id,row(o.t,"e:"+o.id)]))+customHtml(row)+`<div style="margin:26px 0 0"><button class="cat" onclick="addT()">VOEG EEN CATEGORIE TOE</button><div style="display:flex;gap:8px;margin:10px 0 0"><input type="text" id="ct" placeholder="soep, mealprep..." style="margin:0;font-size:15px;padding:10px" onkeydown="if(event.key==='Enter')addT()"><button class="btn" style="margin:0;padding:10px 14px" onclick="addT()">+</button></div></div>`;
   }else if(tab=="more"&&!sub){
-    const nx=extras().length,calm=document.documentElement.classList.contains("calm"),dark=document.documentElement.classList.contains("dark");
+    const nx=extras().length;
     v.innerHTML=`<button class="mn" data-ro-ok onclick="openSub('rec')"><span><b>Gerechten</b><small>Bekijk en beheer je gerechten en recepten</small></span><span class="ar">›</span></button>`+
       `<button class="mn" data-ro-ok onclick="openSub('extra')"><span><b>Wekelijks na te kijken</b><small>${nx} van ${S.xl.length} staan aan in het lijstje</small></span><span class="ar">›</span></button>`+
-      `<button class="mn" data-ro-ok onclick="openSub('shop')"><span><b>Winkelvolgorde</b><small>Sleep de items in de volgorde van de winkel</small></span><span class="ar">›</span></button>`+
-      `<button class="mn" data-ro-ok role="switch" aria-checked="${calm}" onclick="toggleCalm()"><span><b>Rustige weergave</b><small>Zachtere kleuren en vormen</small></span><span class="tgl" aria-checked="${calm}"><span class="kn"></span></span></button>`+
-      (calm?`<button class="mn" data-ro-ok role="switch" aria-checked="${dark}" onclick="toggleDark()"><span><b>Donkere weergave</b><small>Voor 's avonds en in het donker</small></span><span class="tgl" aria-checked="${dark}"><span class="kn"></span></span></button>`:"")
+      `<button class="mn" data-ro-ok onclick="openSub('shop')"><span><b>Winkelvolgorde</b><small>Sleep de items in de volgorde van de winkel</small></span><span class="ar">›</span></button>`
   }else if(tab=="more"&&sub=="shop"){
     const o=(S.shops[winkel]&&S.shops[winkel].o)||[];
     v.innerHTML=`<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px"><button class="back" data-ro-ok style="flex:none;background:none;border:0;padding:10px 0;font:inherit;font-weight:700;color:inherit" onclick="closeSub()">‹ Terug</button>`+
