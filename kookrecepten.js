@@ -1,4 +1,4 @@
-// Kookrecepten: vaste recepten om tijdens het koken te bekijken (tabblad Meer > Kookrecepten).
+// Recepten: vaste startlijst (tabblad Meer > Recepten). Aanpassen kan nu ook in de app zelf; die wijzigingen worden bewaard in de Google Sheet.
 // Aanpassen? Wijzig of voeg hieronder een recept toe: n = naam, c = categorie, i = ingrediënten, s = stappen.
 window.KOOK = [
   // ---------- Hoofdgerechten ----------

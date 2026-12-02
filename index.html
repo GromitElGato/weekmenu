@@ -143,8 +143,10 @@ html.hc .btn{margin-top:10px}
 /* terug-knop: klein en rustig, zelfde stijl als de andere knoppen */
 .back{background:#ececec;color:#000;border-radius:999px;padding:9px 16px;font-size:14px;font-weight:700;margin:0 0 12px}
 .back:active{background:#c8c8c8}
-/* kookrecepten: grote, leesbare stappen tijdens het koken */
+/* recepten: grote, leesbare stappen tijdens het koken */
 .kk ul,.kk ol{margin:0;padding-left:22px;font-size:17px;line-height:1.5}.kk li{margin-bottom:8px}.kk ol li{padding-left:2px}.kk .lb{font-size:14px}
+.kf textarea{margin:0 0 14px;resize:vertical;line-height:1.45}.kf input[type=text]{margin:0 0 14px}.kf .lb{margin-top:2px}
+.ka{display:flex;flex-wrap:wrap;gap:4px 0;margin-top:14px;align-items:center}.ka .btn{margin:0 8px 0 0}.ka .lnk{padding:0;margin-left:auto}
 </style>
 </head><body>
 <script>
@@ -273,6 +275,8 @@ html.hc .btn{margin-top:10px}
 <nav id="nav"></nav>
 <script>
 const D=["Vrijdag","Zaterdag","Zondag","Maandag","Dinsdag","Woensdag","Donderdag"];
+const KP="_k_"; // recepten die in de app zijn aangepast of toegevoegd: recipes/_k_<naam>
+const isK=id=>String(id).startsWith(KP);
 const XK="_lijst"; // instellingen-doc, staat in recipes/ zodat het zonder aanpassing van Code.gs meegesynchroniseerd wordt
 const EXTRA=["kippenwit","chips","chocolade","fruitkoeken","pasta allerlei","olie","eieren","bananen","kiwi’s","appels","boter","brood","fruitsap","bonen in tomatensaus","couscous","pistolets/ovenbroodjes"];
 // eenheden → basiseenheid + factor
@@ -289,7 +293,8 @@ let tab="menu",sub=null,L=[],LS=[];
 let db=null,ro=false,failed="",msg="",slow=false,pend=0,chain=Promise.resolve(),deferred=false,showCopy="";
 let wref=null,recCol=null,itemsCol=null,titlesCol=null,tm=null,tR=null;
 let pendT=null,pendR=null,openR=null,draft=null,drag=null;
-let openK=null; // geopend kookrecept
+let openK=null; // geopend recept (id)
+let kd=null,pendK=null,tK=null; // kd = formulier om een recept aan te passen of toe te voegen
 let shop=false,shopBase=new Set(); // winkelmodus: alleen op dit toestel, wordt niet gedeeld
 // de winkelmodus blijft aan (ook na sluiten of herladen van de app) tot hij manueel wordt uitgezet
 const SHK="weekmenu-shop";
@@ -328,7 +333,7 @@ function apply(){
   S.order=JSON.parse(JSON.stringify(w.order||{}));
   S.soep={n:"",i:"",...w.soep};
   S.shops={};RAW.shops.forEach(o=>{S.shops[o.id]=o});
-  S.recipes=RAW.recipes.filter(r=>r.id!==XK).map(r=>({...r}));
+  S.recipes=RAW.recipes.filter(r=>r.id!==XK&&!isK(r.id)).map(r=>({...r}));
   S.custom=RAW.items.map(o=>({...o})).sort((a,b)=>(a.o||0)-(b.o||0));
   S.titles=RAW.titles.map(o=>({...o})).sort((a,b)=>(a.o||0)-(b.o||0));
   setTimeout(syncShopItems,0)
@@ -654,20 +659,71 @@ function status(){
 function paintStatus(){const s=status(),e=document.getElementById("st");e.className="st"+(s.w?" warn":"");e.innerHTML=s.t?`<span class="dot"></span><span>${esc(s.t)}</span>`:""}
 function lock(){document.querySelectorAll("#v input,#v select,#v button").forEach(el=>{if(!el.hasAttribute("data-ro-ok"))el.disabled=true})}
 
-// Kookrecepten (vaste lijst uit kookrecepten.js): werkt ook zonder verbinding met de Google Sheet
+// Recepten: vaste lijst uit kookrecepten.js (werkt ook offline), met aanpassingen uit de Google Sheet erover
+const slug=t=>String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,40)||"recept";
+function kookList(){
+  const ov={};RAW.recipes.forEach(r=>{if(isK(r.id))ov[r.id]=r});
+  const used=new Set(),out=[];
+  (window.KOOK||[]).forEach(b=>{
+    let id=KP+slug(b.n),k=2;while(used.has(id))id=KP+slug(b.n)+"-"+(k++);
+    used.add(id);const o=ov[id];
+    if(o&&o.del)return;
+    out.push(o?{id,n:o.n,c:o.c,i:o.i||[],s:o.s||[],base:true,edited:true}:{id,n:b.n,c:b.c,i:b.i,s:b.s,base:true})
+  });
+  Object.keys(ov).forEach(id=>{const o=ov[id];if(!used.has(id)&&!o.del&&o.n)out.push({id,n:o.n,c:o.c||"Hoofdgerechten",i:o.i||[],s:o.s||[]})});
+  return out
+}
+function setRawK(id,o){RAW.recipes=RAW.recipes.filter(r=>r.id!==id);if(o)RAW.recipes.push({id,...o})}
+function kForm(r){kd=r?{id:r.id,n:r.n,c:r.c,i:r.i.join("\n"),s:r.s.join("\n")}:{id:null,n:"",c:"Hoofdgerechten",i:"",s:""};render();scrollTo(0,0)}
+function kCancel(){kd=null;render()}
+function kSave(){
+  const n=kd.n.trim();if(!n){const f=document.getElementById("kn");if(f)f.focus();return}
+  if(!ok())return;
+  const ln=t=>String(t).split("\n").map(x=>x.trim()).filter(Boolean);
+  const o={n,c:kd.c.trim()||"Hoofdgerechten",i:ln(kd.i),s:ln(kd.s)},id=kd.id||KP+uid();
+  setRawK(id,o);kd=null;openK=id;render();
+  qw(()=>recCol.doc(id).set(o))
+}
+function kDel(id){
+  const r=kookList().find(x=>x.id===id);if(!r)return;
+  if(pendK!==id){pendK=id;render();clearTimeout(tK);tK=setTimeout(()=>{pendK=null;refresh()},4000);return}
+  clearTimeout(tK);pendK=null;
+  if(!ok())return render();
+  openK=null;
+  if(r.base){setRawK(id,{del:true});render();qw(()=>recCol.doc(id).set({del:true}))}
+  else{setRawK(id,null);render();qw(()=>recCol.doc(id).delete())}
+}
+function kReset(id){
+  if(!ok())return;
+  setRawK(id,null);render();qw(()=>recCol.doc(id).delete())
+}
+function kFormHtml(){
+  const cats=[...new Set(kookList().map(r=>r.c))];
+  return`<div class="card kf" id="kf"><div class="day" style="margin-bottom:12px">${kd.id?"Recept aanpassen":"Nieuw recept"}</div>`+
+    `<div class="lb">Naam</div><input type="text" id="kn" value="${esc(kd.n)}" oninput="kd.n=this.value" placeholder="Naam van het recept">`+
+    `<div class="lb">Categorie</div><input type="text" list="kcats" value="${esc(kd.c)}" oninput="kd.c=this.value"><datalist id="kcats">${cats.map(c=>`<option value="${esc(c)}">`).join("")}</datalist>`+
+    `<div class="lb">Ingrediënten (één per regel)</div><textarea rows="8" oninput="kd.i=this.value">${esc(kd.i)}</textarea>`+
+    `<div class="lb">Bereiding (één stap per regel)</div><textarea rows="10" oninput="kd.s=this.value">${esc(kd.s)}</textarea>`+
+    `<div class="ka"><button class="btn" onclick="kSave()">Bewaar</button><button class="btn" data-ro-ok onclick="kCancel()">Annuleren</button></div></div>`
+}
 function kookHtml(){
-  const K=(window.KOOK||[]).map((r,j)=>({r,j}));
-  const cats=[...new Set(K.map(x=>x.r.c))];
+  if(kd)return kFormHtml();
+  const K=kookList();
+  const cats=[...new Set(K.map(x=>x.c))];
   return`<button class="back" data-ro-ok onclick="closeSub()">‹ Terug</button>`+
     (K.length?"":`<p class="ing">Geen recepten gevonden.</p>`)+
     cats.map(c=>`<h2>${esc(c.toUpperCase())}</h2><div class="card recs">`+
-      K.filter(x=>x.r.c===c).sort((a,b)=>a.r.n.localeCompare(b.r.n,"nl",{sensitivity:"base"})).map(({r,j})=>{const o=openK===j;
-        return`<div class="rr"><button class="rh ${o?"o":""}" data-ro-ok onclick="openK=${o?"null":j};render()"><span class="rn">${esc(r.n)}</span><span class="ch"></span></button>`+
-          (o?`<div class="rb kk"><div class="lb">Ingrediënten</div><ul>${r.i.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><div class="lb" style="margin-top:18px">Bereiding</div><ol>${r.s.map(x=>`<li>${esc(x)}</li>`).join("")}</ol></div>`:"")+`</div>`}).join("")+`</div>`).join("")
+      K.filter(x=>x.c===c).sort((a,b)=>a.n.localeCompare(b.n,"nl",{sensitivity:"base"})).map(r=>{const o=openK===r.id;
+        return`<div class="rr"><button class="rh ${o?"o":""}" data-ro-ok onclick="openK=${o?"null":`'${r.id}'`};render()"><span class="rn">${esc(r.n)}</span><span class="ch"></span></button>`+
+          (o?`<div class="rb kk"><div class="lb">Ingrediënten</div><ul>${r.i.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><div class="lb" style="margin-top:18px">Bereiding</div><ol>${r.s.map(x=>`<li>${esc(x)}</li>`).join("")}</ol>`+
+            `<div class="ka"><button class="btn" onclick="kForm(kookList().find(x=>x.id==='${r.id}'))">Aanpassen</button>`+
+            (r.edited?`<button class="btn" onclick="kReset('${r.id}')">Herstel origineel</button>`:"")+
+            `<button class="lnk" onclick="kDel('${r.id}')">${pendK===r.id?"Zeker? Tik nogmaals":"Recept verwijderen"}</button></div></div>`:"")+`</div>`}).join("")+`</div>`).join("")+
+    `<div style="margin:18px 0 4px"><button class="btn" onclick="kForm(null)">+ Recept toevoegen</button></div>`
 }
 function render(){
   if(!(tab=="more"&&sub=="shop"))shopOpen=false;
-  const T={menu:"Weekmenu",list:"Lijstje",more:"Meer"},SUB={rec:"Gerechten",kook:"Kookrecepten",extra:"Wekelijks na te kijken",shop:"Winkelvolgorde"};
+  const T={menu:"Weekmenu",list:"Lijstje",more:"Meer"},SUB={rec:"Gerechten",kook:"Recepten",extra:"Wekelijks na te kijken",shop:"Winkelvolgorde"};
   document.getElementById("t").textContent=tab=="more"&&sub?SUB[sub]:T[tab];
   document.getElementById("nav").innerHTML=Object.keys(T).map(k=>`<button class="${k==tab?"on":""}" onclick="navTab('${k}')">${T[k]}</button>`).join("");
   paintStatus();
@@ -676,7 +732,7 @@ function render(){
   const sb=document.getElementById("shb");sb.hidden=tab!=="list";document.getElementById("syn").hidden=tab!=="menu";sb.setAttribute("aria-checked",shop);
   const wb=document.getElementById("wkb");wb.hidden=!(shop&&tab==="list");wb.innerHTML=wb.hidden?"":["Kontich","Mechelen"].map(w=>`<button data-ro-ok class="${w===winkel?"on":""}" aria-pressed="${w===winkel}" onclick="setWinkel('${w}')">${w}</button>`).join("");
   const v=document.getElementById("v");
-  if(tab==="more"&&sub==="kook"){v.innerHTML=kookHtml();return}
+  if(tab==="more"&&sub==="kook"){v.innerHTML=kookHtml();if(ro)lock();return}
   if(failed){v.innerHTML=`<div class="card"><div class="day">Niet beschikbaar</div><p>${esc(failed)}</p></div>`;return}
   if(!ready.week||!ready.rec){
     v.innerHTML=`<div class="card"><div class="day">Weekmenu laden…</div><p class="ing">${slow?"De gedeelde gegevens zijn nog niet bereikbaar. Controleer je verbinding, de pagina blijft het proberen.":"Even geduld, het menu van deze week wordt opgehaald."}</p></div>`;return
@@ -703,7 +759,7 @@ function render(){
   }else if(tab=="more"&&!sub){
     const nx=extras().length;
     v.innerHTML=`<button class="mn" data-ro-ok onclick="openSub('rec')"><span><b>Gerechten</b><small>Bekijk en beheer je gerechten</small></span><span class="ar">›</span></button>`+
-      `<button class="mn" data-ro-ok onclick="openSub('kook')"><span><b>Kookrecepten</b><small>Bekijk de recepten tijdens het koken</small></span><span class="ar">›</span></button>`+
+      `<button class="mn" data-ro-ok onclick="openSub('kook')"><span><b>Recepten</b><small>Bekijk en pas de recepten aan</small></span><span class="ar">›</span></button>`+
       `<button class="mn" data-ro-ok onclick="openSub('extra')"><span><b>Wekelijks na te kijken</b><small>${nx} van ${S.xl.length} staan aan in het lijstje</small></span><span class="ar">›</span></button>`+
       `<button class="mn" data-ro-ok onclick="openSub('shop')"><span><b>Winkelvolgorde</b><small>Sleep de items in de volgorde van de winkel</small></span><span class="ar">›</span></button>`
   }else if(tab=="more"&&sub=="shop"){
@@ -775,7 +831,7 @@ function navTab(k){
   }
   go()
 }
-function openSub(x){sub=x;render();scrollTo(0,0);ensureDepth()}
+function openSub(x){kd=null;pendK=null;sub=x;render();scrollTo(0,0);ensureDepth()}
 function closeSub(){if(hd>=2){history.back()}else{sub=null;render();scrollTo(0,0)}}
 window.addEventListener("popstate",e=>{
   const st=e.state,d=st&&typeof st.d==="number"?st.d:0;
