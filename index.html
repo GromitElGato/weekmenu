@@ -134,6 +134,7 @@ html.shopping .st,html.shopping nav{display:none!important}html.shopping .top h1
 /* doorstreping: de streep staat midden op de x-hoogte van de letters (line-through staat te hoog) */
 .row.done input[type=text].it,.shoprow.done .stx{text-decoration:underline;text-decoration-thickness:2px;text-decoration-skip-ink:none;text-underline-offset:calc(-.25em - 1px)}
 /* vergrendelknop winkelvolgorde: zelfde stijl als winkelmodus-knop (grijs = vergrendeld, groen = ontgrendeld) */
+.lkb{flex:none;width:38px;height:38px;padding:0;border:0;border-radius:50%;background:#ececec;color:#000;font-size:17px;line-height:1;display:flex;align-items:center;justify-content:center;transition:background .15s}.lkb.open{background:#035a1f}
 .lk{border:0;background:#ececec;color:#000;transition:background .15s,color .15s}
 .lk i{background:rgba(3,90,31,.28)}
 .lk.open{background:#035a1f;color:#fff}
@@ -796,17 +797,15 @@ function render(){
       (LS.length?`<h2>${S.soep.n?esc(S.soep.n.toUpperCase()):"SOEP"}</h2>`+sec("soep",LS.map(o=>["s:"+o.k,row(o.t,"s:"+o.k)])):"")+
       `<h2>WEKELIJKS NA TE KIJKEN</h2>`+sec("extra",extras().map(o=>["e:"+o.id,row(o.t,"e:"+o.id)]))+customHtml(row)+`<div style="margin:26px 0 0"><button class="cat" onclick="addT()">VOEG EEN CATEGORIE TOE</button><div style="display:flex;gap:8px;margin:10px 0 0"><input type="text" id="ct" placeholder="soep, mealprep..." style="margin:0;font-size:15px;padding:10px" onkeydown="if(event.key==='Enter')addT()"><button class="btn" style="margin:0;padding:10px 14px" onclick="addT()">+</button></div></div>`;
   }else if(tab=="more"&&!sub){
-    const nx=extras().length;
-    v.innerHTML=`<button class="mn" data-ro-ok onclick="openSub('rec')"><span><b>Gerechten</b><small>Bekijk en beheer je gerechten</small></span><span class="ar">›</span></button>`+
-      `<button class="mn" data-ro-ok onclick="openSub('kook')"><span><b>Recepten</b><small>Bekijk en pas de recepten aan</small></span><span class="ar">›</span></button>`+
-      `<button class="mn" data-ro-ok onclick="openSub('extra')"><span><b>Wekelijks na te kijken</b><small>${nx} van ${S.xl.length} staan aan in het lijstje</small></span><span class="ar">›</span></button>`+
-      `<button class="mn" data-ro-ok onclick="openSub('shop')"><span><b>Winkelvolgorde</b><small>Sleep de items in de volgorde van de winkel</small></span><span class="ar">›</span></button>`
+    v.innerHTML=`<button class="mn" data-ro-ok onclick="openSub('kook')"><span><b>Recepten</b></span><span class="ar">›</span></button>`+
+      `<button class="mn" data-ro-ok onclick="openSub('extra')"><span><b>Wekelijks na te kijken</b></span><span class="ar">›</span></button>`+
+      `<button class="mn" data-ro-ok onclick="openSub('shop')"><span><b>Winkelvolgorde</b></span><span class="ar">›</span></button>`+
+      `<button class="mn" data-ro-ok onclick="openSub('rec')"><span><b>Gerechten</b></span><span class="ar">›</span></button>`
   }else if(tab=="more"&&sub=="shop"){
     const o=(S.shops[winkel]&&S.shops[winkel].o)||[];
     v.innerHTML=`<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px"><button class="back" data-ro-ok style="flex:none;margin:0" onclick="closeSub()">‹ Terug</button>`+
-      `<div class="wk wkb" role="group" aria-label="Winkel" style="display:flex;margin:0;flex:none">`+["Kontich","Mechelen"].map(w=>`<button data-ro-ok class="${w===winkel?"on":""}" aria-pressed="${w===winkel}" onclick="setWinkel('${w}')">${w}</button>`).join("")+`</div></div>`+
-      (shopOpen?`<button class="lk open" data-ro-ok onclick="shopOpen=false;render()"><span>🔓 Slepen aan · tik om te vergrendelen</span></button>`
-        :`<button class="lk" id="lk" data-ro-ok oncontextmenu="return false" onpointerdown="holdStart(event)" onpointerup="holdStop()" onpointercancel="holdStop()" onpointerleave="holdStop()"><i></i><span>🔒 Houd 2 seconden ingedrukt om te ontgrendelen</span></button>`)+
+      `<div style="display:flex;align-items:center;gap:8px;flex:none"><div class="wk wkb" role="group" aria-label="Winkel" style="display:flex;margin:0;flex:none">`+["Kontich","Mechelen"].map(w=>`<button data-ro-ok class="${w===winkel?"on":""}" aria-pressed="${w===winkel}" onclick="setWinkel('${w}')">${w}</button>`).join("")+`</div>`+
+      `<button class="lkb${shopOpen?" open":""}" data-ro-ok aria-label="${shopOpen?"Vergrendelen":"Ontgrendelen"}" title="${shopOpen?"Slepen aan · tik om te vergrendelen":"Tik om te ontgrendelen"}" aria-pressed="${shopOpen}" onclick="shopOpen=!shopOpen;render()">${shopOpen?"🔓":"🔒"}</button></div></div>`+
       `<div class="sec" data-sec="so">`+(o.length?"":`<p class="ing">Nog geen items voor deze winkel in het tabblad "winkels".</p>`)+
       o.map(t=>`<div class="row" data-t="${esc(t)}"><span class="stx" style="flex:1;min-width:0">${esc(t)}</span><span class="dh${shopOpen?"":" off"}" title="Verplaats">⠿</span></div>`).join("")+`</div>`
   }else if(tab=="more"&&sub=="extra"){
