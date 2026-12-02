@@ -66,11 +66,12 @@
   main { max-width: 680px; margin: 0 auto; padding: 32px 24px 0; }
 
   .shoes { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; }
-  html { scrollbar-gutter: stable; }
+  /* Schuifbalk altijd aanwezig op desktop, zodat de onderbalk nooit een paar pixels opschuift */
+  html { overflow-y: scroll; scrollbar-gutter: stable; }
   html, body, button { touch-action: pan-x pan-y; -webkit-tap-highlight-color: transparent; }
   html, body { overscroll-behavior: none; }
   /* Past alles op één scherm, dan staat scrollen (en de bounce) helemaal uit */
-  html.lock, html.lock body { overflow: hidden; }
+  @media (hover: none) { html.lock, html.lock body { overflow: hidden; } }
   .shoe {
     appearance: none; -webkit-appearance: none; text-align: left; cursor: pointer;
     background: var(--paper); color: var(--ink);
@@ -403,7 +404,8 @@
     var box = $('shoes');
     box.innerHTML = '';
     // BLANCO staat altijd onderaan.
-    list = list.filter(function (n) { return n !== 'BLANCO'; }).concat(list.indexOf('BLANCO') > -1 ? ['BLANCO'] : []);
+    var isB = function (n) { return String(n).trim().toUpperCase() === 'BLANCO'; };
+    list = list.filter(function (n) { return !isB(n); }).concat(list.filter(isB));
     // Standaard niets gekozen; een keuze die je net gemaakt hebt blijft staan als de lijst ververst.
     if (list.indexOf(selected) < 0) selected = null;
     list.forEach(function (name) {
@@ -421,7 +423,7 @@
       var skm = document.createElement('span'); skm.className = 'skm';
       skm.setAttribute('data-shoe', name); skm.textContent = kmText(name);
       b.appendChild(skm);
-      if (name === 'BLANCO') {
+      if (String(name).trim().toUpperCase() === 'BLANCO') {
         var hint = document.createElement('small');
         hint.textContent = 'telt niet mee';
         txt.appendChild(hint);
