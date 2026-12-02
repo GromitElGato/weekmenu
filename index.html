@@ -465,8 +465,9 @@ function shopHtml(){
     `<div class="sec">`+todo.concat(got).map(row).join("")+`</div>`+
     `<div class="qrk"><img src="qr-klantenkaart.png" alt="Klantenkaart" width="820" height="820"></div>`
 }
-function listText(){return listSecs().map(s=>s.h+"\n"+s.i.map(x=>"• "+x).join("\n")).join("\n\n")}
-function listHtml(){return listSecs().map(s=>`<div><b><u>${esc(s.h)}</u></b></div>`+s.i.map(x=>`<div>• ${esc(x)}</div>`).join("")).join("<div><br></div>")}
+function listItems(){return listSecs().reduce((a,s)=>a.concat(s.i),[])}
+function listText(){return "WINKELLIJST\n"+listItems().map(x=>"• "+x).join("\n")}
+function listHtml(){return `<div><b><u>WINKELLIJST</u></b></div>`+listItems().map(x=>`<div>• ${esc(x)}</div>`).join("")}
 
 // ---- acties: weekmenu ------------------------------------------------------
 function setMenu(i,v){
@@ -535,7 +536,12 @@ function delR(id){
   if(!ok())return render();
   S.recipes=S.recipes.filter(x=>x.id!==id);openR=null;render();qw(()=>recCol.doc(id).delete())
 }
-function addR(){draft={n:"",di:[]};openR=null;render();const h=document.getElementById("nd");if(h)h.scrollIntoView({block:"center"})}
+function addR(){
+  const i=document.getElementById("ra"),n=i?i.value.trim():"";
+  draft={n,di:[]};openR=null;render();
+  const h=document.getElementById("nd");if(h)h.scrollIntoView({block:"center"});
+  const f=document.getElementById("rn");if(f&&!n)f.focus()
+}
 function cancelR(){draft=null;render()}
 function dHtml(){return draft.di.map((x,k)=>`<li><button class="x" onclick="dDel(${k})">×</button><span class="dsp" contenteditable="true" spellcheck="false" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur()}" onblur="dEdit(${k},this.textContent)">${esc(x)}</span></li>`).join("")}
 function dSet(){const u=document.getElementById("dl");if(u)u.innerHTML=dHtml()}
@@ -703,7 +709,7 @@ function render(){
         <div class="lb">Ingrediënten</div><ul class="ing" style="margin:0;padding-left:20px">${ulHtml(r)}</ul>
         <label class="inc" style="justify-content:flex-start;text-align:left;margin-top:14px"><input type="checkbox" id="off-${r.id}" ${r.off?"":"checked"} onchange="setOff('${r.id}',!this.checked)">Toon in keuzelijst van weekmenu</label>
         ${r.seed?"":`<button class="lnk" onclick="delR('${r.id}')">${pendR===r.id?"Zeker? Tik nogmaals":"Gerecht verwijderen"}</button>`}</div>`:"")+`</div>`}).join(""):`<p class="ing">Nog geen gerechten.</p>`)+`</div>`+
-    (draft?`<div class="card" id="nd" style="margin-top:14px"><div class="rb" style="padding:0"><div class="lb" style="font-size:15px;color:var(--tx)">Nieuw gerecht</div><input type="text" id="rn" placeholder="Naam van het gerecht" value="${esc(draft.n)}" onchange="draft.n=this.value"><div class="lb">Ingrediënten</div><ul class="ing" id="dl" style="margin:0;padding-left:20px">${dHtml()}</ul><button class="btn" style="margin:8px 0 0;padding:8px 14px;font-size:14px" onclick="dAdd()">+ Ingrediënt</button><div style="margin-top:16px"><button class="btn" style="margin:0 10px 0 0" onclick="dSave()">Bewaar gerecht</button><button class="lnk" style="display:inline;padding:0" onclick="cancelR()">Annuleren</button></div></div></div>`:`<button class="btn" style="margin-top:4px" onclick="addR()">+ Nieuw gerecht</button>`);
+    (draft?`<div class="card" id="nd" style="margin-top:14px"><div class="rb" style="padding:0"><div class="lb" style="font-size:15px;color:var(--tx)">Nieuw gerecht</div><input type="text" id="rn" placeholder="Naam van het gerecht" value="${esc(draft.n)}" onchange="draft.n=this.value"><div class="lb">Ingrediënten</div><ul class="ing" id="dl" style="margin:0;padding-left:20px">${dHtml()}</ul><button class="btn" style="margin:8px 0 0;padding:8px 14px;font-size:14px" onclick="dAdd()">+ Ingrediënt</button><div style="margin-top:16px"><button class="btn" style="margin:0 10px 0 0" onclick="dSave()">Bewaar gerecht</button><button class="lnk" style="display:inline;padding:0" onclick="cancelR()">Annuleren</button></div></div></div>`:`<div style="display:flex;gap:8px;margin:14px 0 4px"><input type="text" id="ra" placeholder="+ Gerecht toevoegen" style="margin:0;font-size:15px;padding:10px" onkeydown="if(event.key==='Enter')addR()"><button class="btn" style="margin:0;padding:10px 14px" onclick="addR()">+</button></div>`);
   }
   if(ro)lock()
 }
