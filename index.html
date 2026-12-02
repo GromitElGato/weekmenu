@@ -722,7 +722,7 @@ let kfsId=null,kfsZ=24,wl=null;
 function kfsDraw(){
   const r=kookList().find(x=>x.id===kfsId),e=document.getElementById("kfs");if(!r||!e)return;
   e.style.setProperty("--fz",kfsZ+"px");
-  e.innerHTML=`<div class="kh"><b>${esc(r.n)}</b><button aria-label="Kleiner" onclick="kfsSize(-2)">A−</button><button aria-label="Groter" onclick="kfsSize(2)">A+</button><button onclick="kfsClose()">✕ Sluiten</button></div>`+
+  e.innerHTML=`<div class="kh"><b>${esc(r.n)}</b><button aria-label="Kleiner" onclick="kfsSize(-2)">A−</button><button aria-label="Groter" onclick="kfsSize(2)">A+</button><button aria-label="Sluiten" title="Sluiten" onclick="kfsClose()">✕</button></div>`+
     `<div class="kc"><h3>Ingrediënten</h3><ul>${r.i.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><h3>Bereiding</h3><ol>${r.s.map(x=>`<li>${esc(x)}</li>`).join("")}</ol></div>`
 }
 function kfsSize(d){kfsZ=Math.max(16,Math.min(40,kfsZ+d));const e=document.getElementById("kfs");if(e)e.style.setProperty("--fz",kfsZ+"px")}
