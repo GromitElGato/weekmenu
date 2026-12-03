@@ -82,7 +82,7 @@ html.hc .hcb::after{background:#000;transform:translateX(24px)}
 html.hc nav{background:#fff;border-top:2px solid #000}
 html.hc nav button{color:#000;font-weight:700}
 html.hc nav button.on{font-weight:800;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px}
-html.hc .card{border:0;border-bottom:1px solid #000;border-radius:0;box-shadow:none;margin-bottom:0;padding:14px 0!important}
+html.hc .card{border:0;border-bottom:1px solid #d6d6d6;border-radius:0;box-shadow:none;margin-bottom:0;padding:14px 0!important}
 html.hc .card:last-of-type{border-bottom:0}
 html.hc .card .hd{align-items:flex-start}
 html.hc .card select,html.hc .card input[type=text]{margin-top:4px}
@@ -150,9 +150,10 @@ html.hc .btn{margin-top:10px}
 .kcat+.card.recs{margin-top:0}
 .kfr .rh{font-size:17px;font-weight:600}
 #kfs{position:fixed;inset:0;z-index:100;background:#fff;color:#000;overflow:auto;-webkit-overflow-scrolling:touch;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);--fz:24px}
-#kfs .kh{position:sticky;top:0;background:#fff;border-bottom:2px solid #000;display:flex;align-items:center;gap:8px;padding:10px 14px}
-#kfs .kh b{flex:1;font-size:20px;line-height:1.2}
-#kfs .kh button{background:#ececec;color:#000;border:0;border-radius:999px;padding:10px 16px;font:inherit;font-size:15px;font-weight:700}
+#kfs .kh{position:sticky;top:0;background:#333;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px}
+#kfs .kz{display:flex;gap:8px}
+#kfs .kh button{background:#555;color:#fff;border:0;border-radius:999px;padding:10px 18px;font:inherit;font-size:16px;font-weight:700}
+#kfs .kt{font-size:1.15em;line-height:1.2;margin:0 0 18px;padding:0;border:0;letter-spacing:0;text-transform:none;color:#000}
 #kfs .kc{max-width:760px;margin:0 auto;padding:18px 18px 60px;font-size:var(--fz);line-height:1.45}
 #kfs .kc h3{font-size:.7em;letter-spacing:.06em;text-transform:uppercase;margin:0 0 8px;padding-bottom:4px;border-bottom:2px solid #000}
 #kfs .kc ul,#kfs .kc ol{margin:0 0 26px;padding-left:1.3em}#kfs .kc li{margin-bottom:.5em}
@@ -162,7 +163,7 @@ html.hc .btn{margin-top:10px}
 .trb.hold::after{animation:trfill 2s linear forwards}.trb.hold{color:#fff}
 @keyframes trfill{to{transform:scaleY(1)}}
 .fsb{position:absolute;top:-4px;right:0;width:42px;height:42px;display:flex;align-items:center;justify-content:center;background:#ececec;color:#000;border:0;border-radius:50%;padding:0}.fsb:active{background:#c8c8c8}
-.kf textarea{margin:0 0 14px;resize:vertical;line-height:1.45}.kf input[type=text]{margin:0 0 14px}.kf .lb{margin-top:2px}
+.kf textarea{margin:0;resize:none;overflow:hidden;line-height:1.45;padding:8px 10px}.kl{margin:6px 0 8px;padding-left:1.4em}.kl li{margin-bottom:6px}.kli{display:flex;gap:4px;align-items:flex-start}.kli .x{float:none;flex:none;padding:6px 8px;font-size:22px;line-height:1}.kadd{margin-bottom:14px}.kf input[type=text]{margin:0 0 14px}.kf .lb{margin-top:2px}
 .ka{display:flex;flex-wrap:wrap;gap:4px 0;margin-top:14px;align-items:center}.ka .btn{margin:0 8px 0 0}.ka .lnk{padding:0;margin-left:auto}
 </style>
 </head><body>
@@ -678,6 +679,7 @@ function lock(){document.querySelectorAll("#v input,#v select,#v button").forEac
 
 // Recepten: vaste lijst uit kookrecepten.js (werkt ook offline), met aanpassingen uit de Google Sheet erover
 const slug=t=>String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,40)||"recept";
+const cn=c=>c==="Bakken & basis"?"Bakken":c;
 function kookList(){
   const ov={};RAW.recipes.forEach(r=>{if(isK(r.id))ov[r.id]=r});
   const used=new Set(),out=[];
@@ -685,18 +687,26 @@ function kookList(){
     let id=KP+slug(b.n),k=2;while(used.has(id))id=KP+slug(b.n)+"-"+(k++);
     used.add(id);const o=ov[id];
     if(o&&o.del)return;
-    out.push(o?{id,n:o.n,c:o.c,i:o.i||[],s:o.s||[],base:true,edited:true}:{id,n:b.n,c:b.c,i:b.i,s:b.s,base:true})
+    out.push(o?{id,n:o.n,c:cn(o.c),i:o.i||[],s:o.s||[],base:true,edited:true}:{id,n:b.n,c:cn(b.c),i:b.i,s:b.s,base:true})
   });
-  Object.keys(ov).forEach(id=>{const o=ov[id];if(!used.has(id)&&!o.del&&o.n)out.push({id,n:o.n,c:o.c||"Hoofdgerechten",i:o.i||[],s:o.s||[]})});
+  Object.keys(ov).forEach(id=>{const o=ov[id];if(!used.has(id)&&!o.del&&o.n)out.push({id,n:o.n,c:cn(o.c||"Hoofdgerechten"),i:o.i||[],s:o.s||[]})});
   return out
 }
 function setRawK(id,o){RAW.recipes=RAW.recipes.filter(r=>r.id!==id);if(o)RAW.recipes.push({id,...o})}
-function kForm(r){kd=r?{id:r.id,n:r.n,c:r.c,i:r.i.join("\n"),s:r.s.join("\n")}:{id:null,n:"",c:"Hoofdgerechten",i:"",s:""};render();scrollTo(0,0)}
+function kForm(r){const c=x=>x&&x.length?[...x]:[""];kd=r?{id:r.id,n:r.n,c:r.c,i:c(r.i),s:c(r.s)}:{id:null,n:"",c:"Hoofdgerechten",i:[""],s:[""]};kd.o=JSON.stringify(kd);render();scrollTo(0,0)}
 function kCancel(){kd=null;render()}
+function kRestore(){if(!kd)return;kd=JSON.parse(kd.o);kd.o=JSON.stringify(kd);render()}
+function kLi(t){const k=t.dataset.k;kd[k][+t.dataset.n]=t.value;kGrow(t)}
+function kGrow(t){t.style.height="auto";t.style.height=t.scrollHeight+"px"}
+function kGrowAll(){document.querySelectorAll(".kf textarea").forEach(kGrow)}
+function kFocus(k,n){const t=document.querySelector(`.kf textarea[data-k="${k}"][data-n="${n}"]`);if(t){t.focus();const l=t.value.length;try{t.setSelectionRange(l,l)}catch(_){}}}
+function kKey(e,k,n){if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();kd[k].splice(n+1,0,"");render();kFocus(k,n+1)}}
+function kAdd(k){kd[k].push("");render();kFocus(k,kd[k].length-1)}
+function kRm(k,n){kd[k].splice(n,1);if(!kd[k].length)kd[k]=[""];render()}
 function kSave(){
   const n=kd.n.trim();if(!n){const f=document.getElementById("kn");if(f)f.focus();return}
   if(!ok())return;
-  const ln=t=>String(t).split("\n").map(x=>x.trim()).filter(Boolean);
+  const ln=a=>a.map(x=>String(x).trim()).filter(Boolean);
   const o={n,c:kd.c.trim()||"Hoofdgerechten",i:ln(kd.i),s:ln(kd.s)},id=kd.id||KP+uid();
   setRawK(id,o);kd=null;openK=id;render();
   qw(()=>recCol.doc(id).set(o))
@@ -719,33 +729,31 @@ let kfsId=null,kfsZ=24,wl=null;
 function kfsDraw(){
   const r=kookList().find(x=>x.id===kfsId),e=document.getElementById("kfs");if(!r||!e)return;
   e.style.setProperty("--fz",kfsZ+"px");
-  e.innerHTML=`<div class="kh"><b>${esc(r.n)}</b><button aria-label="Kleiner" onclick="kfsSize(-2)">A−</button><button aria-label="Groter" onclick="kfsSize(2)">A+</button><button aria-label="Sluiten" title="Sluiten" onclick="kfsClose()">✕</button></div>`+
-    `<div class="kc"><h3>Ingrediënten</h3><ul>${r.i.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><h3>Bereiding</h3><ol>${r.s.map(x=>`<li>${esc(x)}</li>`).join("")}</ol></div>`
+  e.innerHTML=`<div class="kh"><div class="kz"><button aria-label="Kleiner" onclick="kfsSize(-2)">A−</button><button aria-label="Groter" onclick="kfsSize(2)">A+</button></div><button class="kx" aria-label="Sluiten" title="Sluiten" onclick="kfsClose()">✕</button></div>`+
+    `<div class="kc"><h2 class="kt">${esc(r.n)}</h2><h3>Ingrediënten</h3><ul>${r.i.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><h3>Bereiding</h3><ol>${r.s.map(x=>`<li>${esc(x)}</li>`).join("")}</ol></div>`
 }
 function kfsSize(d){kfsZ=Math.max(16,Math.min(40,kfsZ+d));const e=document.getElementById("kfs");if(e)e.style.setProperty("--fz",kfsZ+"px")}
 async function kfsOpen(id){
   kfsId=id;let e=document.getElementById("kfs");
   if(!e){e=document.createElement("div");e.id="kfs";document.body.appendChild(e)}
   document.body.style.overflow="hidden";kfsDraw();e.scrollTop=0;
-  try{if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen()}catch(x){}
   try{if(navigator.wakeLock)wl=await navigator.wakeLock.request("screen")}catch(x){}
 }
 function kfsClose(){
   const e=document.getElementById("kfs");if(e)e.remove();kfsId=null;document.body.style.overflow="";
-  try{if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen()}catch(x){}
   try{if(wl){wl.release();wl=null}}catch(x){}
 }
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&kfsId)kfsClose()});
-document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement&&kfsId)kfsClose()});
 document.addEventListener("visibilitychange",async()=>{if(kfsId&&document.visibilityState==="visible"&&navigator.wakeLock){try{wl=await navigator.wakeLock.request("screen")}catch(x){}}});
+function kList(k,tag){return`<${tag} class="kl">`+kd[k].map((x,n)=>`<li><div class="kli"><textarea rows="1" data-k="${k}" data-n="${n}" oninput="kLi(this)" onkeydown="kKey(event,'${k}',${n})">${esc(x)}</textarea><button class="x" aria-label="Verwijderen" onclick="kRm('${k}',${n})">×</button></div></li>`).join("")+`</${tag}>`}
 function kFormHtml(){
   const cats=[...new Set(kookList().map(r=>r.c))];
   return`<div class="card kf" id="kf"><div class="day" style="margin-bottom:12px">${kd.id?"Recept aanpassen":"Nieuw recept"}</div>`+
     `<div class="lb">Naam</div><input type="text" id="kn" value="${esc(kd.n)}" oninput="kd.n=this.value" placeholder="Naam van het recept">`+
     `<div class="lb">Categorie</div><input type="text" list="kcats" value="${esc(kd.c)}" oninput="kd.c=this.value"><datalist id="kcats">${cats.map(c=>`<option value="${esc(c)}">`).join("")}</datalist>`+
-    `<div class="lb">Ingrediënten (één per regel)</div><textarea rows="8" oninput="kd.i=this.value">${esc(kd.i)}</textarea>`+
-    `<div class="lb">Bereiding (één stap per regel)</div><textarea rows="10" oninput="kd.s=this.value">${esc(kd.s)}</textarea>`+
-    `<div class="ka"><button class="btn" onclick="kSave()">Bewaar</button><button class="btn" data-ro-ok onclick="kCancel()">Annuleren</button></div></div>`
+    `<div class="lb">Ingrediënten</div>`+kList("i","ul")+`<button class="btn kadd" onclick="kAdd('i')">+ Ingrediënt</button>`+
+    `<div class="lb" style="margin-top:10px">Bereiding</div>`+kList("s","ol")+`<button class="btn kadd" onclick="kAdd('s')">+ Stap</button>`+
+    `<div class="ka"><button class="btn" onclick="kSave()">Bewaar</button><button class="btn" data-ro-ok onclick="kRestore()">Herstel</button><button class="btn" data-ro-ok onclick="kCancel()">Annuleren</button></div></div>`
 }
 function kookHtml(){
   if(kd)return kFormHtml();
@@ -763,7 +771,7 @@ function kookHtml(){
 }
 function render(){
   if(!(tab=="more"&&sub=="shop"))shopOpen=false;
-  const T={menu:"Weekmenu",list:"Lijstje",more:"Meer"},SUB={rec:"Gerechten",kook:"Recepten",extra:"Wekelijks na te kijken",shop:"Winkelvolgorde"};
+  const T={menu:"Weekmenu",list:"Lijstje",more:"Meer"},SUB={rec:"Menu-opties",kook:"Recepten",extra:"Wekelijks na te kijken producten",shop:"Winkelvolgorde"};
   document.getElementById("t").textContent=tab=="more"&&sub?SUB[sub]:T[tab];
   document.getElementById("nav").innerHTML=Object.keys(T).map(k=>`<button class="${k==tab?"on":""}" onclick="navTab('${k}')">${T[k]}</button>`).join("");
   paintStatus();
@@ -772,7 +780,7 @@ function render(){
   const sb=document.getElementById("shb");sb.hidden=tab!=="list";document.getElementById("syn").hidden=tab!=="menu";sb.setAttribute("aria-checked",shop);
   const wb=document.getElementById("wkb");wb.hidden=!(shop&&tab==="list");wb.innerHTML=wb.hidden?"":["Kontich","Mechelen"].map(w=>`<button data-ro-ok class="${w===winkel?"on":""}" aria-pressed="${w===winkel}" onclick="setWinkel('${w}')">${w}</button>`).join("");
   const v=document.getElementById("v");
-  if(tab==="more"&&sub==="kook"){v.innerHTML=kookHtml();if(ro)lock();return}
+  if(tab==="more"&&sub==="kook"){v.innerHTML=kookHtml();kGrowAll();if(ro)lock();return}
   if(failed){v.innerHTML=`<div class="card"><div class="day">Niet beschikbaar</div><p>${esc(failed)}</p></div>`;return}
   if(!ready.week||!ready.rec){
     v.innerHTML=`<div class="card"><div class="day">Weekmenu laden…</div><p class="ing">${slow?"De gedeelde gegevens zijn nog niet bereikbaar. Controleer je verbinding, de pagina blijft het proberen.":"Even geduld, het menu van deze week wordt opgehaald."}</p></div>`;return
@@ -798,9 +806,9 @@ function render(){
       `<h2>WEKELIJKS NA TE KIJKEN</h2>`+sec("extra",extras().map(o=>["e:"+o.id,row(o.t,"e:"+o.id)]))+customHtml(row)+`<div style="margin:26px 0 0"><button class="cat" onclick="addT()">VOEG EEN CATEGORIE TOE</button><div style="display:flex;gap:8px;margin:10px 0 0"><input type="text" id="ct" placeholder="soep, mealprep..." style="margin:0;font-size:15px;padding:10px" onkeydown="if(event.key==='Enter')addT()"><button class="btn" style="margin:0;padding:10px 14px" onclick="addT()">+</button></div></div>`;
   }else if(tab=="more"&&!sub){
     v.innerHTML=`<button class="mn" data-ro-ok onclick="openSub('kook')"><span><b>Recepten</b></span><span class="ar">›</span></button>`+
-      `<button class="mn" data-ro-ok onclick="openSub('extra')"><span><b>Wekelijks na te kijken</b></span><span class="ar">›</span></button>`+
+      `<button class="mn" data-ro-ok onclick="openSub('rec')"><span><b>Menu-opties</b></span><span class="ar">›</span></button>`+
       `<button class="mn" data-ro-ok onclick="openSub('shop')"><span><b>Winkelvolgorde</b></span><span class="ar">›</span></button>`+
-      `<button class="mn" data-ro-ok onclick="openSub('rec')"><span><b>Gerechten</b></span><span class="ar">›</span></button>`
+      `<button class="mn" data-ro-ok onclick="openSub('extra')"><span><b>Wekelijks na te kijken producten</b></span><span class="ar">›</span></button>`
   }else if(tab=="more"&&sub=="shop"){
     const o=(S.shops[winkel]&&S.shops[winkel].o)||[];
     v.innerHTML=`<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px"><button class="back" data-ro-ok style="flex:none;margin:0" onclick="closeSub()">‹ Terug</button>`+
