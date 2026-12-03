@@ -163,6 +163,10 @@ html.hc .btn{margin-top:10px}
 .trb svg{position:relative;z-index:1}.trb::after{content:"";position:absolute;inset:0;background:#d00000;transform:scaleY(0);transform-origin:bottom}
 .trb.hold::after{animation:trfill 2s linear forwards}.trb.hold{color:#fff}
 @keyframes trfill{to{transform:scaleY(1)}}
+.hb{position:relative;overflow:hidden;isolation:isolate;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.hb::after{content:"";position:absolute;inset:0;z-index:-1;background:#d00000;transform:scaleX(0);transform-origin:left}
+.hb.hold::after{animation:hbfill 2s linear forwards}.hb.hold{color:#fff!important}
+@keyframes hbfill{to{transform:scaleX(1)}}
 .fsb{position:absolute;top:-4px;right:0;width:42px;height:42px;display:flex;align-items:center;justify-content:center;background:#ececec;color:#000;border:0;border-radius:50%;padding:0}.fsb:active{background:#c8c8c8}
 .kf textarea{margin:0;resize:none;overflow:hidden;line-height:1.45;padding:8px 10px}.kl{margin:6px 0 8px;padding-left:1.4em}.kl li{margin-bottom:6px}.kli{display:flex;gap:4px;align-items:flex-start}.kli .x{float:none;flex:none;padding:6px 8px;font-size:22px;line-height:1}.kadd{margin-bottom:14px}.kf input[type=text]{margin:0 0 14px}.kf .lb{margin-top:2px}
 .ka{display:flex;flex-wrap:wrap;gap:4px 0;margin-top:14px;align-items:center}.ka .btn{margin:0 8px 0 0}.ka .lnk{padding:0;margin-left:auto}
@@ -695,6 +699,10 @@ function kookList(){
 }
 function setRawK(id,o){RAW.recipes=RAW.recipes.filter(r=>r.id!==id);if(o)RAW.recipes.push({id,...o})}
 function kForm(r){const c=x=>x&&x.length?[...x]:[""];kd=r?{id:r.id,n:r.n,c:r.c,i:c(r.i),s:c(r.s)}:{id:null,n:"",c:"Hoofdgerechten",i:[""],s:[""]};kd.o=JSON.stringify(kd);render();scrollTo(0,0)}
+function kCat(v){
+  if(v==="__new"){kd.newc=true;kd.c="";render();const f=document.getElementById("kcn");if(f)f.focus()}
+  else{kd.newc=false;kd.c=v}
+}
 function kCancel(){kd=null;render()}
 function kRestore(){if(!kd)return;kd=JSON.parse(kd.o);kd.o=JSON.stringify(kd);render()}
 function kLi(t){const k=t.dataset.k;kd[k][+t.dataset.n]=t.value;kGrow(t)}
@@ -712,6 +720,25 @@ function kSave(){
   setRawK(id,o);kd=null;openK=id;render();
   qw(()=>recCol.doc(id).set(o))
 }
+// ---- 2 seconden ingedrukt houden (knoppen met data-hold) ---------------------
+let hbT=null,hbB=null;
+function hbStart(b){
+  if(hbT||b.disabled)return;hbB=b;b.classList.add("hold");
+  hbT=setTimeout(()=>{
+    hbT=null;b.classList.remove("hold");hbB=null;
+    if(navigator.vibrate)try{navigator.vibrate(30)}catch(_){}
+    const f=window[b.dataset.hold];if(typeof f==="function")f()
+  },2000)
+}
+function hbStop(){
+  if(hbT){clearTimeout(hbT);hbT=null}
+  document.querySelectorAll(".hb.hold").forEach(x=>x.classList.remove("hold"));hbB=null
+}
+document.addEventListener("pointerdown",e=>{const b=e.target.closest&&e.target.closest(".hb");if(b)hbStart(b)});
+["pointerup","pointercancel","pointerleave"].forEach(t=>document.addEventListener(t,e=>{if(hbB&&(t!=="pointerleave"||e.target===hbB))hbStop()},true));
+document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&!e.repeat){const b=e.target.closest&&e.target.closest(".hb");if(b){e.preventDefault();hbStart(b)}}});
+document.addEventListener("keyup",e=>{if((e.key==="Enter"||e.key===" ")&&hbB)hbStop()});
+document.addEventListener("contextmenu",e=>{if(e.target.closest&&e.target.closest(".hb"))e.preventDefault()});
 let kHT=null;
 function kHoldStart(id){
   if(kHT)return;const b=document.getElementById("trb-"+id);if(b)b.classList.add("hold");
@@ -753,9 +780,13 @@ document.addEventListener("visibilitychange",async()=>{if(kfsId&&document.visibi
 function kList(k,tag){return`<${tag} class="kl">`+kd[k].map((x,n)=>`<li><div class="kli"><textarea rows="1" data-k="${k}" data-n="${n}" oninput="kLi(this)" onkeydown="kKey(event,'${k}',${n})">${esc(x)}</textarea><button class="x" aria-label="Verwijderen" onclick="kRm('${k}',${n})">×</button></div></li>`).join("")+`</${tag}>`}
 function kFormHtml(){
   const cats=[...new Set(kookList().map(r=>r.c))];
+  if(!kd.newc&&kd.c&&!cats.includes(kd.c))cats.push(kd.c);
+  cats.sort((a,b)=>a.localeCompare(b,"nl",{sensitivity:"base"}));
+  const kcOpts=cats.map(c=>`<option value="${esc(c)}" ${!kd.newc&&c===kd.c?"selected":""}>${esc(c)}</option>`).join("");
   return`<div class="card kf" id="kf"><div class="day" style="margin-bottom:12px">${kd.id?"Recept aanpassen":"Nieuw recept"}</div>`+
     `<div class="lb">Naam</div><input type="text" id="kn" value="${esc(kd.n)}" oninput="kd.n=this.value" placeholder="Naam van het recept">`+
-    `<div class="lb">Categorie</div><input type="text" list="kcats" value="${esc(kd.c)}" oninput="kd.c=this.value"><datalist id="kcats">${cats.map(c=>`<option value="${esc(c)}">`).join("")}</datalist>`+
+    `<div class="lb">Categorie</div><select id="kc" onchange="kCat(this.value)">${kcOpts}<option value="__new" ${kd.newc?"selected":""}>+ Nieuwe categorie…</option></select>`+
+    (kd.newc?`<input type="text" id="kcn" value="${esc(kd.c)}" oninput="kd.c=this.value" placeholder="Naam van de nieuwe categorie">`:"")+
     `<div class="lb">Ingrediënten</div>`+kList("i","ul")+`<button class="btn kadd" onclick="kAdd('i')">+ Ingrediënt</button>`+
     `<div class="lb" style="margin-top:10px">Bereiding</div>`+kList("s","ol")+`<button class="btn kadd" onclick="kAdd('s')">+ Stap</button>`+
     `<div class="ka"><button class="btn" onclick="kSave()">Bewaar</button><button class="btn" data-ro-ok onclick="kRestore()">Herstel</button><button class="btn" data-ro-ok onclick="kCancel()">Annuleren</button></div></div>`
@@ -795,14 +826,14 @@ function render(){
     v.innerHTML=
     D.map((d,i)=>{const r=rec(S.menu[d]);return`<div class="card"><div class="hd"><div class="day">${d} <span style="font-weight:600;color:var(--mu)">${dl(i)}</span></div>${S.menu[d]&&S.menu[d]!=="Bestellen"?`<label class="inc"><input type="checkbox" id="inc-${i}" ${S.inc[d]===false?"":"checked"} onchange="setInc('${d}',this.checked)">Ingrediënten meetellen in lijstje</label>`:""}</div>
       ${S.menu[d]===ZELF?ownInput(i):`<select id="sel-${i}" class="${S.menu[d]?"":"leeg"}" onchange="setMenu(${i},this.value)"><option value="" class="bl">Blanco</option>${selRecipes(d).map(o=>`<option ${o.n===S.menu[d]?"selected":""}>${esc(o.n)}</option>`).join("")}<option value="${ZELF}">Vul zelf iets in.</option></select>`}
-      ${r&&r.i?`<details data-d="${i}" ${od.has(String(i))?"open":""}><summary>Ingrediënten tonen</summary><ul class="ing" style="margin:8px 0 0;padding-left:20px">${xs(r.i,i).split(",").map(x=>x.trim()).filter(Boolean).map(x=>`<li>${esc(x)}</li>`).join("")}</ul></details>`:""}</div>`}).join("")+(SOEP?soupCard():"")+`<a class="btn" data-ro-ok href="${esc(calHref())}" target="_blank" rel="noopener">Zet menu in agenda</a><button class="btn" onclick="wisMenu()">Wis menu</button>`;
+      ${r&&r.i?`<details data-d="${i}" ${od.has(String(i))?"open":""}><summary>Ingrediënten tonen</summary><ul class="ing" style="margin:8px 0 0;padding-left:20px">${xs(r.i,i).split(",").map(x=>x.trim()).filter(Boolean).map(x=>`<li>${esc(x)}</li>`).join("")}</ul></details>`:""}</div>`}).join("")+(SOEP?soupCard():"")+`<a class="btn" data-ro-ok href="${esc(calHref())}" target="_blank" rel="noopener">Zet menu in agenda</a><button class="btn hb" data-hold="wisMenu" title="Houd 2 seconden ingedrukt" aria-label="Wis menu (2 seconden ingedrukt houden)" oncontextmenu="return false">Wis menu</button>`;
   }else if(tab=="list"&&shop){
     L=ings();LS=SOEP?ings(true):[];
     v.innerHTML=shopHtml();
   }else if(tab=="list"){
     L=ings();LS=SOEP?ings(true):[];
     const row=(t,k)=>`<div class="row ${isDone(k)?"done":""}"><input type="checkbox" ${isDone(k)?"checked":""} onchange="tick(this.dataset.k,this.checked)" data-k="${esc(k)}"><input type="text" class="it" value="${esc(ot(k,t))}" data-k="${esc(k)}" onchange="editIt(this)"><span class="dh" title="Verplaats">⠿</span></div>`;
-    v.innerHTML=`<button class="btn" data-ro-ok onclick="toKeep(this)">Kopieer lijstje</button><button class="btn" onclick="clearDone()">Wis vinkjes</button>`+
+    v.innerHTML=`<button class="btn" data-ro-ok onclick="toKeep(this)">Kopieer lijstje</button><button class="btn hb" data-hold="clearDone" title="Houd 2 seconden ingedrukt" aria-label="Wis vinkjes (2 seconden ingedrukt houden)" oncontextmenu="return false">Wis vinkjes</button>`+
       (showCopy?`<div class="card" style="margin-top:6px"><div class="day">Kopieer zelf</div><textarea id="copybox" readonly rows="8" onfocus="this.select()">${esc(showCopy)}</textarea><button class="btn" data-ro-ok title="Sluiten" style="margin:8px 0 0" onclick="showCopy='';render()">Sluiten</button></div>`:"")+
       `<h2 style="margin-top:8px">TE KOPEN</h2>`+
       (L.length?"":`<p class="ing">Nog geen gerechten in het menu.</p>`)+
