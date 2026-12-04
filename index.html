@@ -901,7 +901,7 @@ function render(){
       `<button class="mn" data-ro-ok onclick="openSub('rec')"><span><b>Menu-opties</b></span><span class="ar">›</span></button>`+
       `<button class="mn" data-ro-ok onclick="openSub('shop')"><span><b>Winkelvolgorde</b></span><span class="ar">›</span></button>`+
       `<button class="mn" data-ro-ok onclick="openSub('extra')"><span><b>Wekelijks na te kijken producten</b></span><span class="ar">›</span></button>`+
-      `<div class="wmr"><div class="lb">Schermkleur</div><div class="wmw"><input type="range" class="wmi" min="0" max="100" step="1" value="${warm}" data-ro-ok aria-label="Schermkleur: van zon naar maan, van wit naar oranje" oninput="setWarm(this.value)"><span class="wmk" style="left:calc((100% - 34px) * ${warm/100})">${wmThumb(warm)}</span></div></div>`
+      `<div class="wmr"><div class="wmw"><input type="range" class="wmi" min="0" max="100" step="1" value="${warm}" data-ro-ok aria-label="Schermkleur: van zon naar maan, van wit naar oranje" oninput="setWarm(this.value)"><span class="wmk" style="left:calc((100% - 34px) * ${warm/100})">${wmThumb(warm)}</span></div></div>`
   }else if(tab=="more"&&sub=="shop"){
     const o=(S.shops[winkel]&&S.shops[winkel].o)||[];
     v.innerHTML=`<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px"><button class="back" data-ro-ok style="flex:none;margin:0" onclick="closeSub()">‹ Terug</button>`+
