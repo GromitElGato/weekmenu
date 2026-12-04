@@ -135,7 +135,7 @@ html.shopping .st,html.shopping nav{display:none!important}html.shopping .top h1
 /* doorstreping: de streep staat midden op de x-hoogte van de letters (line-through staat te hoog) */
 .row.done input[type=text].it,.shoprow.done .stx{text-decoration:underline;text-decoration-thickness:2px;text-decoration-skip-ink:none;text-underline-offset:calc(-.25em - 1px)}
 /* vergrendelknop winkelvolgorde: zelfde stijl als winkelmodus-knop (grijs = vergrendeld, groen = ontgrendeld) */
-.lkb[hidden]{display:none}.pgl{margin-left:auto;width:42px;height:42px;font-size:19px}#pgl~.shb,#pgl~.syn{margin-left:0}.pgl.shake{animation:pgsh .4s}@keyframes pgsh{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}html.pglk #v select:disabled,html.pglk #v input[type=text]:disabled,html.pglk #v textarea:disabled{opacity:1;-webkit-text-fill-color:currentColor}
+.lkb[hidden]{display:none}.pgl{margin-left:auto;width:42px;height:42px;font-size:19px}#pgl~.shb,#pgl~.syn{margin-left:0}.lkb.shake{animation:pgsh .4s}@keyframes pgsh{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}html.pglk #v select:disabled,html.pglk #v input[type=text]:disabled,html.pglk #v textarea:disabled{opacity:1;-webkit-text-fill-color:currentColor}
 .lkb{flex:none;width:38px;height:38px;padding:0;border:0;border-radius:50%;background:#ececec;color:#000;font-size:17px;line-height:1;display:flex;align-items:center;justify-content:center;transition:background .15s}.lkb.open{background:#035a1f;color:#fff}.lkb svg{width:22px;height:22px;display:block}.pgl svg{width:24px;height:24px}
 .lk{border:0;background:#ececec;color:#000;transition:background .15s,color .15s}
 .lk i{background:rgba(3,90,31,.28)}
@@ -628,14 +628,17 @@ else{document.getElementById("hc").hidden=false;try{if(localStorage.getItem("wee
 
 // Tikken (niet scrollen) op iets terwijl de pagina op slot staat: het slotje schudt even
 let pgDn=null;
-document.addEventListener("pointerdown",e=>{pgDn=pgLocked&&e.target.closest?{x:e.clientX,y:e.clientY,t:e.target}:null},true);
+const soLocked=()=>tab==="more"&&sub==="shop"&&!shopOpen;
+document.addEventListener("pointerdown",e=>{pgDn=(pgLocked||soLocked())&&e.target.closest?{x:e.clientX,y:e.clientY,t:e.target}:null},true);
 document.addEventListener("pointercancel",()=>{pgDn=null},true);
 document.addEventListener("pointerup",e=>{
   const d=pgDn;pgDn=null;
-  if(!d||!pgLocked)return;
+  if(!d)return;
   if(Math.abs(e.clientX-d.x)>8||Math.abs(e.clientY-d.y)>8)return;
-  if(!d.t.closest("#v input,#v select,#v textarea,#v label,#v .dh,#v button:not([data-ro-ok])"))return;
-  const p=document.getElementById("pgl");p.classList.remove("shake");void p.offsetWidth;p.classList.add("shake")
+  let p=null;
+  if(pgLocked&&d.t.closest("#v input,#v select,#v textarea,#v label,#v .dh,#v button:not([data-ro-ok])"))p=document.getElementById("pgl");
+  else if(soLocked()&&d.t.closest("#v .row"))p=document.querySelector("#v .lkb");
+  if(p){p.classList.remove("shake");void p.offsetWidth;p.classList.add("shake")}
 },true);
 
 // ---- slepen in het lijstje -------------------------------------------------
@@ -895,6 +898,7 @@ function render(){
     (draft?`<div class="card" id="nd" style="margin-top:14px"><div class="rb" style="padding:0"><div class="lb" style="font-size:15px;color:var(--tx)">Nieuw gerecht</div><input type="text" id="rn" placeholder="Naam van het gerecht" value="${esc(draft.n)}" onchange="draft.n=this.value"><div class="lb">Ingrediënten</div><ul class="ing" id="dl" style="margin:0;padding-left:20px">${dHtml()}</ul><div style="margin-top:8px"><button class="btn" style="margin:0 8px 0 0;padding:10px 14px;font-size:15px" onclick="dAdd()">+ Ingrediënt</button></div><div style="margin-top:16px"><button class="btn" style="margin:0 8px 0 0;padding:10px 14px;font-size:15px" onclick="dSave()">Bewaar gerecht</button><button class="btn" style="margin:0 8px 0 0;padding:10px 14px;font-size:15px" onclick="cancelR()">Annuleren</button></div></div></div>`:`<div style="display:flex;gap:8px;margin:14px 0 4px"><input type="text" id="ra" placeholder="+ Gerecht toevoegen" style="margin:0;font-size:15px;padding:10px" onkeydown="if(event.key==='Enter')addR()"><button class="btn" style="margin:0;padding:10px 14px" onclick="addR()">+</button></div>`);
   }
   if(ro||pgLocked)lock()
+  if(opened&&tab==="more"&&sub==="shop"&&!shopOpen){const b=document.querySelector("#v .lkb");if(b)b.classList.add("shake")}
 }
 
 // ---- verbinden met de gedeelde database --------------------------------------
