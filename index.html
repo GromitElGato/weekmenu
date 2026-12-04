@@ -135,6 +135,13 @@ html.shopping .st,html.shopping nav{display:none!important}html.shopping .top h1
 /* doorstreping: de streep staat midden op de x-hoogte van de letters (line-through staat te hoog) */
 .row.done input[type=text].it,.shoprow.done .stx{text-decoration:underline;text-decoration-thickness:2px;text-decoration-skip-ink:none;text-underline-offset:calc(-.25em - 1px)}
 /* vergrendelknop winkelvolgorde: zelfde stijl als winkelmodus-knop (grijs = vergrendeld, groen = ontgrendeld) */
+#warm{position:fixed;inset:0;z-index:1000;pointer-events:none;mix-blend-mode:multiply;background:#fff}
+.qrw{position:relative;z-index:1001}
+.wmr{margin:20px 4px 6px}.wmr .lb{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 8px}.wmr .lb small{font-weight:600;color:var(--mu);font-size:12px}
+.wmi{-webkit-appearance:none;appearance:none;display:block;width:100%;height:12px;margin:0;padding:0;border-radius:999px;border:1.5px solid var(--in);background:linear-gradient(90deg,#fff,#fff0b8 50%,#ffc27a);outline:none}
+.wmi::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:28px;height:28px;border-radius:50%;background:#035a1f;border:3px solid #fff;box-shadow:0 0 0 1.5px var(--in)}
+.wmi::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#035a1f;border:3px solid #fff;box-shadow:0 0 0 1.5px var(--in)}
+.wmi:focus-visible{outline:2px solid var(--fo);outline-offset:4px}
 .lkb[hidden]{display:none}.pgl{margin-left:auto;width:42px;height:42px;font-size:19px}#pgl~.shb,#pgl~.syn{margin-left:0}.lkb.shake{animation:pgsh .4s}@keyframes pgsh{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}html.pglk #v select:disabled,html.pglk #v input[type=text]:disabled,html.pglk #v textarea:disabled{opacity:1;-webkit-text-fill-color:currentColor}
 .lkb{flex:none;width:38px;height:38px;padding:0;border:0;border-radius:50%;background:#ececec;color:#000;font-size:17px;line-height:1;display:flex;align-items:center;justify-content:center;transition:background .15s}.lkb.open{background:#035a1f;color:#fff}.lkb svg{width:22px;height:22px;display:block}.pgl svg{width:24px;height:24px}
 .lk{border:0;background:#ececec;color:#000;transition:background .15s,color .15s}
@@ -296,6 +303,7 @@ html.hc .btn{margin-top:10px}
     await poll();if(!lastOk)throw new Error("mislukt")},use:async n=>{if(n==="db"){start();return{doc:docRef,collection:colRef}}return null}};
 })();
 </script>
+<div id="warm" hidden aria-hidden="true"></div>
 <main><div class="top"><h1 id="t"></h1><button class="lkb pgl" id="pgl" data-ro-ok hidden onclick="pgOpen=!pgOpen;render()"></button><div class="wk wkb" id="wkb" role="group" aria-label="Winkel" hidden></div><button class="sw shb" id="shb" role="switch" aria-checked="false" data-ro-ok onclick="toggleShop()"><span>Winkelmodus</span><span class="tr"><span class="kn"></span></span></button><button class="syn" id="syn" aria-label="Nu vernieuwen" title="Nu vernieuwen" onclick="syncNow()"><svg viewBox="0 0 24 24" aria-hidden="true" style="overflow:visible"><g transform="translate(12 12) scale(1.2) translate(-12 -12)"><path d="M5.82 8.71A7 7 0 0 1 17.94 8.29" fill="none" stroke="#fff" stroke-width="1.3" stroke-linecap="butt"/><path d="M19.65 6.87L19.53 10.83L15.91 9.21Z" fill="#fff" stroke="#fff" stroke-width=".7" stroke-linejoin="round"/><path d="M18.18 15.29A7 7 0 0 1 6.06 15.71" fill="none" stroke="#fff" stroke-width="1.3" stroke-linecap="butt"/><path d="M4.35 17.13L4.47 13.17L8.09 14.79Z" fill="#fff" stroke="#fff" stroke-width=".7" stroke-linejoin="round"/></g></svg></button><button class="hcb" id="hc" hidden aria-label="Wissel tussen groene en zwart-witte weergave" aria-pressed="false" onclick="toggleHC()"></button></div><div class="st" id="st"></div><div id="v"></div></main>
 <nav id="nav"></nav>
 <script>
@@ -741,6 +749,14 @@ function kSave(){
   setRawK(id,o);kd=null;openK=id;render();
   qw(()=>recCol.doc(id).set(o))
 }
+// ---- Schermkleur: wit -> geel -> oranje. Alleen op dit toestel (localStorage), niet gedeeld via de Sheet.
+const WARMK="weekmenu-warm";
+let warm=0;try{warm=Math.max(0,Math.min(100,+localStorage.getItem(WARMK)||0))}catch(_){}
+function warmColor(v){const st=[[255,255,255],[255,240,184],[255,194,122]],t=v/100*2,i=Math.min(1,Math.floor(t)),f=t-i;return st[i].map((c,k)=>Math.round(c+(st[i+1][k]-c)*f))}
+function applyWarm(){const e=document.getElementById("warm");if(!e)return;e.hidden=warm<=0;e.style.background="rgb("+warmColor(warm).join(",")+")"}
+function setWarm(v){warm=Math.max(0,Math.min(100,+v||0));applyWarm();try{if(warm>0)localStorage.setItem(WARMK,String(warm));else localStorage.removeItem(WARMK)}catch(_){}}
+applyWarm();
+
 // ---- 2 seconden ingedrukt houden (knoppen met data-hold) ---------------------
 let hbT=null,hbB=null;
 function hbStart(b){
@@ -873,7 +889,8 @@ function render(){
     v.innerHTML=`<button class="mn" data-ro-ok onclick="openSub('kook')"><span><b>Recepten</b></span><span class="ar">›</span></button>`+
       `<button class="mn" data-ro-ok onclick="openSub('rec')"><span><b>Menu-opties</b></span><span class="ar">›</span></button>`+
       `<button class="mn" data-ro-ok onclick="openSub('shop')"><span><b>Winkelvolgorde</b></span><span class="ar">›</span></button>`+
-      `<button class="mn" data-ro-ok onclick="openSub('extra')"><span><b>Wekelijks na te kijken producten</b></span><span class="ar">›</span></button>`
+      `<button class="mn" data-ro-ok onclick="openSub('extra')"><span><b>Wekelijks na te kijken producten</b></span><span class="ar">›</span></button>`+
+      `<div class="wmr"><div class="lb"><span>Schermkleur</span><small>alleen op dit toestel</small></div><input type="range" class="wmi" min="0" max="100" step="1" value="${warm}" data-ro-ok aria-label="Schermkleur: van wit naar oranje" oninput="setWarm(this.value)"></div>`
   }else if(tab=="more"&&sub=="shop"){
     const o=(S.shops[winkel]&&S.shops[winkel].o)||[];
     v.innerHTML=`<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px"><button class="back" data-ro-ok style="flex:none;margin:0" onclick="closeSub()">‹ Terug</button>`+
