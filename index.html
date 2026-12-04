@@ -138,7 +138,7 @@ html.shopping .st,html.shopping nav{display:none!important}html.shopping .top h1
 #warm{position:fixed;inset:0;z-index:1000;pointer-events:none;mix-blend-mode:multiply;background:#fff}
 .qrw{position:relative;z-index:1001}
 .wmr{margin:22px 4px 6px}.wmr .lb{margin:0 0 10px}
-.wmi{-webkit-appearance:none;appearance:none;display:block;width:100%;height:26px;margin:0;padding:0;border:0;border-radius:999px;background:linear-gradient(90deg,#eeeeee,#fff0b8 50%,#ffc27a);outline:none}
+.wmi{-webkit-appearance:none;appearance:none;display:block;width:100%;height:26px;margin:0;padding:0;border:0;border-radius:999px;background:linear-gradient(90deg,#eeeeee,#ffeea8 35%,#ffa040);outline:none}
 .wmw{position:relative;display:flex;align-items:center;height:34px}
 .wmi::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:34px;height:34px;border-radius:50%;background:transparent;border:0;box-shadow:none}
 .wmi::-moz-range-thumb{width:34px;height:34px;border-radius:50%;background:transparent;border:0}
@@ -756,7 +756,11 @@ function kSave(){
 // ---- Schermkleur: wit -> geel -> oranje. Alleen op dit toestel (localStorage), niet gedeeld via de Sheet.
 const WARMK="weekmenu-warm";
 let warm=0;try{warm=Math.max(0,Math.min(100,+localStorage.getItem(WARMK)||0))}catch(_){}
-function warmColor(v){const st=[[255,255,255],[255,240,184],[255,194,122]],t=v/100*2,i=Math.min(1,Math.floor(t)),f=t-i;return st[i].map((c,k)=>Math.round(c+(st[i+1][k]-c)*f))}
+function warmColor(v){ // wit -> geel (tot 35%) -> oranje (100%)
+  const st=[[0,[255,255,255]],[35,[255,238,168]],[100,[255,160,64]]];
+  let i=v>=st[1][0]?1:0;const a=st[i],b=st[i+1],f=(v-a[0])/(b[0]-a[0]);
+  return a[1].map((c,k)=>Math.round(c+(b[1][k]-c)*f))
+}
 function applyWarm(){const e=document.getElementById("warm");if(!e)return;e.hidden=warm<=0;e.style.background="rgb("+warmColor(warm).join(",")+")"}
 function wmThumb(v){
   const t=v/100,s=Math.min(1,Math.max(0,(t-.25)/.75)),r=4.6+2.2*t,dx=15-10.6*s;
