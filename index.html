@@ -139,9 +139,12 @@ html.shopping .st,html.shopping nav{display:none!important}html.shopping .top h1
 .qrw{position:relative;z-index:1001}
 .wmr{margin:22px 4px 6px}.wmr .lb{margin:0 0 10px}
 .wmi{-webkit-appearance:none;appearance:none;display:block;width:100%;height:26px;margin:0;padding:0;border:0;border-radius:999px;background:linear-gradient(90deg,#eeeeee,#fff0b8 50%,#ffc27a);outline:none}
-.wmi::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:34px;height:34px;border-radius:50%;background:#035a1f;border:4px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.3)}
-.wmi::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#035a1f;border:4px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.3)}
+.wmw{position:relative;display:flex;align-items:center;height:34px}
+.wmi::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:34px;height:34px;border-radius:50%;background:transparent;border:0;box-shadow:none}
+.wmi::-moz-range-thumb{width:34px;height:34px;border-radius:50%;background:transparent;border:0}
 .wmi::-moz-range-track{background:transparent;border:0}
+.wmk{position:absolute;top:0;width:34px;height:34px;border-radius:50%;background:#fff;box-shadow:0 1px 5px rgba(0,0,0,.3);display:grid;place-items:center;pointer-events:none}
+.wmk svg{width:25px;height:25px;display:block}
 .wmi:focus-visible{outline:2px solid var(--fo);outline-offset:4px}
 .lkb[hidden]{display:none}.pgl{margin-left:auto;width:42px;height:42px;font-size:19px}#pgl~.shb,#pgl~.syn{margin-left:0}.lkb.shake{animation:pgsh .4s}@keyframes pgsh{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}html.pglk #v select:disabled,html.pglk #v input[type=text]:disabled,html.pglk #v textarea:disabled{opacity:1;-webkit-text-fill-color:currentColor}
 .lkb{flex:none;width:38px;height:38px;padding:0;border:0;border-radius:50%;background:#ececec;color:#000;font-size:17px;line-height:1;display:flex;align-items:center;justify-content:center;transition:background .15s}.lkb.open{background:#035a1f;color:#fff}.lkb svg{width:22px;height:22px;display:block}.pgl svg{width:24px;height:24px}
@@ -755,7 +758,14 @@ const WARMK="weekmenu-warm";
 let warm=0;try{warm=Math.max(0,Math.min(100,+localStorage.getItem(WARMK)||0))}catch(_){}
 function warmColor(v){const st=[[255,255,255],[255,240,184],[255,194,122]],t=v/100*2,i=Math.min(1,Math.floor(t)),f=t-i;return st[i].map((c,k)=>Math.round(c+(st[i+1][k]-c)*f))}
 function applyWarm(){const e=document.getElementById("warm");if(!e)return;e.hidden=warm<=0;e.style.background="rgb("+warmColor(warm).join(",")+")"}
-function setWarm(v){warm=Math.max(0,Math.min(100,+v||0));applyWarm();try{if(warm>0)localStorage.setItem(WARMK,String(warm));else localStorage.removeItem(WARMK)}catch(_){}}
+function wmThumb(v){
+  const t=v/100,s=Math.min(1,Math.max(0,(t-.25)/.75)),r=4.6+2.2*t,dx=15-10.6*s;
+  const c=[245,158,11].map((x,i)=>Math.round(x+([76,95,213][i]-x)*t)).join(",");
+  let rays="";for(let k=0;k<8;k++){const a=k*Math.PI/4,q=n=>(12+n*Math.cos(a)).toFixed(2),w=n=>(12+n*Math.sin(a)).toFixed(2);rays+=`<line x1="${q(7.4)}" y1="${w(7.4)}" x2="${q(9.8)}" y2="${w(9.8)}"/>`}
+  return `<svg viewBox="0 0 24 24" aria-hidden="true"><defs><mask id="wmm"><rect width="24" height="24" fill="#fff"/><circle cx="${(12+dx).toFixed(2)}" cy="8.8" r="5.4" fill="#000"/></mask></defs><g stroke="rgb(${c})" stroke-width="2" stroke-linecap="round" opacity="${Math.max(0,1-t*2.4).toFixed(2)}" transform="rotate(${(t*70).toFixed(1)} 12 12)">${rays}</g><circle cx="12" cy="12" r="${r.toFixed(2)}" fill="rgb(${c})" mask="url(#wmm)"/></svg>`
+}
+function wmPlace(v){const k=document.querySelector(".wmk");if(k){k.innerHTML=wmThumb(v);k.style.left="calc((100% - 34px) * "+(v/100)+")"}}
+function setWarm(v){warm=Math.max(0,Math.min(100,+v||0));applyWarm();wmPlace(warm);try{if(warm>0)localStorage.setItem(WARMK,String(warm));else localStorage.removeItem(WARMK)}catch(_){}}
 applyWarm();
 
 // ---- 2 seconden ingedrukt houden (knoppen met data-hold) ---------------------
@@ -891,7 +901,7 @@ function render(){
       `<button class="mn" data-ro-ok onclick="openSub('rec')"><span><b>Menu-opties</b></span><span class="ar">›</span></button>`+
       `<button class="mn" data-ro-ok onclick="openSub('shop')"><span><b>Winkelvolgorde</b></span><span class="ar">›</span></button>`+
       `<button class="mn" data-ro-ok onclick="openSub('extra')"><span><b>Wekelijks na te kijken producten</b></span><span class="ar">›</span></button>`+
-      `<div class="wmr"><div class="lb">Schermkleur</div><input type="range" class="wmi" min="0" max="100" step="1" value="${warm}" data-ro-ok aria-label="Schermkleur: van wit naar oranje" oninput="setWarm(this.value)"></div>`
+      `<div class="wmr"><div class="lb">Schermkleur</div><div class="wmw"><input type="range" class="wmi" min="0" max="100" step="1" value="${warm}" data-ro-ok aria-label="Schermkleur: van zon naar maan, van wit naar oranje" oninput="setWarm(this.value)"><span class="wmk" style="left:calc((100% - 34px) * ${warm/100})">${wmThumb(warm)}</span></div></div>`
   }else if(tab=="more"&&sub=="shop"){
     const o=(S.shops[winkel]&&S.shops[winkel].o)||[];
     v.innerHTML=`<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px"><button class="back" data-ro-ok style="flex:none;margin:0" onclick="closeSub()">‹ Terug</button>`+
