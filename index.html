@@ -136,7 +136,7 @@ html.shopping .st,html.shopping nav{display:none!important}html.shopping .top h1
 .row.done input[type=text].it,.shoprow.done .stx{text-decoration:underline;text-decoration-thickness:2px;text-decoration-skip-ink:none;text-underline-offset:calc(-.25em - 1px)}
 /* vergrendelknop winkelvolgorde: zelfde stijl als winkelmodus-knop (grijs = vergrendeld, groen = ontgrendeld) */
 .lkb[hidden]{display:none}.pgl{margin-left:auto;width:42px;height:42px;font-size:19px}#pgl~.shb,#pgl~.syn{margin-left:0}.pgl.shake{animation:pgsh .4s}@keyframes pgsh{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}html.pglk #v select:disabled,html.pglk #v input[type=text]:disabled,html.pglk #v textarea:disabled{opacity:1;-webkit-text-fill-color:currentColor}
-.lkb{flex:none;width:38px;height:38px;padding:0;border:0;border-radius:50%;background:#ececec;color:#000;font-size:17px;line-height:1;display:flex;align-items:center;justify-content:center;transition:background .15s}.lkb.open{background:#035a1f}
+.lkb{flex:none;width:38px;height:38px;padding:0;border:0;border-radius:50%;background:#ececec;color:#000;font-size:17px;line-height:1;display:flex;align-items:center;justify-content:center;transition:background .15s}.lkb.open{background:#035a1f;color:#fff}.lkb svg{width:22px;height:22px;display:block}.pgl svg{width:24px;height:24px}
 .lk{border:0;background:#ececec;color:#000;transition:background .15s,color .15s}
 .lk i{background:rgba(3,90,31,.28)}
 .lk.open{background:#035a1f;color:#fff}
@@ -313,6 +313,10 @@ const ZELF="Vul zelf iets in";
 
 // ---- gedeelde staat -------------------------------------------------------
 // Database: recipes/<id> (gedeeld door alle weken), weeks/<vrijdag> met subcollecties items en titles.
+// Slotje: eigen icoon (dicht / open), kleurt mee met de knop
+function lockIco(open){
+  return `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${open?"M7.8 10.6V7.6a4.2 4.2 0 0 1 8-1.8":"M7.8 10.6V7.6a4.2 4.2 0 0 1 8.4 0v3"}" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path fill="currentColor" fill-rule="evenodd" d="M7.6 10.4h8.8a2.6 2.6 0 0 1 2.6 2.6v5.6a2.6 2.6 0 0 1-2.6 2.6H7.6A2.6 2.6 0 0 1 5 18.6V13a2.6 2.6 0 0 1 2.6-2.6zM12 13.6a1.5 1.5 0 0 0-.8 2.8v1.4a.8.8 0 0 0 1.6 0v-1.4a1.5 1.5 0 0 0-.8-2.8z"/></svg>`
+}
 let shopOpen=false,holdT=null,pgOpen=false,pgKey="",pgLocked=false; // pgOpen: slotje van Weekmenu/Lijstje/Wekelijks na te kijken (staat bij elke pagina eerst op slot)
 let tab="menu",sub=null,L=[],LS=[];
 let db=null,ro=false,failed="",msg="",slow=false,pend=0,chain=Promise.resolve(),deferred=false,showCopy="";
@@ -827,7 +831,7 @@ function render(){
   const pk=tab+"|"+(sub||"")+"|"+shop;if(pk!==pgKey){pgKey=pk;pgOpen=false}
   pgLocked=lockable&&!pgOpen;document.documentElement.classList.toggle("pglk",pgLocked);
   const pl=document.getElementById("pgl");pl.hidden=!lockable;
-  pl.classList.toggle("open",pgOpen);pl.textContent=pgOpen?"🔓":"🔒";pl.setAttribute("aria-pressed",pgOpen);
+  pl.classList.toggle("open",pgOpen);pl.innerHTML=lockIco(pgOpen);pl.setAttribute("aria-pressed",pgOpen);
   pl.setAttribute("aria-label",pgOpen?"Vergrendelen":"Ontgrendelen");pl.title=pgOpen?"Tik om te vergrendelen":"Vergrendeld · tik om te ontgrendelen";
   const sb=document.getElementById("shb");sb.hidden=tab!=="list";document.getElementById("syn").hidden=tab!=="menu";sb.setAttribute("aria-checked",shop);
   const wb=document.getElementById("wkb");wb.hidden=!(shop&&tab==="list");wb.innerHTML=wb.hidden?"":["Kontich","Mechelen"].map(w=>`<button data-ro-ok class="${w===winkel?"on":""}" aria-pressed="${w===winkel}" onclick="setWinkel('${w}')">${w}</button>`).join("");
@@ -865,7 +869,7 @@ function render(){
     const o=(S.shops[winkel]&&S.shops[winkel].o)||[];
     v.innerHTML=`<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px"><button class="back" data-ro-ok style="flex:none;margin:0" onclick="closeSub()">‹ Terug</button>`+
       `<div style="display:flex;align-items:center;gap:8px;flex:none"><div class="wk wkb" role="group" aria-label="Winkel" style="display:flex;margin:0;flex:none">`+["Kontich","Mechelen"].map(w=>`<button data-ro-ok class="${w===winkel?"on":""}" aria-pressed="${w===winkel}" onclick="setWinkel('${w}')">${w}</button>`).join("")+`</div>`+
-      `<button class="lkb${shopOpen?" open":""}" data-ro-ok aria-label="${shopOpen?"Vergrendelen":"Ontgrendelen"}" title="${shopOpen?"Slepen aan · tik om te vergrendelen":"Tik om te ontgrendelen"}" aria-pressed="${shopOpen}" onclick="shopOpen=!shopOpen;render()">${shopOpen?"🔓":"🔒"}</button></div></div>`+
+      `<button class="lkb${shopOpen?" open":""}" data-ro-ok aria-label="${shopOpen?"Vergrendelen":"Ontgrendelen"}" title="${shopOpen?"Slepen aan · tik om te vergrendelen":"Tik om te ontgrendelen"}" aria-pressed="${shopOpen}" onclick="shopOpen=!shopOpen;render()">${lockIco(shopOpen)}</button></div></div>`+
       `<div class="sec" data-sec="so">`+(o.length?"":`<p class="ing">Nog geen items voor deze winkel in het tabblad "winkels".</p>`)+
       o.map(t=>`<div class="row" data-t="${esc(t)}"><span class="stx" style="flex:1;min-width:0">${esc(t)}</span><span class="dh${shopOpen?"":" off"}" title="Verplaats">⠿</span></div>`).join("")+`</div>`
   }else if(tab=="more"&&sub=="extra"){
