@@ -135,6 +135,7 @@ html.shopping .st,html.shopping nav{display:none!important}html.shopping .top h1
 /* doorstreping: de streep staat midden op de x-hoogte van de letters (line-through staat te hoog) */
 .row.done input[type=text].it,.shoprow.done .stx{text-decoration:underline;text-decoration-thickness:2px;text-decoration-skip-ink:none;text-underline-offset:calc(-.25em - 1px)}
 /* vergrendelknop winkelvolgorde: zelfde stijl als winkelmodus-knop (grijs = vergrendeld, groen = ontgrendeld) */
+.lkb[hidden]{display:none}.pgl{margin-left:auto;width:42px;height:42px;font-size:19px}#pgl~.shb,#pgl~.syn{margin-left:0}.pgl.shake{animation:pgsh .4s}@keyframes pgsh{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}html.pglk #v select:disabled,html.pglk #v input[type=text]:disabled,html.pglk #v textarea:disabled{opacity:1;-webkit-text-fill-color:currentColor}
 .lkb{flex:none;width:38px;height:38px;padding:0;border:0;border-radius:50%;background:#ececec;color:#000;font-size:17px;line-height:1;display:flex;align-items:center;justify-content:center;transition:background .15s}.lkb.open{background:#035a1f}
 .lk{border:0;background:#ececec;color:#000;transition:background .15s,color .15s}
 .lk i{background:rgba(3,90,31,.28)}
@@ -295,7 +296,7 @@ html.hc .btn{margin-top:10px}
     await poll();if(!lastOk)throw new Error("mislukt")},use:async n=>{if(n==="db"){start();return{doc:docRef,collection:colRef}}return null}};
 })();
 </script>
-<main><div class="top"><h1 id="t"></h1><div class="wk wkb" id="wkb" role="group" aria-label="Winkel" hidden></div><button class="sw shb" id="shb" role="switch" aria-checked="false" data-ro-ok onclick="toggleShop()"><span>Winkelmodus</span><span class="tr"><span class="kn"></span></span></button><button class="syn" id="syn" aria-label="Nu vernieuwen" title="Nu vernieuwen" onclick="syncNow()"><svg viewBox="0 0 24 24" aria-hidden="true" style="overflow:visible"><g transform="translate(12 12) scale(1.2) translate(-12 -12)"><path d="M5.82 8.71A7 7 0 0 1 17.94 8.29" fill="none" stroke="#fff" stroke-width="1.3" stroke-linecap="butt"/><path d="M19.65 6.87L19.53 10.83L15.91 9.21Z" fill="#fff" stroke="#fff" stroke-width=".7" stroke-linejoin="round"/><path d="M18.18 15.29A7 7 0 0 1 6.06 15.71" fill="none" stroke="#fff" stroke-width="1.3" stroke-linecap="butt"/><path d="M4.35 17.13L4.47 13.17L8.09 14.79Z" fill="#fff" stroke="#fff" stroke-width=".7" stroke-linejoin="round"/></g></svg></button><button class="hcb" id="hc" hidden aria-label="Wissel tussen groene en zwart-witte weergave" aria-pressed="false" onclick="toggleHC()"></button></div><div class="st" id="st"></div><div id="v"></div></main>
+<main><div class="top"><h1 id="t"></h1><button class="lkb pgl" id="pgl" data-ro-ok hidden onclick="pgOpen=!pgOpen;render()"></button><div class="wk wkb" id="wkb" role="group" aria-label="Winkel" hidden></div><button class="sw shb" id="shb" role="switch" aria-checked="false" data-ro-ok onclick="toggleShop()"><span>Winkelmodus</span><span class="tr"><span class="kn"></span></span></button><button class="syn" id="syn" aria-label="Nu vernieuwen" title="Nu vernieuwen" onclick="syncNow()"><svg viewBox="0 0 24 24" aria-hidden="true" style="overflow:visible"><g transform="translate(12 12) scale(1.2) translate(-12 -12)"><path d="M5.82 8.71A7 7 0 0 1 17.94 8.29" fill="none" stroke="#fff" stroke-width="1.3" stroke-linecap="butt"/><path d="M19.65 6.87L19.53 10.83L15.91 9.21Z" fill="#fff" stroke="#fff" stroke-width=".7" stroke-linejoin="round"/><path d="M18.18 15.29A7 7 0 0 1 6.06 15.71" fill="none" stroke="#fff" stroke-width="1.3" stroke-linecap="butt"/><path d="M4.35 17.13L4.47 13.17L8.09 14.79Z" fill="#fff" stroke="#fff" stroke-width=".7" stroke-linejoin="round"/></g></svg></button><button class="hcb" id="hc" hidden aria-label="Wissel tussen groene en zwart-witte weergave" aria-pressed="false" onclick="toggleHC()"></button></div><div class="st" id="st"></div><div id="v"></div></main>
 <nav id="nav"></nav>
 <script>
 const D=["Vrijdag","Zaterdag","Zondag","Maandag","Dinsdag","Woensdag","Donderdag"];
@@ -312,7 +313,7 @@ const ZELF="Vul zelf iets in";
 
 // ---- gedeelde staat -------------------------------------------------------
 // Database: recipes/<id> (gedeeld door alle weken), weeks/<vrijdag> met subcollecties items en titles.
-let shopOpen=false,holdT=null;
+let shopOpen=false,holdT=null,pgOpen=false,pgKey="",pgLocked=false; // pgOpen: slotje van Weekmenu/Lijstje/Wekelijks na te kijken (staat bij elke pagina eerst op slot)
 let tab="menu",sub=null,L=[],LS=[];
 let db=null,ro=false,failed="",msg="",slow=false,pend=0,chain=Promise.resolve(),deferred=false,showCopy="";
 let wref=null,recCol=null,itemsCol=null,titlesCol=null,tm=null,tR=null;
@@ -621,8 +622,15 @@ const GROEN=false; // groene weergave staat uit; zet op true om haar en de schak
 if(!GROEN){document.documentElement.classList.add("hc")}
 else{document.getElementById("hc").hidden=false;try{if(localStorage.getItem("weekmenu-hc")==="1"){document.documentElement.classList.add("hc");document.getElementById("hc").setAttribute("aria-pressed","true")}}catch(e){}}
 
+// Tikken op iets terwijl de pagina op slot staat: het slotje schudt even
+document.addEventListener("pointerdown",e=>{
+  if(!pgLocked||!e.target.closest)return;
+  const t=e.target.closest("#v input,#v select,#v textarea,#v label,#v .dh,#v button:not([data-ro-ok]),#v .row");
+  if(!t)return;const p=document.getElementById("pgl");p.classList.remove("shake");void p.offsetWidth;p.classList.add("shake")
+},true);
+
 // ---- slepen in het lijstje -------------------------------------------------
-document.addEventListener("pointerdown",e=>{const h=e.target.closest&&e.target.closest(".dh");if(!h)return;if(h.classList.contains("off"))return;const row=h.closest(".row");drag={row,sec:row.parentElement};row.classList.add("drag");try{h.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
+document.addEventListener("pointerdown",e=>{const h=e.target.closest&&e.target.closest(".dh");if(!h)return;if(h.classList.contains("off")||pgLocked)return;const row=h.closest(".row");drag={row,sec:row.parentElement};row.classList.add("drag");try{h.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
 document.addEventListener("pointermove",e=>{if(!drag)return;
   if(e.clientY>innerHeight-90)scrollBy(0,14);else if(e.clientY<90)scrollBy(0,-14);
   const el=document.elementFromPoint(e.clientX,e.clientY),o=el&&el.closest(".row");
@@ -815,6 +823,12 @@ function render(){
   paintStatus();
   if(shop)tab="list";
   document.documentElement.classList.toggle("shopping",shop&&!failed&&ready.week&&ready.rec);
+  const lockable=!shop&&(tab==="menu"||tab==="list"||(tab==="more"&&sub==="extra"));
+  const pk=tab+"|"+(sub||"")+"|"+shop;if(pk!==pgKey){pgKey=pk;pgOpen=false}
+  pgLocked=lockable&&!pgOpen;document.documentElement.classList.toggle("pglk",pgLocked);
+  const pl=document.getElementById("pgl");pl.hidden=!lockable;
+  pl.classList.toggle("open",pgOpen);pl.textContent=pgOpen?"🔓":"🔒";pl.setAttribute("aria-pressed",pgOpen);
+  pl.setAttribute("aria-label",pgOpen?"Vergrendelen":"Ontgrendelen");pl.title=pgOpen?"Tik om te vergrendelen":"Vergrendeld · tik om te ontgrendelen";
   const sb=document.getElementById("shb");sb.hidden=tab!=="list";document.getElementById("syn").hidden=tab!=="menu";sb.setAttribute("aria-checked",shop);
   const wb=document.getElementById("wkb");wb.hidden=!(shop&&tab==="list");wb.innerHTML=wb.hidden?"":["Kontich","Mechelen"].map(w=>`<button data-ro-ok class="${w===winkel?"on":""}" aria-pressed="${w===winkel}" onclick="setWinkel('${w}')">${w}</button>`).join("");
   const v=document.getElementById("v");
@@ -868,7 +882,7 @@ function render(){
         ${r.seed?"":`<button class="lnk" onclick="delR('${r.id}')">${pendR===r.id?"Zeker? Tik nogmaals":"Gerecht verwijderen"}</button>`}</div>`:"")+`</div>`}).join(""):`<p class="ing">Nog geen gerechten.</p>`)+`</div>`+
     (draft?`<div class="card" id="nd" style="margin-top:14px"><div class="rb" style="padding:0"><div class="lb" style="font-size:15px;color:var(--tx)">Nieuw gerecht</div><input type="text" id="rn" placeholder="Naam van het gerecht" value="${esc(draft.n)}" onchange="draft.n=this.value"><div class="lb">Ingrediënten</div><ul class="ing" id="dl" style="margin:0;padding-left:20px">${dHtml()}</ul><div style="margin-top:8px"><button class="btn" style="margin:0 8px 0 0;padding:10px 14px;font-size:15px" onclick="dAdd()">+ Ingrediënt</button></div><div style="margin-top:16px"><button class="btn" style="margin:0 8px 0 0;padding:10px 14px;font-size:15px" onclick="dSave()">Bewaar gerecht</button><button class="btn" style="margin:0 8px 0 0;padding:10px 14px;font-size:15px" onclick="cancelR()">Annuleren</button></div></div></div>`:`<div style="display:flex;gap:8px;margin:14px 0 4px"><input type="text" id="ra" placeholder="+ Gerecht toevoegen" style="margin:0;font-size:15px;padding:10px" onkeydown="if(event.key==='Enter')addR()"><button class="btn" style="margin:0;padding:10px 14px" onclick="addR()">+</button></div>`);
   }
-  if(ro)lock()
+  if(ro||pgLocked)lock()
 }
 
 // ---- verbinden met de gedeelde database --------------------------------------
