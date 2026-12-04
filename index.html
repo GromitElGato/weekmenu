@@ -3,9 +3,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Weekmenu</title>
 <meta name="theme-color" content="#ffffff">
-<link rel="manifest" href="manifest.webmanifest?v=15">
-<link rel="icon" href="icon-192.png?v=15" type="image/png">
-<link rel="apple-touch-icon" href="icon-180.png?v=15">
+<link rel="manifest" href="manifest.webmanifest?v=17">
+<link rel="icon" href="icon-192.png?v=17" type="image/png">
+<link rel="apple-touch-icon" href="icon-180.png?v=17">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Weekmenu">
 <script src="config.js"></script>
@@ -15,7 +15,7 @@
 <style>
 /* Weekmenu: één kolom met kaarten per dag, zwart-wit; recepten, menu en lijstje worden live gedeeld */
 :root{color-scheme:light;box-sizing:border-box;--bg:#fff;--bt:#000;--bm:#000;--bb:#000;--hl:#000;--card:#fff;--tx:#000;--mu:#000;--ac:#000;--acx:#fff;--bd:#000;--in:#000;--fo:#000;--warn:#000}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html,body{overscroll-behavior:none}html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--bt);font:16px/1.45 "Nunito","Quicksand","Varela Round",ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",sans-serif}
 main{max-width:640px;margin:0 auto;padding:16px 14px 90px}
@@ -111,12 +111,12 @@ html.hc .card.recs{padding:7px 0!important}
 .dsp{display:inline-block;min-width:70px;outline:none;border-bottom:1px dashed var(--in)}
 .ing li .x{margin-left:8px}
 .syn{flex:none;margin-left:auto;width:46px;height:46px;border-radius:50%;border:0;background:#035a1f;padding:0;display:grid;place-items:center;cursor:pointer}.syn svg{width:30px;height:30px;display:block}.syn.spin svg{animation:sp .8s linear infinite;transform-origin:50% 50%}.syn:active{background:#024515}@keyframes sp{to{transform:rotate(360deg)}}
-html.shopping .st,html.shopping nav{display:none!important}html.shopping .top h1{display:none}html.shopping main{padding-bottom:30px}
+html.shopping .st,html.shopping nav{display:none!important}html.shopping .top h1{display:none}html.shopping main{padding-bottom:0}
 *{touch-action:pan-x pan-y}
 .wkb{margin:0 0 0 auto;flex:none}.wkb button{padding:6px 9px;font-size:13px;white-space:nowrap}.wkb button.on{background:#035a1f;color:#fff}.wkb:not([hidden])+.shb{margin-left:0}
 .shb{margin-left:auto}.sw{display:flex;align-items:center;gap:8px;background:var(--bg);border:2px solid var(--bt);border-radius:999px;padding:0 6px 0 12px;height:35px;font:inherit;font-size:13px;white-space:nowrap;font-weight:700;color:var(--bt);text-align:left}.sw .tr{flex:none;position:relative;width:38px;height:22px;border-radius:11px;border:2px solid #000;background:#fff}.sw .kn{position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#d32f2f;transition:transform .15s,background .15s}.sw[aria-checked="true"] .kn{transform:translateX(16px);background:#035a1f}.shopsw{margin:0 0 14px}
 .mn{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:16px;margin-bottom:12px;box-shadow:0 2px 10px rgba(0,0,0,.25)}.mn b{display:block;font-size:18px}.mn small{display:block;font-size:13px;color:var(--mu);margin-top:2px;font-weight:600}.mn .ar{margin-left:auto;font-size:26px;color:var(--bm)}html.hc .mn{border:2px solid #000;box-shadow:none}.back{background:none;border:0;font:inherit;font-size:16px;font-weight:700;color:var(--hl);padding:4px 0 12px}
-.qrk{display:flex;flex-direction:column;align-items:center;gap:28px;min-height:calc(100vh - 120px);min-height:calc(100lvh - 120px);padding:40px 0 0}.qrw{background:#fff;padding:36px;border-radius:20px;width:min(100%,360px);margin:auto 0}.qrk img{image-rendering:pixelated;width:100%;height:auto;display:block;background:#fff}
+.qrk{display:flex;flex-direction:column;align-items:center;gap:28px;justify-content:center;min-height:100vh;min-height:100dvh;padding:0;box-sizing:border-box}.qrw{background:#fff;padding:36px;border-radius:20px;width:min(100%,360px);margin:0}.qrk img{image-rendering:pixelated;width:100%;height:auto;display:block;background:#fff}
 .apps{display:flex;gap:14px}.appb{display:flex;flex-direction:column;align-items:center;gap:4px;width:84px;padding:12px 0 10px;border-radius:16px;background:#ececec;color:#000;text-decoration:none;font-size:12px;font-weight:700}
 [hidden]{display:none!important}
 :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -172,6 +172,7 @@ html.hc .btn{margin-top:10px}
 .ka{display:flex;flex-wrap:wrap;gap:4px 0;margin-top:14px;align-items:center}.ka .btn{margin:0 8px 0 0}.ka .lnk{padding:0;margin-left:auto}
 </style>
 </head><body>
+<script>try{screen.orientation.lock("portrait").catch(function(){})}catch(_){}</script>
 <script>
 // Verbinding met de Google Sheet: houdt een kopie in het geheugen, stuurt wijzigingen door
 // en haalt om de paar seconden de wijzigingen van de ander op.
