@@ -137,10 +137,11 @@ html.shopping .st,html.shopping nav{display:none!important}html.shopping .top h1
 /* vergrendelknop winkelvolgorde: zelfde stijl als winkelmodus-knop (grijs = vergrendeld, groen = ontgrendeld) */
 #warm{position:fixed;inset:0;z-index:1000;pointer-events:none;mix-blend-mode:multiply;background:#fff}
 .qrw{position:relative;z-index:1001}
-.wmr{margin:20px 4px 6px}.wmr .lb{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 8px}.wmr .lb small{font-weight:600;color:var(--mu);font-size:12px}
-.wmi{-webkit-appearance:none;appearance:none;display:block;width:100%;height:12px;margin:0;padding:0;border-radius:999px;border:1.5px solid var(--in);background:linear-gradient(90deg,#fff,#fff0b8 50%,#ffc27a);outline:none}
-.wmi::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:28px;height:28px;border-radius:50%;background:#035a1f;border:3px solid #fff;box-shadow:0 0 0 1.5px var(--in)}
-.wmi::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#035a1f;border:3px solid #fff;box-shadow:0 0 0 1.5px var(--in)}
+.wmr{margin:22px 4px 6px}.wmr .lb{margin:0 0 10px}
+.wmi{-webkit-appearance:none;appearance:none;display:block;width:100%;height:26px;margin:0;padding:0;border:0;border-radius:999px;background:linear-gradient(90deg,#eeeeee,#fff0b8 50%,#ffc27a);outline:none}
+.wmi::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:34px;height:34px;border-radius:50%;background:#035a1f;border:4px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.3)}
+.wmi::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#035a1f;border:4px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.3)}
+.wmi::-moz-range-track{background:transparent;border:0}
 .wmi:focus-visible{outline:2px solid var(--fo);outline-offset:4px}
 .lkb[hidden]{display:none}.pgl{margin-left:auto;width:42px;height:42px;font-size:19px}#pgl~.shb,#pgl~.syn{margin-left:0}.lkb.shake{animation:pgsh .4s}@keyframes pgsh{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}html.pglk #v select:disabled,html.pglk #v input[type=text]:disabled,html.pglk #v textarea:disabled{opacity:1;-webkit-text-fill-color:currentColor}
 .lkb{flex:none;width:38px;height:38px;padding:0;border:0;border-radius:50%;background:#ececec;color:#000;font-size:17px;line-height:1;display:flex;align-items:center;justify-content:center;transition:background .15s}.lkb.open{background:#035a1f;color:#fff}.lkb svg{width:22px;height:22px;display:block}.pgl svg{width:24px;height:24px}
@@ -890,7 +891,7 @@ function render(){
       `<button class="mn" data-ro-ok onclick="openSub('rec')"><span><b>Menu-opties</b></span><span class="ar">›</span></button>`+
       `<button class="mn" data-ro-ok onclick="openSub('shop')"><span><b>Winkelvolgorde</b></span><span class="ar">›</span></button>`+
       `<button class="mn" data-ro-ok onclick="openSub('extra')"><span><b>Wekelijks na te kijken producten</b></span><span class="ar">›</span></button>`+
-      `<div class="wmr"><div class="lb"><span>Schermkleur</span><small>alleen op dit toestel</small></div><input type="range" class="wmi" min="0" max="100" step="1" value="${warm}" data-ro-ok aria-label="Schermkleur: van wit naar oranje" oninput="setWarm(this.value)"></div>`
+      `<div class="wmr"><div class="lb">Schermkleur</div><input type="range" class="wmi" min="0" max="100" step="1" value="${warm}" data-ro-ok aria-label="Schermkleur: van wit naar oranje" oninput="setWarm(this.value)"></div>`
   }else if(tab=="more"&&sub=="shop"){
     const o=(S.shops[winkel]&&S.shops[winkel].o)||[];
     v.innerHTML=`<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px"><button class="back" data-ro-ok style="flex:none;margin:0" onclick="closeSub()">‹ Terug</button>`+
