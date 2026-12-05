@@ -1,9 +1,8 @@
-// Weekmenu - service worker
-// Zorgt dat de app ook zonder internet opent. Online krijg je altijd de nieuwste versie;
-// is het netwerk weg of trager dan 4 seconden, dan komt de laatst opgeslagen versie.
-// De gegevens zelf (Google Sheet) lopen niet hierlangs: die bewaart de pagina zelf op het toestel.
-var CACHE = 'weekmenu-v61';
-var FILES = ['./', 'index.html', 'config.js', 'kookrecepten.js', 'manifest.webmanifest', 'icon-180.png', 'qr-klantenkaart.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-192.png', 'icon-maskable-512.png'];
+// Garmin Sync - service worker
+// Zorgt dat de app als echte app opent. Nieuwe versies worden automatisch opgehaald
+// zodra er internet is; zonder internet wordt de laatst opgeslagen versie getoond.
+var CACHE = 'garmin-sync-v71';
+var FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }));
@@ -24,20 +23,13 @@ self.addEventListener('fetch', function (e) {
   if (req.method !== 'GET') return;
   if (new URL(req.url).origin !== self.location.origin) return; // Google-aanvragen niet onderscheppen
 
-  var net = fetch(req).then(function (res) {
-    if (res && res.ok) {
+  e.respondWith(
+    fetch(req).then(function (res) {
       var copy = res.clone();
       caches.open(CACHE).then(function (c) { c.put(req, copy); });
-    }
-    return res;
-  });
-  var late = new Promise(function (_, rej) { setTimeout(rej, 4000); });
-
-  e.respondWith(
-    Promise.race([net, late]).catch(function () {
-      return caches.match(req, { ignoreSearch: true }).then(function (r) {
-        return r || net.catch(function () { return caches.match('index.html'); });
-      });
+      return res;
+    }).catch(function () {
+      return caches.match(req).then(function (r) { return r || caches.match('index.html'); });
     })
   );
 });
