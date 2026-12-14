@@ -173,6 +173,15 @@ html.hc .btn{margin-top:10px}
 .kk{position:relative}.ka .fsb.pen{position:static;margin-left:auto}.ka .fsb.pen+.trb{margin-left:8px}
 .ka .trb{margin-left:auto}.trb{position:relative;overflow:hidden;width:42px;height:42px;display:flex;align-items:center;justify-content:center;background:#ececec;color:#000;border:0;border-radius:50%;padding:0;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
 .trb svg{position:relative;z-index:1}
+#lg{position:fixed;inset:0;z-index:3000;display:flex;align-items:center;justify-content:center;padding:20px;background:#0c3a1d;font-family:inherit}
+#lg form{width:100%;max-width:360px;background:#14502a;border-radius:32px;padding:34px 24px 30px;text-align:center;color:#fff;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+#lg img{width:82px;height:82px;border-radius:22px;display:block;margin:0 auto 14px}
+#lg h1{margin:0 0 24px;font-size:28px;color:#fff;letter-spacing:0}
+#lg input{width:100%;margin:0 0 12px;padding:16px;font:inherit;font-size:19px;font-weight:600;color:#fff;background:#0a2c16;border:2px solid #3f7a55;border-radius:18px;outline:0}
+#lg input::placeholder{color:#8fb09b}
+#lg input:focus{border-color:#fff}
+#lg button{width:100%;padding:16px;font:inherit;font-size:19px;font-weight:800;color:#0c3a1d;background:#fff;border:0;border-radius:18px;cursor:pointer}
+#lg .er{min-height:20px;margin:-2px 0 10px;font-size:15px;font-weight:700;color:#ffb3b3}
 #cfm{position:fixed;inset:0;z-index:2000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.55)}
 #cfm .cb{width:100%;max-width:340px;background:var(--bg);color:var(--tx);border:2px solid var(--bd);border-radius:20px;padding:22px 20px 16px;box-shadow:0 8px 30px rgba(0,0,0,.35)}
 #cfm h2{margin:0 0 18px;font-size:19px;text-align:center}
@@ -196,19 +205,34 @@ html.hc .btn{margin-top:10px}
   const meta={fromCache:false,hasPendingWrites:false};
   // Praat met de Apps Script-API (zie config.js). GET voor lezen, POST (text/plain) voor schrijven.
   // Sleutel: komt uit de link (#k=...) of wordt één keer gevraagd en onthouden op dit toestel.
-  const KEYN="weekmenu-key";let asked=false;
+  const KEYN="weekmenu-key";
   try{const m=/[#&]k=([^&]+)/.exec(location.hash);if(m){localStorage.setItem(KEYN,decodeURIComponent(m[1]));history.replaceState(null,"",location.pathname+location.search)}}catch(e){}
-  const getKey=()=>{
+  // Inlogscherm in de app zelf (in plaats van een browser-pop-up): één veld en één knop.
+  let keyP=null,badKey=false;
+  const askKey=()=>keyP||(keyP=new Promise(res=>{
+    const e=document.createElement("div");e.id="lg";
+    e.innerHTML='<form autocomplete="off"><img src="icon-192.png" alt=""><h1>Weekmenu</h1><input type="password" id="lg-k" placeholder="Toegangscode" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Toegangscode"><div class="er" role="alert">'+(badKey?"Onjuiste toegangscode, probeer opnieuw.":"")+'</div><button type="submit">Inloggen</button></form>';
+    const go=ev=>{
+      ev.preventDefault();
+      const k=document.getElementById("lg-k").value.trim();
+      if(!k){document.getElementById("lg-k").focus();return}
+      try{localStorage.setItem(KEYN,k)}catch(_){}
+      badKey=false;e.remove();keyP=null;res(k)
+    };
+    e.querySelector("form").addEventListener("submit",go);
+    const add=()=>{document.body.appendChild(e);document.getElementById("lg-k").focus()};
+    if(document.body)add();else document.addEventListener("DOMContentLoaded",add)
+  }));
+  const getKey=async()=>{
     let k="";try{k=localStorage.getItem(KEYN)||""}catch(e){}
-    if(!k&&!asked){asked=true;k=(prompt("Geef de sleutel van het weekmenu in:")||"").trim();if(k){try{localStorage.setItem(KEYN,k)}catch(e){}}}
-    if(!k)throw new Error("sleutel ontbreekt");
+    if(!k)k=await askKey();
     return k
   };
   const netErr=m=>{const e=new Error(m);e.net=true;return e};
   const run=async(fn,...a)=>{
     const url=window.API_URL;
     if(!url)throw new Error("API_URL ontbreekt in config.js");
-    const key=getKey();
+    const key=await getKey();
     if(navigator.onLine===false)throw netErr("offline");
     const ctl=new AbortController(),tt=setTimeout(()=>ctl.abort(),15000);
     let j;
@@ -222,7 +246,7 @@ html.hc .btn{margin-top:10px}
       if(e&&(e.name==="AbortError"||e instanceof TypeError||e instanceof SyntaxError))throw netErr(String(e));
       throw e
     }finally{clearTimeout(tt)}
-    if(j&&j.error==="ongeldige sleutel"){try{localStorage.removeItem(KEYN)}catch(e){}asked=false;throw new Error(j.error)}
+    if(j&&j.error==="ongeldige sleutel"){try{localStorage.removeItem(KEYN)}catch(e){}badKey=true;askKey();throw new Error(j.error)}
     if(j&&j.error)throw new Error(j.error);
     return j
   };
