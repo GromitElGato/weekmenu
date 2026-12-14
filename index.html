@@ -2,7 +2,9 @@
 <html lang="nl" class="hc"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Weekmenu</title>
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
 <link rel="manifest" href="manifest.webmanifest?v=19">
 <link rel="icon" href="icon-192.png?v=19" type="image/png">
 <link rel="apple-touch-icon" href="icon-180.png?v=19">
@@ -135,17 +137,7 @@ html.shopping .st,html.shopping nav{display:none!important}html.shopping .top h1
 /* doorstreping: de streep staat midden op de x-hoogte van de letters (line-through staat te hoog) */
 .row.done input[type=text].it,.shoprow.done .stx{text-decoration:underline;text-decoration-thickness:2px;text-decoration-skip-ink:none;text-underline-offset:calc(-.25em - 1px)}
 /* vergrendelknop winkelvolgorde: zelfde stijl als winkelmodus-knop (grijs = vergrendeld, groen = ontgrendeld) */
-#warm{position:fixed;inset:0;z-index:1000;pointer-events:none;mix-blend-mode:multiply;background:#fff}
 .qrw{position:relative;z-index:1001}
-.wmr{margin:22px 4px 6px}.wmr .lb{margin:0 0 10px}
-.wmi{-webkit-appearance:none;appearance:none;display:block;width:100%;height:26px;margin:0;padding:0;border:0;border-radius:999px;background:linear-gradient(90deg,#eeeeee,#ffeea8 35%,#ffa040);outline:none}
-.wmw{position:relative;display:flex;align-items:center;height:34px}
-.wmi::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:34px;height:34px;border-radius:50%;background:transparent;border:0;box-shadow:none}
-.wmi::-moz-range-thumb{width:34px;height:34px;border-radius:50%;background:transparent;border:0}
-.wmi::-moz-range-track{background:transparent;border:0}
-.wmk{position:absolute;top:0;width:34px;height:34px;border-radius:50%;background:#fff;box-shadow:0 1px 5px rgba(0,0,0,.3);display:grid;place-items:center;pointer-events:none}
-.wmk svg{width:25px;height:25px;display:block}
-.wmi:focus-visible{outline:2px solid var(--fo);outline-offset:4px}
 .lkb[hidden]{display:none}.pgl{margin-left:auto;width:42px;height:42px;font-size:19px}#pgl~.shb,#pgl~.syn{margin-left:0}.lkb.shake{animation:pgsh .4s}@keyframes pgsh{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}html.pglk #v select:disabled,html.pglk #v input[type=text]:disabled,html.pglk #v textarea:disabled{opacity:1;-webkit-text-fill-color:currentColor}
 .lkb{flex:none;width:38px;height:38px;padding:0;border:0;border-radius:50%;background:#ececec;color:#000;font-size:17px;line-height:1;display:flex;align-items:center;justify-content:center;transition:background .15s}.lkb.open{background:#035a1f;color:#fff}.lkb svg{width:22px;height:22px;display:block}.pgl svg{width:24px;height:24px}
 .lk{border:0;background:#ececec;color:#000;transition:background .15s,color .15s}
@@ -173,6 +165,34 @@ html.hc .btn{margin-top:10px}
 .kk{position:relative}.ka .fsb.pen{position:static;margin-left:auto}.ka .fsb.pen+.trb{margin-left:8px}
 .ka .trb{margin-left:auto}.trb{position:relative;overflow:hidden;width:42px;height:42px;display:flex;align-items:center;justify-content:center;background:#ececec;color:#000;border:0;border-radius:50%;padding:0;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
 .trb svg{position:relative;z-index:1}
+/* donkere modus: volgt de instelling van de telefoon */
+@media (prefers-color-scheme:dark){
+:root{color-scheme:dark}
+html.hc{--bg:#121212;--bt:#f2f2f2;--bm:#f2f2f2;--bb:#f2f2f2;--hl:#fff;--card:#121212;--tx:#f2f2f2;--mu:#f2f2f2;--ac:#fff;--acx:#000;--bd:#f2f2f2;--in:#f2f2f2;--fo:#fff;--warn:#fff}
+html.hc nav{background:#121212;border-top:2px solid #f2f2f2}
+html.hc nav button{color:#f2f2f2}
+html.hc .card{border-bottom-color:#3a3a3a}
+html.hc .mn{border-color:#f2f2f2}
+html.hc select,html.hc input[type=text],html.hc input[type=date],html.hc textarea{background-color:#1e1e1e;border-color:#f2f2f2;color:#f2f2f2}
+html.hc .row input[type=text].it{background:none}
+html.hc select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 9l7 7 7-7' fill='none' stroke='%23f2f2f2' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+html.hc ::placeholder{color:#f2f2f2;opacity:.6}
+html.hc select option,html.hc select option.bl,html.hc select.leeg{color:#f2f2f2;background-color:#1e1e1e}
+html.hc .row{border-bottom-color:#5a5a5a}
+html.hc .row.drag{background:rgba(255,255,255,.12)}
+html.hc input[type=checkbox],html.hc .row input[type=checkbox]{background:#1e1e1e;border-color:#f2f2f2}
+html.hc input[type=checkbox]:checked,html.hc .row input[type=checkbox]:checked,html.hc .card input[type=checkbox]:checked{background:#fff;border-color:#fff}
+html.hc input[type=checkbox]:checked::after,html.hc .card input[type=checkbox]:checked::after{border-color:#000}
+html.hc .btn,html.hc .card .btn,html.hc .btn.alt,html.hc .card .btn.alt,html.hc .btn[title="Sluiten"]{background:#2a2a2a!important;color:#f2f2f2!important}
+html.hc .btn.flash,html.hc .btn:active,html.hc .card .btn:active{background:#4a4a4a!important;color:#fff!important}
+.sw,.wk,.lkb,.lk,.back,.fsb,.trb,.appb{background:#2a2a2a;color:#f2f2f2}
+.wk button{color:#f2f2f2}
+.sw .tr{background:#666}
+.back:active,.fsb:active{background:#4a4a4a}
+#kfs{background:#121212;color:#f2f2f2}
+#kfs .kt{color:#f2f2f2}
+#kfs .kc h3{border-bottom-color:#f2f2f2}
+}
 #lg{position:fixed;inset:0;z-index:3000;display:flex;align-items:center;justify-content:center;padding:20px;background:#0c3a1d;font-family:inherit}
 #lg form{width:100%;max-width:360px;background:#14502a;border-radius:32px;padding:34px 24px 30px;text-align:center;color:#fff;box-shadow:0 10px 40px rgba(0,0,0,.35)}
 #lg img{width:82px;height:82px;border-radius:22px;display:block;margin:0 auto 14px}
@@ -330,7 +350,6 @@ html.hc .btn{margin-top:10px}
     await poll();if(!lastOk)throw new Error("mislukt")},use:async n=>{if(n==="db"){start();return{doc:docRef,collection:colRef}}return null}};
 })();
 </script>
-<div id="warm" hidden aria-hidden="true"></div>
 <main><div class="top"><h1 id="t"></h1><button class="lkb pgl" id="pgl" data-ro-ok hidden onclick="pgOpen=!pgOpen;render()"></button><div class="wk wkb" id="wkb" role="group" aria-label="Winkel" hidden></div><button class="sw shb" id="shb" role="switch" aria-checked="false" data-ro-ok onclick="toggleShop()"><span>Winkelmodus</span><span class="tr"><span class="kn"></span></span></button><button class="syn" id="syn" aria-label="Nu vernieuwen" title="Nu vernieuwen" onclick="syncNow()"><svg viewBox="0 0 24 24" aria-hidden="true" style="overflow:visible"><g transform="translate(12 12) scale(1.2) translate(-12 -12)"><path d="M5.82 8.71A7 7 0 0 1 17.94 8.29" fill="none" stroke="#fff" stroke-width="1.3" stroke-linecap="butt"/><path d="M19.65 6.87L19.53 10.83L15.91 9.21Z" fill="#fff" stroke="#fff" stroke-width=".7" stroke-linejoin="round"/><path d="M18.18 15.29A7 7 0 0 1 6.06 15.71" fill="none" stroke="#fff" stroke-width="1.3" stroke-linecap="butt"/><path d="M4.35 17.13L4.47 13.17L8.09 14.79Z" fill="#fff" stroke="#fff" stroke-width=".7" stroke-linejoin="round"/></g></svg></button><button class="hcb" id="hc" hidden aria-label="Wissel tussen groene en zwart-witte weergave" aria-pressed="false" onclick="toggleHC()"></button></div><div class="st" id="st"></div><div id="v"></div></main>
 <nav id="nav"></nav>
 <script>
@@ -778,23 +797,6 @@ function kSave(){
   qw(()=>recCol.doc(id).set(o))
 }
 // ---- Schermkleur: wit -> geel -> oranje. Alleen op dit toestel (localStorage), niet gedeeld via de Sheet.
-const WARMK="weekmenu-warm";
-let warm=0;try{warm=Math.max(0,Math.min(100,+localStorage.getItem(WARMK)||0))}catch(_){}
-function warmColor(v){ // wit -> geel (tot 35%) -> oranje (100%)
-  const st=[[0,[255,255,255]],[35,[255,238,168]],[100,[255,160,64]]];
-  let i=v>=st[1][0]?1:0;const a=st[i],b=st[i+1],f=(v-a[0])/(b[0]-a[0]);
-  return a[1].map((c,k)=>Math.round(c+(b[1][k]-c)*f))
-}
-function applyWarm(){const e=document.getElementById("warm");if(!e)return;e.hidden=warm<=0;e.style.background="rgb("+warmColor(warm).join(",")+")"}
-function wmThumb(v){
-  const t=v/100,s=Math.min(1,Math.max(0,(t-.25)/.75)),r=4.6+2.2*t,dx=15-10.6*s;
-  const c=[245,158,11].map((x,i)=>Math.round(x+([76,95,213][i]-x)*t)).join(",");
-  let rays="";for(let k=0;k<8;k++){const a=k*Math.PI/4,q=n=>(12+n*Math.cos(a)).toFixed(2),w=n=>(12+n*Math.sin(a)).toFixed(2);rays+=`<line x1="${q(7.4)}" y1="${w(7.4)}" x2="${q(9.8)}" y2="${w(9.8)}"/>`}
-  return `<svg viewBox="0 0 24 24" aria-hidden="true"><defs><mask id="wmm"><rect width="24" height="24" fill="#fff"/><circle cx="${(12+dx).toFixed(2)}" cy="8.8" r="5.4" fill="#000"/></mask></defs><g stroke="rgb(${c})" stroke-width="2" stroke-linecap="round" opacity="${Math.max(0,1-t*2.4).toFixed(2)}" transform="rotate(${(t*70).toFixed(1)} 12 12)">${rays}</g><circle cx="12" cy="12" r="${r.toFixed(2)}" fill="rgb(${c})" mask="url(#wmm)"/></svg>`
-}
-function wmPlace(v){const k=document.querySelector(".wmk");if(k){k.innerHTML=wmThumb(v);k.style.left="calc((100% - 34px) * "+(v/100)+")"}}
-function setWarm(v){warm=Math.max(0,Math.min(100,+v||0));applyWarm();wmPlace(warm);try{if(warm>0)localStorage.setItem(WARMK,String(warm));else localStorage.removeItem(WARMK)}catch(_){}}
-applyWarm();
 
 // ---- pop-upvenster met bevestiging vóór een knop iets wist
 let cfmFn=null;
@@ -921,8 +923,7 @@ function render(){
     v.innerHTML=`<button class="mn" data-ro-ok onclick="openSub('kook')"><span><b>Recepten</b></span><span class="ar">›</span></button>`+
       `<button class="mn" data-ro-ok onclick="openSub('rec')"><span><b>Menu-opties</b></span><span class="ar">›</span></button>`+
       `<button class="mn" data-ro-ok onclick="openSub('shop')"><span><b>Winkelvolgorde</b></span><span class="ar">›</span></button>`+
-      `<button class="mn" data-ro-ok onclick="openSub('extra')"><span><b>Wekelijks na te kijken producten</b></span><span class="ar">›</span></button>`+
-      `<div class="wmr"><div class="wmw"><input type="range" class="wmi" min="0" max="100" step="1" value="${warm}" data-ro-ok aria-label="Schermkleur: van zon naar maan, van wit naar oranje" oninput="setWarm(this.value)"><span class="wmk" style="left:calc((100% - 34px) * ${warm/100})">${wmThumb(warm)}</span></div></div>`
+      `<button class="mn" data-ro-ok onclick="openSub('extra')"><span><b>Wekelijks na te kijken producten</b></span><span class="ar">›</span></button>`
   }else if(tab=="more"&&sub=="shop"){
     const o=(S.shops[winkel]&&S.shops[winkel].o)||[];
     v.innerHTML=`<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px"><button class="back" data-ro-ok style="flex:none;margin:0" onclick="closeSub()">‹ Terug</button>`+
