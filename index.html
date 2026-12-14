@@ -173,6 +173,7 @@ html.hc .btn{margin-top:10px}
 .kk{position:relative}.ka .fsb.pen{position:static;margin-left:auto}.ka .fsb.pen+.trb{margin-left:8px}
 .ka .trb{margin-left:auto}.trb{position:relative;overflow:hidden;width:42px;height:42px;display:flex;align-items:center;justify-content:center;background:#ececec;color:#000;border:0;border-radius:50%;padding:0;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
 .trb svg{position:relative;z-index:1}
+#ub,#rb{position:fixed;right:14px;bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:900;width:54px;height:54px;border-radius:50%;border:2px solid #fff;background:#035a1f;padding:0;display:grid;place-items:center;cursor:pointer;box-shadow:0 3px 12px rgba(0,0,0,.35)}#ub[hidden],#rb[hidden]{display:none}#ub:active,#rb:active{background:#024515}#ub.dbl{right:78px}
 #cfm{position:fixed;inset:0;z-index:2000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.55)}
 #cfm .cb{width:100%;max-width:340px;background:var(--bg);color:var(--tx);border:2px solid var(--bd);border-radius:20px;padding:22px 20px 16px;box-shadow:0 8px 30px rgba(0,0,0,.35)}
 #cfm h2{margin:0 0 18px;font-size:19px;text-align:center}
@@ -229,6 +230,20 @@ html.hc .btn{margin-top:10px}
   // Offline-opslag: de laatst bekende gegevens en nog niet verstuurde wijzigingen blijven op dit toestel bewaard.
   const DK="weekmenu-data",QK="weekmenu-queue";
   const paint=()=>{try{if(typeof paintStatus==="function")paintStatus()}catch(e){}};
+  // Ongedaan maken: per wijziging (alles wat binnen 0,4 s wordt geschreven telt als één) onthouden we de vorige inhoud
+  // van de aangeraakte documenten. Dat blijft op dit toestel bewaard, ook als je de app sluit.
+  const UK="weekmenu-undo",RK="weekmenu-redo";let ustack=[],rstack=[],lastW=0,muted=false;
+  try{const u=JSON.parse(localStorage.getItem(UK)||"[]");if(Array.isArray(u))ustack=u.slice(-30)}catch(e){}
+  try{const u=JSON.parse(localStorage.getItem(RK)||"[]");if(Array.isArray(u))rstack=u.slice(-30)}catch(e){}
+  const usave=()=>{try{localStorage.setItem(UK,JSON.stringify(ustack));localStorage.setItem(RK,JSON.stringify(rstack))}catch(e){}};
+  const uRec=p=>{
+    if(muted||p.indexOf("winkels/")===0)return;
+    const t=Date.now();rstack=[];
+    if(!ustack.length||t-lastW>400){ustack.push({d:[]});if(ustack.length>30)ustack.shift()}
+    lastW=t;const e=ustack[ustack.length-1];
+    if(!e.d.some(x=>x[0]===p))e.d.push([p,cache.has(p)?clone(cache.get(p)):null]);
+    usave()
+  };
   const save=()=>{
     try{localStorage.setItem(DK,JSON.stringify({v:v,docs:[...cache]}));localStorage.setItem(QK,JSON.stringify(sending.concat(queue)))}catch(e){}
     paint()
@@ -283,10 +298,10 @@ html.hc .btn{margin-top:10px}
   const sched=()=>setTimeout(flush,250);
   const docRef=p=>({id:p.split("/").pop(),path:p,
     get:async()=>snapDoc(p),
-    set:async d=>{cache.set(p,clone(d));queue.push({op:"set",path:p,data:clone(d)});save();sched();fireNow()},
+    set:async d=>{uRec(p);cache.set(p,clone(d));queue.push({op:"set",path:p,data:clone(d)});save();sched();fireNow()},
     update:async d=>{if(!cache.has(p)){const e=new Error("bestaat niet");e.code="invalid_argument";throw e}
-      cache.set(p,merge(clone(cache.get(p)),clone(d)));queue.push({op:"update",path:p,data:clone(d)});save();sched();fireNow()},
-    delete:async()=>{cache.delete(p);queue.push({op:"delete",path:p});save();sched();fireNow()},
+      uRec(p);cache.set(p,merge(clone(cache.get(p)),clone(d)));queue.push({op:"update",path:p,data:clone(d)});save();sched();fireNow()},
+    delete:async()=>{uRec(p);cache.delete(p);queue.push({op:"delete",path:p});save();sched();fireNow()},
     onSnapshot:n=>{const f=()=>n(snapDoc(p));subs.push(f);if(loaded)setTimeout(f,0);return unsub(f)},
     collection:c=>colRef(p+"/"+c)});
   const colRef=c=>({path:c,doc:id=>docRef(c+"/"+(id||Math.random().toString(36).slice(2))),
@@ -298,7 +313,19 @@ html.hc .btn{margin-top:10px}
     window.addEventListener("online",()=>{if(queue.length)flush()});
     document.addEventListener("visibilitychange",()=>{if(!document.hidden&&queue.length)flush()})
   }
-  window.claude={info:()=>({offline:offline,pending:sending.length+queue.length}),refresh:async()=>{
+  // zet de documenten van één stap terug en geeft de omgekeerde stap terug (om ze opnieuw te kunnen uitvoeren)
+  const swap=e=>{
+    const inv={d:[]};
+    e.d.forEach(x=>{const p=x[0],b=x[1];
+      inv.d.push([p,cache.has(p)?clone(cache.get(p)):null]);
+      if(b===null){cache.delete(p);queue.push({op:"delete",path:p})}
+      else{cache.set(p,clone(b));queue.push({op:"set",path:p,data:clone(b)})}});
+    return inv
+  };
+  const undo=()=>{const e=ustack.pop();if(!e)return false;rstack.push(swap(e));if(rstack.length>30)rstack.shift();usave();lastW=0;save();sched();fireNow();return true};
+  const redo=()=>{const e=rstack.pop();if(!e)return false;ustack.push(swap(e));if(ustack.length>30)ustack.shift();usave();lastW=0;save();sched();fireNow();return true};
+  window.claude={canUndo:()=>ustack.length>0,undo:undo,canRedo:()=>rstack.length>0,redo:redo,quiet:fn=>{muted=true;try{return fn()}finally{muted=false}},
+    info:()=>({offline:offline,pending:sending.length+queue.length}),refresh:async()=>{
     const wait=async()=>{let t=0;while((polling||inflight)&&t++<80)await new Promise(r=>setTimeout(r,250))};
     v=null;await wait();
     if(queue.length){await flush();await wait()}
@@ -307,6 +334,7 @@ html.hc .btn{margin-top:10px}
 })();
 </script>
 <div id="warm" hidden aria-hidden="true"></div>
+<button id="ub" type="button" hidden aria-label="Ongedaan maken" title="Ongedaan maken" onclick="doUndo()"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button><button id="rb" type="button" hidden aria-label="Opnieuw uitvoeren" title="Opnieuw uitvoeren" onclick="doRedo()"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform:scaleX(-1)"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
 <main><div class="top"><h1 id="t"></h1><button class="lkb pgl" id="pgl" data-ro-ok hidden onclick="pgOpen=!pgOpen;render()"></button><div class="wk wkb" id="wkb" role="group" aria-label="Winkel" hidden></div><button class="sw shb" id="shb" role="switch" aria-checked="false" data-ro-ok onclick="toggleShop()"><span>Winkelmodus</span><span class="tr"><span class="kn"></span></span></button><button class="syn" id="syn" aria-label="Nu vernieuwen" title="Nu vernieuwen" onclick="syncNow()"><svg viewBox="0 0 24 24" aria-hidden="true" style="overflow:visible"><g transform="translate(12 12) scale(1.2) translate(-12 -12)"><path d="M5.82 8.71A7 7 0 0 1 17.94 8.29" fill="none" stroke="#fff" stroke-width="1.3" stroke-linecap="butt"/><path d="M19.65 6.87L19.53 10.83L15.91 9.21Z" fill="#fff" stroke="#fff" stroke-width=".7" stroke-linejoin="round"/><path d="M18.18 15.29A7 7 0 0 1 6.06 15.71" fill="none" stroke="#fff" stroke-width="1.3" stroke-linecap="butt"/><path d="M4.35 17.13L4.47 13.17L8.09 14.79Z" fill="#fff" stroke="#fff" stroke-width=".7" stroke-linejoin="round"/></g></svg></button><button class="hcb" id="hc" hidden aria-label="Wissel tussen groene en zwart-witte weergave" aria-pressed="false" onclick="toggleHC()"></button></div><div class="st" id="st"></div><div id="v"></div></main>
 <nav id="nav"></nav>
 <script>
@@ -508,7 +536,7 @@ function syncShopItems(){
   if(!found.size)return;
   const names=[...found.values()].sort((a,b)=>a.localeCompare(b,"nl"));
   found.forEach((v,k)=>sentX.add(k));
-  qw(()=>db.doc("winkels/_nieuw").set({n:names}))
+  qw(()=>window.claude.quiet(()=>db.doc("winkels/_nieuw").set({n:names})))
 }
 function shopHtml(){
   const all=[];secData().forEach(s=>ordr(s.id,s.a).forEach(x=>all.push(x)));
@@ -712,7 +740,15 @@ function status(){
   if(c&&c.offline)return{t:c.pending?"Offline: "+c.pending+(c.pending===1?" wijziging wacht":" wijzigingen wachten")+" om verstuurd te worden":"Offline: je ziet de laatst opgeslagen gegevens",w:true};
   return{t:"",w:false}
 }
-function paintStatus(){const s=status(),e=document.getElementById("st");e.className="st"+(s.w?" warn":"");e.innerHTML=s.t?`<span class="dot"></span><span>${esc(s.t)}</span>`:""}
+function paintUndo(){
+  const b=document.getElementById("ub"),r=document.getElementById("rb"),c=window.claude,off=!c||!c.canUndo||ro||!!failed;
+  const cu=!off&&c.canUndo(),cr=!off&&c.canRedo();
+  if(b){b.hidden=!cu;b.classList.toggle("dbl",cr)}
+  if(r)r.hidden=!cr
+}
+function doUndo(){if(!ok())return;if(window.claude.undo())flash("Ongedaan gemaakt")}
+function doRedo(){if(!ok())return;if(window.claude.redo())flash("Teruggezet")}
+function paintStatus(){paintUndo();const s=status(),e=document.getElementById("st");e.className="st"+(s.w?" warn":"");e.innerHTML=s.t?`<span class="dot"></span><span>${esc(s.t)}</span>`:""}
 function lock(){document.querySelectorAll("#v input,#v select,#v button").forEach(el=>{if(!el.hasAttribute("data-ro-ok"))el.disabled=true})}
 
 // Recepten: vaste lijst uit kookrecepten.js (werkt ook offline), met aanpassingen uit de Google Sheet erover
