@@ -3,9 +3,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Weekmenu</title>
 <meta name="theme-color" content="#ffffff">
-<link rel="manifest" href="manifest.webmanifest?v=18">
-<link rel="icon" href="icon-192.png?v=18" type="image/png">
-<link rel="apple-touch-icon" href="icon-180.png?v=18">
+<link rel="manifest" href="manifest.webmanifest?v=19">
+<link rel="icon" href="icon-192.png?v=19" type="image/png">
+<link rel="apple-touch-icon" href="icon-180.png?v=19">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Weekmenu">
 <script src="config.js"></script>
@@ -444,6 +444,10 @@ const extras=()=>S.xl.filter(o=>o.on!==false);
 function saveXL(){render();qw(()=>recCol.doc(XK).set({xl:S.xl.map(o=>({...o}))}))}
 function setXOn(id,on){if(!ok())return render();const o=S.xl.find(x=>x.id===id);if(o){o.on=on;saveXL()}}
 function setXT(id,v){if(!ok())return render();v=v.replace(/,/g," ").trim();const o=S.xl.find(x=>x.id===id);if(!o||!v||v===o.t)return render();o.t=v;saveXL()}
+function xAskDel(id){
+  const o=S.xl.find(x=>x.id===id);if(!o)return;
+  cfmAsk("Product verwijderen?",o.t?`"${o.t}" wordt uit de wekelijkse producten verwijderd.`:"Dit product wordt uit de wekelijkse producten verwijderd.","Ja, verwijder",()=>delX(id))
+}
 function delX(id){if(!ok())return render();S.xl=S.xl.filter(x=>x.id!==id);saveXL()}
 function addX(){
   const i=document.getElementById("xn"),v=i?i.value.replace(/,/g," ").trim():"";
@@ -910,7 +914,7 @@ function render(){
   }else if(tab=="more"&&sub=="extra"){
     v.innerHTML=`<button class="back" data-ro-ok onclick="closeSub()">‹ Terug</button><div class="sec" data-sec="xl">`+
       (S.xl.length?"":`<p class="ing">Nog geen items.</p>`)+
-      S.xl.map(o=>`<div class="row"><input type="checkbox" ${o.on===false?"":"checked"} data-id="${esc(o.id)}" onchange="setXOn(this.dataset.id,this.checked)"><input type="text" class="it" value="${esc(o.t)}" data-id="${esc(o.id)}" onchange="setXT(this.dataset.id,this.value)"><span class="dh" title="Verplaats">⠿</span><button class="x" onclick="delX(this.parentNode.querySelector('.it').dataset.id)" aria-label="Verwijderen">×</button></div>`).join("")+
+      S.xl.map(o=>`<div class="row"><input type="checkbox" ${o.on===false?"":"checked"} data-id="${esc(o.id)}" onchange="setXOn(this.dataset.id,this.checked)"><input type="text" class="it" value="${esc(o.t)}" data-id="${esc(o.id)}" onchange="setXT(this.dataset.id,this.value)"><span class="dh" title="Verplaats">⠿</span><button class="x" onclick="xAskDel(this.parentNode.querySelector('.it').dataset.id)" aria-label="Verwijderen">×</button></div>`).join("")+
       `</div><div style="display:flex;gap:8px;margin:14px 0 4px"><input type="text" id="xn" placeholder="+ Item toevoegen" style="margin:0;font-size:15px;padding:10px" onkeydown="if(event.key==='Enter')addX()"><button class="btn" style="margin:0;padding:10px 14px" onclick="addX()">+</button></div></div>`
   }else{
     const rows=S.recipes.filter(r=>r.n&&r.n!=="Bestellen").sort(byName);
