@@ -172,13 +172,9 @@ html.hc .btn{margin-top:10px}
 #kfs .kc ul,#kfs .kc ol{margin:0 0 26px;padding-left:1.3em}#kfs .kc li{margin-bottom:.5em}
 .kk{position:relative}.ka .fsb.pen{position:static;margin-left:auto}.ka .fsb.pen+.trb{margin-left:8px}
 .ka .trb{margin-left:auto}.trb{position:relative;overflow:hidden;width:42px;height:42px;display:flex;align-items:center;justify-content:center;background:#ececec;color:#000;border:0;border-radius:50%;padding:0;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
-.trb svg{position:relative;z-index:1}.trb::after{content:"";position:absolute;inset:0;background:#d00000;transform:scaleY(0);transform-origin:bottom}
-.trb.hold::after{animation:trfill 2s linear forwards}.trb.hold{color:#fff}
-@keyframes trfill{to{transform:scaleY(1)}}
-.hb{position:relative;overflow:hidden;isolation:isolate;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
-.hb::after{content:"";position:absolute;inset:0;z-index:-1;background:#d00000;transform:scaleX(0);transform-origin:left}
-.hb.hold::after{animation:hbfill 2s linear forwards}.hb.hold{color:#fff!important}
-@keyframes hbfill{to{transform:scaleX(1)}}
+.trb svg{position:relative;z-index:1}
+.trb.ask{width:auto;padding:0 16px;border-radius:999px;background:#d00000;color:#fff;font:inherit;font-weight:700;font-size:15px}
+.hb.ask,.card .hb.ask{background:#d00000;color:#fff}
 .fsb{position:absolute;top:-4px;right:0;width:42px;height:42px;display:flex;align-items:center;justify-content:center;background:#ececec;color:#000;border:0;border-radius:50%;padding:0}.fsb:active{background:#c8c8c8}
 .kf textarea{margin:0;resize:none;overflow:hidden;line-height:1.45;padding:8px 10px}.kl{margin:6px 0 8px;padding-left:1.4em}.kl li{margin-bottom:6px}.kli{display:flex;gap:4px;align-items:flex-start}.kli .x{float:none;flex:none;padding:6px 8px;font-size:22px;line-height:1}.kadd{margin-bottom:14px}.kf input[type=text]{margin:0 0 14px}.kf .lb{margin-top:2px}
 .ka{display:flex;flex-wrap:wrap;gap:4px 0;margin-top:14px;align-items:center}.ka .btn{margin:0 8px 0 0}.ka .lnk{padding:0;margin-left:auto}
@@ -772,31 +768,12 @@ function wmPlace(v){const k=document.querySelector(".wmk");if(k){k.innerHTML=wmT
 function setWarm(v){warm=Math.max(0,Math.min(100,+v||0));applyWarm();wmPlace(warm);try{if(warm>0)localStorage.setItem(WARMK,String(warm));else localStorage.removeItem(WARMK)}catch(_){}}
 applyWarm();
 
-// ---- 2 seconden ingedrukt houden (knoppen met data-hold) ---------------------
-let hbT=null,hbB=null;
-function hbStart(b){
-  if(hbT||b.disabled)return;hbB=b;b.classList.add("hold");
-  hbT=setTimeout(()=>{
-    hbT=null;b.classList.remove("hold");hbB=null;
-    if(navigator.vibrate)try{navigator.vibrate(30)}catch(_){}
-    const f=window[b.dataset.hold];if(typeof f==="function")f()
-  },2000)
+// ---- bevestigen vóór een knop werkt: eerste tik vraagt "zeker?", tweede tik (binnen 4 s) voert uit
+let cfmK=null,cfmT=null;
+function cfmAsk(key,fn){
+  if(cfmK===key){clearTimeout(cfmT);cfmK=null;if(navigator.vibrate)try{navigator.vibrate(30)}catch(_){}fn();return}
+  cfmK=key;render();clearTimeout(cfmT);cfmT=setTimeout(()=>{cfmK=null;refresh()},4000)
 }
-function hbStop(){
-  if(hbT){clearTimeout(hbT);hbT=null}
-  document.querySelectorAll(".hb.hold").forEach(x=>x.classList.remove("hold"));hbB=null
-}
-document.addEventListener("pointerdown",e=>{const b=e.target.closest&&e.target.closest(".hb");if(b)hbStart(b)});
-["pointerup","pointercancel","pointerleave"].forEach(t=>document.addEventListener(t,e=>{if(hbB&&(t!=="pointerleave"||e.target===hbB))hbStop()},true));
-document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&!e.repeat){const b=e.target.closest&&e.target.closest(".hb");if(b){e.preventDefault();hbStart(b)}}});
-document.addEventListener("keyup",e=>{if((e.key==="Enter"||e.key===" ")&&hbB)hbStop()});
-document.addEventListener("contextmenu",e=>{if(e.target.closest&&e.target.closest(".hb"))e.preventDefault()});
-let kHT=null;
-function kHoldStart(id){
-  if(kHT)return;const b=document.getElementById("trb-"+id);if(b)b.classList.add("hold");
-  kHT=setTimeout(()=>{kHT=null;if(b)b.classList.remove("hold");if(navigator.vibrate)try{navigator.vibrate(30)}catch(_){}kDel(id)},2000)
-}
-function kHoldStop(){if(!kHT)return;clearTimeout(kHT);kHT=null;document.querySelectorAll(".trb.hold").forEach(b=>b.classList.remove("hold"))}
 function kDel(id){
   const r=kookList().find(x=>x.id===id);if(!r)return;
   if(!ok())return render();
@@ -855,7 +832,7 @@ function kookHtml(){
           (o?`<div class="rb kk"><button class="fsb" data-ro-ok aria-label="Volledig scherm" title="Volledig scherm" onclick="kfsOpen('${r.id}')"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button><div class="lb">Ingrediënten</div><ul>${r.i.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><div class="lb" style="margin-top:18px">Bereiding</div><ol>${r.s.map(x=>`<li>${esc(x)}</li>`).join("")}</ol>`+
             `<div class="ka">`+
             `<button class="fsb pen" aria-label="Aanpassen" title="Aanpassen" onclick="kForm(kookList().find(x=>x.id==='${r.id}'))"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></button>`+
-            `<button class="trb" id="trb-${r.id}" aria-label="Recept verwijderen (2 seconden ingedrukt houden)" title="Houd 2 seconden ingedrukt om te verwijderen" oncontextmenu="return false" onpointerdown="kHoldStart('${r.id}')" onpointerup="kHoldStop()" onpointercancel="kHoldStop()" onpointerleave="kHoldStop()"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></div></div>`:"")+`</div>`}).join("")+`</div>`).join("")+
+            `<button class="trb${cfmK==="k-"+r.id?" ask":""}" id="trb-${r.id}" aria-label="${cfmK==="k-"+r.id?"Bevestig: recept verwijderen":"Recept verwijderen"}" title="Recept verwijderen" onclick="cfmAsk('k-${r.id}',()=>kDel('${r.id}'))">${cfmK==="k-"+r.id?"Verwijderen?":`<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>`}</button></div></div>`:"")+`</div>`}).join("")+`</div>`).join("")+
     `<div style="margin:18px 0 4px"><button class="btn" onclick="kForm(null)">+ Recept toevoegen</button></div>`
 }
 function render(){
@@ -886,14 +863,14 @@ function render(){
     v.innerHTML=
     D.map((d,i)=>{const r=rec(S.menu[d]);return`<div class="card"><div class="hd"><div class="day">${d} <span style="font-weight:600;color:var(--mu)">${dl(i)}</span></div>${S.menu[d]&&S.menu[d]!=="Bestellen"?`<label class="inc"><input type="checkbox" id="inc-${i}" ${S.inc[d]===false?"":"checked"} onchange="setInc('${d}',this.checked)">Ingrediënten meetellen in lijstje</label>`:""}</div>
       ${S.menu[d]===ZELF?ownInput(i):`<select id="sel-${i}" class="${S.menu[d]?"":"leeg"}" onchange="setMenu(${i},this.value)"><option value="" class="bl">Blanco</option>${selRecipes(d).map(o=>`<option ${o.n===S.menu[d]?"selected":""}>${esc(o.n)}</option>`).join("")}<option value="${ZELF}">Vul zelf iets in.</option></select>`}
-      ${r&&r.i?`<details data-d="${i}" ${od.has(String(i))?"open":""}><summary>Ingrediënten tonen</summary><ul class="ing" style="margin:8px 0 0;padding-left:20px">${xs(r.i,i).split(",").map(x=>x.trim()).filter(Boolean).map(x=>`<li>${esc(x)}</li>`).join("")}</ul></details>`:""}</div>`}).join("")+(SOEP?soupCard():"")+`<a class="btn" data-ro-ok href="${esc(calHref())}" target="_blank" rel="noopener">Zet menu in agenda</a><button class="btn hb" data-hold="wisMenu" title="Houd 2 seconden ingedrukt" aria-label="Wis menu (2 seconden ingedrukt houden)" oncontextmenu="return false">Wis menu</button>`;
+      ${r&&r.i?`<details data-d="${i}" ${od.has(String(i))?"open":""}><summary>Ingrediënten tonen</summary><ul class="ing" style="margin:8px 0 0;padding-left:20px">${xs(r.i,i).split(",").map(x=>x.trim()).filter(Boolean).map(x=>`<li>${esc(x)}</li>`).join("")}</ul></details>`:""}</div>`}).join("")+(SOEP?soupCard():"")+`<a class="btn" data-ro-ok href="${esc(calHref())}" target="_blank" rel="noopener">Zet menu in agenda</a><button class="btn hb${cfmK==="wisMenu"?" ask":""}" onclick="cfmAsk('wisMenu',wisMenu)" aria-label="${cfmK==="wisMenu"?"Bevestig: wis menu":"Wis menu"}">${cfmK==="wisMenu"?"Zeker? Tik nogmaals":"Wis menu"}</button>`;
   }else if(tab=="list"&&shop){
     L=ings();LS=SOEP?ings(true):[];
     v.innerHTML=shopHtml();
   }else if(tab=="list"){
     L=ings();LS=SOEP?ings(true):[];
     const row=(t,k)=>`<div class="row ${isDone(k)?"done":""}"><input type="checkbox" ${isDone(k)?"checked":""} onchange="tick(this.dataset.k,this.checked)" data-k="${esc(k)}"><input type="text" class="it" value="${esc(ot(k,t))}" data-k="${esc(k)}" onchange="editIt(this)"><span class="dh" title="Verplaats">⠿</span></div>`;
-    v.innerHTML=`<button class="btn" data-ro-ok onclick="toKeep(this)">Kopieer lijstje</button><button class="btn hb" data-hold="clearDone" title="Houd 2 seconden ingedrukt" aria-label="Wis vinkjes (2 seconden ingedrukt houden)" oncontextmenu="return false">Wis vinkjes</button>`+
+    v.innerHTML=`<button class="btn" data-ro-ok onclick="toKeep(this)">Kopieer lijstje</button><button class="btn hb${cfmK==="clearDone"?" ask":""}" onclick="cfmAsk('clearDone',clearDone)" aria-label="${cfmK==="clearDone"?"Bevestig: wis vinkjes":"Wis vinkjes"}">${cfmK==="clearDone"?"Zeker? Tik nogmaals":"Wis vinkjes"}</button>`+
       (showCopy?`<div class="card" style="margin-top:6px"><div class="day">Kopieer zelf</div><textarea id="copybox" readonly rows="8" onfocus="this.select()">${esc(showCopy)}</textarea><button class="btn" data-ro-ok title="Sluiten" style="margin:8px 0 0" onclick="showCopy='';render()">Sluiten</button></div>`:"")+
       `<h2 style="margin-top:8px">TE KOPEN</h2>`+
       (L.length?"":`<p class="ing">Nog geen gerechten in het menu.</p>`)+
