@@ -175,7 +175,7 @@ html.hc .btn{margin-top:10px}
 .trb svg{position:relative;z-index:1}
 #cfm{position:fixed;inset:0;z-index:2000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.55)}
 #cfm .cb{width:100%;max-width:340px;background:var(--bg);color:var(--tx);border:2px solid var(--bd);border-radius:20px;padding:22px 20px 16px;box-shadow:0 8px 30px rgba(0,0,0,.35)}
-#cfm h2{margin:0 0 8px;font-size:19px}#cfm p{margin:0 0 18px;font-size:16px;line-height:1.4}
+#cfm h2{margin:0 0 18px;font-size:19px;text-align:center}
 #cfm .cr{display:flex;gap:10px}#cfm .cr button{flex:1;margin:0;padding:13px 10px;border-radius:999px;font:inherit;font-weight:700;cursor:pointer;border:2px solid var(--bd)}
 #cfm .cn{background:var(--bg);color:var(--tx)}#cfm .cy{background:#d00000;border-color:#d00000;color:#fff}
 .fsb{position:absolute;top:-4px;right:0;width:42px;height:42px;display:flex;align-items:center;justify-content:center;background:#ececec;color:#000;border:0;border-radius:50%;padding:0}.fsb:active{background:#c8c8c8}
@@ -446,7 +446,7 @@ function setXOn(id,on){if(!ok())return render();const o=S.xl.find(x=>x.id===id);
 function setXT(id,v){if(!ok())return render();v=v.replace(/,/g," ").trim();const o=S.xl.find(x=>x.id===id);if(!o||!v||v===o.t)return render();o.t=v;saveXL()}
 function xAskDel(id){
   const o=S.xl.find(x=>x.id===id);if(!o)return;
-  cfmAsk("Product verwijderen?",o.t?`"${o.t}" wordt uit de wekelijkse producten verwijderd.`:"Dit product wordt uit de wekelijkse producten verwijderd.","Ja, verwijder",()=>delX(id))
+  cfmAsk("Verwijderen?",()=>delX(id))
 }
 function delX(id){if(!ok())return render();S.xl=S.xl.filter(x=>x.id!==id);saveXL()}
 function addX(){
@@ -558,7 +558,6 @@ function addI(s){
   const id=uid(),o=Date.now();S.custom.push({id,s,t,o});render();qw(()=>itemsCol.doc(id).set({s,t,o}))
 }
 function delI(id){if(!ok())return render();S.custom=S.custom.filter(o=>o.id!==id);render();qw(()=>itemsCol.doc(id).delete())}
-function askT(id){if(pendT===id){delT(id)}else{pendT=id;render()}}
 function delT(id){
   pendT=null;if(!ok())return render();
   const its=S.custom.filter(o=>o.s===id);
@@ -584,8 +583,6 @@ function setOff(id,off){
 }
 function delR(id){
   const r=S.recipes.find(x=>x.id===id);if(!r||r.seed)return;
-  if(pendR!==id){pendR=id;render();clearTimeout(tR);tR=setTimeout(()=>{pendR=null;refresh()},4000);return}
-  clearTimeout(tR);pendR=null;
   if(!ok())return render();
   S.recipes=S.recipes.filter(x=>x.id!==id);openR=null;render();qw(()=>recCol.doc(id).delete())
 }
@@ -596,7 +593,7 @@ function addR(){
   const f=document.getElementById("rn");if(f&&!n)f.focus()
 }
 function cancelR(){draft=null;render()}
-function dHtml(){return draft.di.map((x,k)=>`<li><button class="x" onclick="dDel(${k})">×</button><span class="dsp" contenteditable="true" spellcheck="false" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur()}" onblur="dEdit(${k},this.textContent)">${esc(x)}</span></li>`).join("")}
+function dHtml(){return draft.di.map((x,k)=>`<li><button class="x" aria-label="Verwijderen" onclick="cfmAsk('Verwijderen?',()=>dDel(${k}))">×</button><span class="dsp" contenteditable="true" spellcheck="false" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur()}" onblur="dEdit(${k},this.textContent)">${esc(x)}</span></li>`).join("")}
 function dSet(){const u=document.getElementById("dl");if(u)u.innerHTML=dHtml()}
 function dEdit(k,v){if(!draft||k>=draft.di.length)return;draft.di[k]=v.replace(/,/g," ").trim()}
 function dDel(k){draft.di.splice(k,1);dSet()}
@@ -698,10 +695,10 @@ const ordr=(id,a)=>{const o=S.order[id]||[],ix=x=>{const n=o.indexOf(x[0]);retur
 const part=a=>a.filter(x=>!isDone(x[0])).concat(a.filter(x=>isDone(x[0]))).map(x=>x[1]).join("");
 const sec=(id,a)=>`<div class="sec" data-sec="${id}">`+part(ordr(id,a))+`</div>`;
 function itemRows(s,row){
-  return S.custom.filter(o=>o.s===s).map(o=>["c:"+o.id,row(o.t,"c:"+o.id).replace(/<\/div>$/,`<button class="x" style="margin-left:auto" onclick="event.preventDefault();delI('${o.id}')">×</button></div>`)])
+  return S.custom.filter(o=>o.s===s).map(o=>["c:"+o.id,row(o.t,"c:"+o.id).replace(/<\/div>$/,`<button class="x" style="margin-left:auto" onclick="event.preventDefault();cfmAsk('Verwijderen?',()=>delI('${o.id}'))">×</button></div>`)])
 }
 function customHtml(row){
-  return S.titles.map(T=>`<h2><button class="x" style="padding:6px 10px;margin:-8px -6px 0 0;${pendT===T.id?'font-size:13px;font-weight:700;color:var(--hl)':'font-size:22px'}" onclick="askT('${T.id}')">${pendT===T.id?'Verwijderen?':'×'}</button>${esc(T.t.toUpperCase())}</h2>`+sec(T.id,itemRows(T.id,row))+addRow(T.id)).join("")
+  return S.titles.map(T=>`<h2><button class="x" style="padding:6px 10px;margin:-8px -6px 0 0;font-size:22px" aria-label="Verwijderen" onclick="cfmAsk('Verwijderen?',()=>delT('${T.id}'))">×</button>${esc(T.t.toUpperCase())}</h2>`+sec(T.id,itemRows(T.id,row))+addRow(T.id)).join("")
 }
 const selRecipes=d=>S.recipes.filter(r=>r.n&&(!r.off||r.n===S.menu[d])).sort(byName);
 const ulHtml=r=>(r.i||"").split(",").map(x=>x.trim()).filter(Boolean).map(x=>`<li>${esc(x)}</li>`).join("");
@@ -777,10 +774,10 @@ applyWarm();
 
 // ---- pop-upvenster met bevestiging vóór een knop iets wist
 let cfmFn=null;
-function cfmAsk(title,text,yes,fn){
+function cfmAsk(title,fn){
   cfmClose();cfmFn=fn;
   const e=document.createElement("div");e.id="cfm";e.setAttribute("role","alertdialog");e.setAttribute("aria-modal","true");e.setAttribute("aria-labelledby","cfm-t");
-  e.innerHTML=`<div class="cb"><h2 id="cfm-t">${esc(title)}</h2><p>${esc(text)}</p><div class="cr"><button class="cn" type="button" id="cfm-n">Annuleren</button><button class="cy" type="button" id="cfm-y">${esc(yes)}</button></div></div>`;
+  e.innerHTML=`<div class="cb"><h2 id="cfm-t">${esc(title)}</h2><div class="cr"><button class="cn" type="button" id="cfm-n">Nee</button><button class="cy" type="button" id="cfm-y">Ja</button></div></div>`;
   e.addEventListener("click",ev=>{if(ev.target===e)cfmClose()});
   document.body.appendChild(e);
   document.getElementById("cfm-n").onclick=cfmClose;
@@ -791,7 +788,7 @@ function cfmClose(){cfmFn=null;const e=document.getElementById("cfm");if(e)e.rem
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.getElementById("cfm"))cfmClose()});
 function kAskDel(id){
   const r=kookList().find(x=>x.id===id);if(!r)return;
-  cfmAsk("Recept verwijderen?",`Het recept "${r.n}" wordt verwijderd.`,"Ja, verwijder",()=>kDel(id))
+  cfmAsk("Verwijderen?",()=>kDel(id))
 }
 function kDel(id){
   const r=kookList().find(x=>x.id===id);if(!r)return;
@@ -825,7 +822,7 @@ function kfsClose(){
 }
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&kfsId)kfsClose()});
 document.addEventListener("visibilitychange",async()=>{if(kfsId&&document.visibilityState==="visible"&&navigator.wakeLock){try{wl=await navigator.wakeLock.request("screen")}catch(x){}}});
-function kList(k,tag){return`<${tag} class="kl">`+kd[k].map((x,n)=>`<li><div class="kli"><textarea rows="1" data-k="${k}" data-n="${n}" oninput="kLi(this)" onkeydown="kKey(event,'${k}',${n})">${esc(x)}</textarea><button class="x" aria-label="Verwijderen" onclick="kRm('${k}',${n})">×</button></div></li>`).join("")+`</${tag}>`}
+function kList(k,tag){return`<${tag} class="kl">`+kd[k].map((x,n)=>`<li><div class="kli"><textarea rows="1" data-k="${k}" data-n="${n}" oninput="kLi(this)" onkeydown="kKey(event,'${k}',${n})">${esc(x)}</textarea><button class="x" aria-label="Verwijderen" onclick="cfmAsk('Verwijderen?',()=>kRm('${k}',${n}))">×</button></div></li>`).join("")+`</${tag}>`}
 function kFormHtml(){
   const cats=[...new Set(kookList().map(r=>r.c))];
   if(!kd.newc&&kd.c&&!cats.includes(kd.c))cats.push(kd.c);
@@ -882,14 +879,14 @@ function render(){
     v.innerHTML=
     D.map((d,i)=>{const r=rec(S.menu[d]);return`<div class="card"><div class="hd"><div class="day">${d} <span style="font-weight:600;color:var(--mu)">${dl(i)}</span></div>${S.menu[d]&&S.menu[d]!=="Bestellen"?`<label class="inc"><input type="checkbox" id="inc-${i}" ${S.inc[d]===false?"":"checked"} onchange="setInc('${d}',this.checked)">Ingrediënten meetellen in lijstje</label>`:""}</div>
       ${S.menu[d]===ZELF?ownInput(i):`<select id="sel-${i}" class="${S.menu[d]?"":"leeg"}" onchange="setMenu(${i},this.value)"><option value="" class="bl">Blanco</option>${selRecipes(d).map(o=>`<option ${o.n===S.menu[d]?"selected":""}>${esc(o.n)}</option>`).join("")}<option value="${ZELF}">Vul zelf iets in.</option></select>`}
-      ${r&&r.i?`<details data-d="${i}" ${od.has(String(i))?"open":""}><summary>Ingrediënten tonen</summary><ul class="ing" style="margin:8px 0 0;padding-left:20px">${xs(r.i,i).split(",").map(x=>x.trim()).filter(Boolean).map(x=>`<li>${esc(x)}</li>`).join("")}</ul></details>`:""}</div>`}).join("")+(SOEP?soupCard():"")+`<a class="btn" data-ro-ok href="${esc(calHref())}" target="_blank" rel="noopener">Zet menu in agenda</a><button class="btn" onclick="cfmAsk('Menu wissen?','Het hele menu van deze week wordt gewist, samen met de ingevulde en toegevoegde items.','Ja, wis menu',wisMenu)">Wis menu</button>`;
+      ${r&&r.i?`<details data-d="${i}" ${od.has(String(i))?"open":""}><summary>Ingrediënten tonen</summary><ul class="ing" style="margin:8px 0 0;padding-left:20px">${xs(r.i,i).split(",").map(x=>x.trim()).filter(Boolean).map(x=>`<li>${esc(x)}</li>`).join("")}</ul></details>`:""}</div>`}).join("")+(SOEP?soupCard():"")+`<a class="btn" data-ro-ok href="${esc(calHref())}" target="_blank" rel="noopener">Zet menu in agenda</a><button class="btn" onclick="cfmAsk('Menu wissen?',wisMenu)">Wis menu</button>`;
   }else if(tab=="list"&&shop){
     L=ings();LS=SOEP?ings(true):[];
     v.innerHTML=shopHtml();
   }else if(tab=="list"){
     L=ings();LS=SOEP?ings(true):[];
     const row=(t,k)=>`<div class="row ${isDone(k)?"done":""}"><input type="checkbox" ${isDone(k)?"checked":""} onchange="tick(this.dataset.k,this.checked)" data-k="${esc(k)}"><input type="text" class="it" value="${esc(ot(k,t))}" data-k="${esc(k)}" onchange="editIt(this)"><span class="dh" title="Verplaats">⠿</span></div>`;
-    v.innerHTML=`<button class="btn" data-ro-ok onclick="toKeep(this)">Kopieer lijstje</button><button class="btn" onclick="cfmAsk('Vinkjes wissen?','Alle afgevinkte items in het lijstje worden weer uitgevinkt.','Ja, wis vinkjes',clearDone)">Wis vinkjes</button>`+
+    v.innerHTML=`<button class="btn" data-ro-ok onclick="toKeep(this)">Kopieer lijstje</button><button class="btn" onclick="cfmAsk('Vinkjes wissen?',clearDone)">Wis vinkjes</button>`+
       (showCopy?`<div class="card" style="margin-top:6px"><div class="day">Kopieer zelf</div><textarea id="copybox" readonly rows="8" onfocus="this.select()">${esc(showCopy)}</textarea><button class="btn" data-ro-ok title="Sluiten" style="margin:8px 0 0" onclick="showCopy='';render()">Sluiten</button></div>`:"")+
       `<h2 style="margin-top:8px">TE KOPEN</h2>`+
       (L.length?"":`<p class="ing">Nog geen gerechten in het menu.</p>`)+
@@ -922,7 +919,7 @@ function render(){
       return`<div class="rr"><button class="rh ${o?"o":""}" data-ro-ok onclick="openR=${o?"null":`'${r.id}'`};render()"><span class="rn">${esc(r.n)}</span>${r.off?`<span class="tg">niet in keuzelijst</span>`:""}<span class="ch"></span></button>`+(o?`<div class="rb">
         <div class="lb">Ingrediënten</div><ul class="ing" style="margin:0;padding-left:20px">${ulHtml(r)}</ul>
         <label class="inc" style="justify-content:flex-start;text-align:left;margin-top:14px"><input type="checkbox" id="off-${r.id}" ${r.off?"":"checked"} onchange="setOff('${r.id}',!this.checked)">Toon in keuzelijst van weekmenu</label>
-        ${r.seed?"":`<button class="lnk" onclick="delR('${r.id}')">${pendR===r.id?"Zeker? Tik nogmaals":"Gerecht verwijderen"}</button>`}</div>`:"")+`</div>`}).join(""):`<p class="ing">Nog geen gerechten.</p>`)+`</div>`+
+        ${r.seed?"":`<button class="lnk" onclick="cfmAsk('Verwijderen?',()=>delR('${r.id}'))">Gerecht verwijderen</button>`}</div>`:"")+`</div>`}).join(""):`<p class="ing">Nog geen gerechten.</p>`)+`</div>`+
     (draft?`<div class="card" id="nd" style="margin-top:14px"><div class="rb" style="padding:0"><div class="lb" style="font-size:15px;color:var(--tx)">Nieuw gerecht</div><input type="text" id="rn" placeholder="Naam van het gerecht" value="${esc(draft.n)}" onchange="draft.n=this.value"><div class="lb">Ingrediënten</div><ul class="ing" id="dl" style="margin:0;padding-left:20px">${dHtml()}</ul><div style="margin-top:8px"><button class="btn" style="margin:0 8px 0 0;padding:10px 14px;font-size:15px" onclick="dAdd()">+ Ingrediënt</button></div><div style="margin-top:16px"><button class="btn" style="margin:0 8px 0 0;padding:10px 14px;font-size:15px" onclick="dSave()">Bewaar gerecht</button><button class="btn" style="margin:0 8px 0 0;padding:10px 14px;font-size:15px" onclick="cancelR()">Annuleren</button></div></div></div>`:`<div style="display:flex;gap:8px;margin:14px 0 4px"><input type="text" id="ra" placeholder="+ Gerecht toevoegen" style="margin:0;font-size:15px;padding:10px" onkeydown="if(event.key==='Enter')addR()"><button class="btn" style="margin:0;padding:10px 14px" onclick="addR()">+</button></div>`);
   }
   if(ro||pgLocked)lock()
