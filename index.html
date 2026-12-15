@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Weekmenu</title>
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
 <link rel="manifest" href="manifest.webmanifest?v=19">
 <link rel="icon" href="icon-192.png?v=19" type="image/png">
@@ -165,34 +165,6 @@ html.hc .btn{margin-top:10px}
 .kk{position:relative}.ka .fsb.pen{position:static;margin-left:auto}.ka .fsb.pen+.trb{margin-left:8px}
 .ka .trb{margin-left:auto}.trb{position:relative;overflow:hidden;width:42px;height:42px;display:flex;align-items:center;justify-content:center;background:#ececec;color:#000;border:0;border-radius:50%;padding:0;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
 .trb svg{position:relative;z-index:1}
-/* donkere modus: volgt de instelling van de telefoon */
-@media (prefers-color-scheme:dark){
-:root{color-scheme:dark}
-html.hc{--bg:#121212;--bt:#f2f2f2;--bm:#f2f2f2;--bb:#f2f2f2;--hl:#fff;--card:#121212;--tx:#f2f2f2;--mu:#f2f2f2;--ac:#fff;--acx:#000;--bd:#f2f2f2;--in:#f2f2f2;--fo:#fff;--warn:#fff}
-html.hc nav{background:#121212;border-top:2px solid #f2f2f2}
-html.hc nav button{color:#f2f2f2}
-html.hc .card{border-bottom-color:#3a3a3a}
-html.hc .mn{border-color:#f2f2f2}
-html.hc select,html.hc input[type=text],html.hc input[type=date],html.hc textarea{background-color:#1e1e1e;border-color:#f2f2f2;color:#f2f2f2}
-html.hc .row input[type=text].it{background:none}
-html.hc select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 9l7 7 7-7' fill='none' stroke='%23f2f2f2' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
-html.hc ::placeholder{color:#f2f2f2;opacity:.6}
-html.hc select option,html.hc select option.bl,html.hc select.leeg{color:#f2f2f2;background-color:#1e1e1e}
-html.hc .row{border-bottom-color:#5a5a5a}
-html.hc .row.drag{background:rgba(255,255,255,.12)}
-html.hc input[type=checkbox],html.hc .row input[type=checkbox]{background:#1e1e1e;border-color:#f2f2f2}
-html.hc input[type=checkbox]:checked,html.hc .row input[type=checkbox]:checked,html.hc .card input[type=checkbox]:checked{background:#fff;border-color:#fff}
-html.hc input[type=checkbox]:checked::after,html.hc .card input[type=checkbox]:checked::after{border-color:#000}
-html.hc .btn,html.hc .card .btn,html.hc .btn.alt,html.hc .card .btn.alt,html.hc .btn[title="Sluiten"]{background:#2a2a2a!important;color:#f2f2f2!important}
-html.hc .btn.flash,html.hc .btn:active,html.hc .card .btn:active{background:#4a4a4a!important;color:#fff!important}
-.sw,.wk,.lkb,.lk,.back,.fsb,.trb,.appb{background:#2a2a2a;color:#f2f2f2}
-.wk button{color:#f2f2f2}
-.sw .tr{background:#666}
-.back:active,.fsb:active{background:#4a4a4a}
-#kfs{background:#121212;color:#f2f2f2}
-#kfs .kt{color:#f2f2f2}
-#kfs .kc h3{border-bottom-color:#f2f2f2}
-}
 #lg{position:fixed;inset:0;z-index:3000;display:flex;align-items:center;justify-content:center;padding:20px;background:#0c3a1d;font-family:inherit}
 #lg form{width:100%;max-width:360px;background:#14502a;border-radius:32px;padding:34px 24px 30px;text-align:center;color:#fff;box-shadow:0 10px 40px rgba(0,0,0,.35)}
 #lg img{width:82px;height:82px;border-radius:22px;display:block;margin:0 auto 14px}
@@ -210,6 +182,56 @@ html.hc .btn.flash,html.hc .btn:active,html.hc .card .btn:active{background:#4a4
 .fsb{position:absolute;top:-4px;right:0;width:42px;height:42px;display:flex;align-items:center;justify-content:center;background:#ececec;color:#000;border:0;border-radius:50%;padding:0}.fsb:active{background:#c8c8c8}
 .kf textarea{margin:0;resize:none;overflow:hidden;line-height:1.45;padding:8px 10px}.kl{margin:6px 0 8px;padding-left:1.4em}.kl li{margin-bottom:6px}.kli{display:flex;gap:4px;align-items:flex-start}.kli .x{float:none;flex:none;padding:6px 8px;font-size:22px;line-height:1}.kadd{margin-bottom:14px}.kf input[type=text]{margin:0 0 14px}.kf .lb{margin-top:2px}
 .ka{display:flex;flex-wrap:wrap;gap:4px 0;margin-top:14px;align-items:center}.ka .btn{margin:0 8px 0 0}.ka .lnk{padding:0;margin-left:auto}
+/* donkere modus: volgt de instelling van de telefoon; zacht zwart met rustige vlakken, weinig lijnen */
+@media (prefers-color-scheme:dark){
+:root{color-scheme:dark}
+html,body{background:#000}
+html.hc{--bg:#000;--bt:#e6e6e6;--bm:#a8a8a8;--bb:#1f1f1f;--hl:#e6e6e6;--card:#141414;--tx:#e6e6e6;--mu:#9a9a9a;--ac:#e6e6e6;--acx:#000;--bd:#262626;--in:#333;--fo:#6fcf97;--warn:#e0a030}
+html.hc nav{background:#000;border-top:1px solid #1c1c1c}
+html.hc nav button{color:#8c8c8c;font-weight:600}
+html.hc nav button.on{color:#e6e6e6;text-decoration-color:#4fae73;text-decoration-thickness:2px}
+html.hc .card{background:#141414;border:0;border-radius:18px;margin-bottom:10px;padding:14px 16px!important;box-shadow:none}
+html.hc .card.recs{padding:4px 16px!important}
+html.hc .mn{background:#141414;border:0;box-shadow:none}
+html.hc .mn small{color:#8c8c8c}
+html.hc .top{margin-bottom:6px}
+html.hc .day{color:#e6e6e6}
+html.hc select,html.hc input[type=text],html.hc input[type=date],html.hc textarea{background-color:#1d1d1d;border:1px solid #2c2c2c;color:#e6e6e6}
+html.hc select:focus,html.hc input:focus,html.hc textarea:focus{outline:0;border-color:#6fcf97}
+html.hc .row input[type=text].it{background:none;border:0}
+html.hc select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 9l7 7 7-7' fill='none' stroke='%239a9a9a' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+html.hc ::placeholder{color:#7a7a7a;opacity:1}
+html.hc select option,html.hc select option.bl,html.hc select.leeg{color:#e6e6e6;background-color:#1d1d1d}
+html.hc select.leeg{color:#9a9a9a}
+html.hc .row{border-bottom:1px solid #1d1d1d}
+html.hc .row.drag{background:rgba(255,255,255,.07)}
+html.hc h2,html.hc .cat{color:#8c8c8c;border-bottom:1px solid #1f1f1f;font-weight:700}
+html.hc .kcat{border-bottom:1px solid #1f1f1f}
+.rr{border-bottom-color:#1f1f1f}
+.tg{border-color:#2c2c2c}
+html.hc input[type=checkbox],html.hc .row input[type=checkbox]{background:#1d1d1d;border:2px solid #4a4a4a}
+html.hc input[type=checkbox]:checked,html.hc .row input[type=checkbox]:checked,html.hc .card input[type=checkbox]:checked{background:#2e8a4f;border-color:#2e8a4f}
+html.hc input[type=checkbox]:checked::after,html.hc .card input[type=checkbox]:checked::after{border-color:#fff}
+html.hc .btn,html.hc .card .btn,html.hc .btn.alt,html.hc .card .btn.alt,html.hc .btn[title="Sluiten"]{background:#1f1f1f!important;color:#e6e6e6!important}
+html.hc .btn.flash,html.hc .btn:active,html.hc .card .btn:active{background:#2c2c2c!important;color:#fff!important}
+.sw,.wk,.lkb,.lk,.back,.fsb,.trb,.appb{background:#1f1f1f;color:#e6e6e6}
+.wk button{color:#e6e6e6}
+.sw .tr{background:#4a4a4a}
+.sw[aria-checked="true"],.wk button.on,.wkb button.on,.lkb.open,.lk.open{background:#1f6b3b;color:#fff}
+.syn{background:#1f6b3b}
+.back:active,.fsb:active{background:#2c2c2c}
+#cfm .cb{background:#1a1a1a;border:0}
+#cfm .cn{background:#2a2a2a;border-color:#2a2a2a;color:#e6e6e6}
+#cfm .cy{background:#b3261e;border-color:#b3261e}
+#kfs{background:#000;color:#e6e6e6}
+#kfs .kh{background:#141414}
+#kfs .kh button{background:#2a2a2a}
+#kfs .kt{color:#e6e6e6}
+#kfs .kc h3{border-bottom:1px solid #2a2a2a;color:#9a9a9a}
+#lg{background:#000}
+#lg form{background:#141414;box-shadow:none}
+#lg input{background:#0a0a0a;border-color:#2c2c2c}
+}
 </style>
 </head><body>
 <script>try{screen.orientation.lock("portrait").catch(function(){})}catch(_){}</script>
