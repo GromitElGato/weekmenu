@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Weekmenu</title>
 <meta name="theme-color" content="#ffffff">
-<script>(function(){var m=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)"),t=document.querySelector('meta[name="theme-color"]');function u(){if(t)t.setAttribute("content",m&&m.matches?"#1a1a1a":"#ffffff")}u();if(m){if(m.addEventListener)m.addEventListener("change",u);else if(m.addListener)m.addListener(u)}})()</script>
+<script>(function(){var m=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)"),t=document.querySelector('meta[name="theme-color"]');function u(){if(t)t.setAttribute("content",m&&m.matches?"#000000":"#ffffff")}u();if(m){if(m.addEventListener)m.addEventListener("change",u);else if(m.addListener)m.addListener(u)}})()</script>
 <meta name="color-scheme" content="light dark">
 <link rel="manifest" href="manifest.webmanifest?v=19">
 <link rel="icon" href="icon-192.png?v=19" type="image/png">
@@ -182,71 +182,111 @@ html.hc .btn{margin-top:10px}
 .fsb{position:absolute;top:-4px;right:0;width:42px;height:42px;display:flex;align-items:center;justify-content:center;background:#ececec;color:#000;border:0;border-radius:50%;padding:0}.fsb:active{background:#c8c8c8}
 .kf textarea{margin:0;resize:none;overflow:hidden;line-height:1.45;padding:8px 10px}.kl{margin:6px 0 8px;padding-left:1.4em}.kl li{margin-bottom:6px}.kli{display:flex;gap:4px;align-items:flex-start}.kli .x{float:none;flex:none;padding:6px 8px;font-size:22px;line-height:1}.kadd{margin-bottom:14px}.kf input[type=text]{margin:0 0 14px}.kf .lb{margin-top:2px}
 .ka{display:flex;flex-wrap:wrap;gap:4px 0;margin-top:14px;align-items:center}.ka .btn{margin:0 8px 0 0}.ka .lnk{padding:0;margin-left:auto}
-/* donkere modus: volgt de instelling van de telefoon; donkergrijs met duidelijke lagen, lichte invoervelden, neutraal en zonder kleuraccenten */
+/* donkere modus: volgt de instelling van de telefoon; zwart met opgetilde vlakken, diepte en duidelijke hiërarchie */
 @media (prefers-color-scheme:dark){
 :root{color-scheme:dark}
-html,body{background:#1a1a1a}
-html.hc{--bg:#1a1a1a;--bt:#f0f0f0;--bm:#9a9a9a;--bb:#383838;--hl:#f0f0f0;--card:#272727;--tx:#f0f0f0;--mu:#a3a3a3;--ac:#f0f0f0;--acx:#111;--bd:#3a3a3a;--in:#4a4a4a;--fo:#a3a3a3;--warn:#d6b25a}
-html.hc h1{color:#f5f5f5}
-html.hc nav{background:#1a1a1a;border-top:1px solid #383838}
-html.hc nav button{color:#8d8d8d;font-weight:600}
-html.hc nav button.on{color:#fff;font-weight:800;text-decoration:none}
-html.hc .card,html.hc .mn{background:#272727;border:1px solid #3a3a3a;box-shadow:none}
-html.hc .card{border-radius:20px;margin-bottom:12px;padding:15px 16px!important}
+html,body{background:#000}
+html.hc{--bg:#000;--bt:#fff;--bm:#b9c1bc;--bb:#232826;--hl:#7fd6a0;--card:#181c1a;--tx:#fff;--mu:#8e9892;--ac:#7fd6a0;--acx:#04210f;--bd:#2a302d;--in:#343b37;--fo:#7fd6a0;--warn:#f0b040}
+html.hc h1{color:#fff}
+html.hc nav{background:#000;border-top:1px solid #1f2421}
+html.hc nav button{color:#7d8681;font-weight:600}
+html.hc nav button.on{color:#7fd6a0;font-weight:800;text-decoration:none}
+html.hc .card{background:linear-gradient(180deg,#1e2320,#171b19);border:1px solid #262c29;border-radius:20px;margin-bottom:12px;padding:15px 16px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 8px 20px rgba(0,0,0,.65)}
 html.hc .card.recs{padding:4px 16px!important}
-html.hc .mn b{color:#f5f5f5}
-html.hc .mn small{color:#a3a3a3}
-html.hc .mn .ar{color:#9a9a9a}
+html.hc .mn{background:linear-gradient(180deg,#1e2320,#171b19);border:1px solid #262c29;box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 8px 20px rgba(0,0,0,.65)}
+html.hc .mn b{color:#fff}
+html.hc .mn small{color:#8e9892}
+html.hc .mn .ar{color:#7fd6a0}
 html.hc .day{color:#fff;font-weight:800}
-html.hc .day span{color:#a3a3a3!important}
-html.hc select,html.hc input[type=text],html.hc input[type=date],html.hc textarea{background-color:#dedede;border:1px solid #dedede;color:#141414;box-shadow:none}
-html.hc select:focus,html.hc input:focus,html.hc textarea:focus{outline:0;border-color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.25)}
-html.hc .row input[type=text].it{background:none;border:0;box-shadow:none;color:#f0f0f0}
-html.hc select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 9l7 7 7-7' fill='none' stroke='%23333' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
-html.hc ::placeholder{color:#6a6a6a;opacity:1}
-html.hc .row input[type=text].it::placeholder{color:#8a8a8a}
-html.hc select option,html.hc select option.bl,html.hc select.leeg{color:#141414;background-color:#e8e8e8}
-html.hc select.leeg{color:#5e5e5e}
-html.hc .row{border-bottom:1px solid #3a3a3a}
-html.hc .row.drag{background:rgba(255,255,255,.1)}
-html.hc .dh{color:#8a8a8a}
-html.hc h2,html.hc .cat{color:#c4c4c4;border-bottom:1px solid #3a3a3a;font-weight:800}
-html.hc .kcat{color:#f5f5f5;border-bottom:1px solid #4a4a4a}
-html.hc summary,html.hc .lb,html.hc label.inc{color:#b0b0b0}
-html.hc .rh{color:#f5f5f5}
-.rr{border-bottom-color:#3a3a3a}
-.tg{border-color:#555;color:#b8b8b8}
-html.hc input[type=checkbox],html.hc .row input[type=checkbox]{background:#1a1a1a;border:2px solid #8a8a8a;box-shadow:none}
-html.hc input[type=checkbox]:checked,html.hc .row input[type=checkbox]:checked,html.hc .card input[type=checkbox]:checked{background:#e6e6e6;border-color:#e6e6e6;box-shadow:none}
-html.hc input[type=checkbox]:checked::after,html.hc .card input[type=checkbox]:checked::after{border-color:#111}
-html.hc .btn,html.hc .card .btn,html.hc .btn.alt,html.hc .card .btn.alt,html.hc .btn[title="Sluiten"]{background:#404040!important;color:#f5f5f5!important;box-shadow:none}
-html.hc .btn.flash,html.hc .btn:active,html.hc .card .btn:active{background:#525252!important;color:#fff!important}
-.sw,.wk,.lkb,.lk,.back,.fsb,.trb,.appb{background:#404040;color:#f5f5f5;box-shadow:none}
-.wk button{color:#c4c4c4}
-.sw .tr{background:#6a6a6a}
-.sw[aria-checked="true"],.wk button.on,.wkb button.on,.lkb.open,.lk.open{background:#e6e6e6;color:#111}
-.sw[aria-checked="true"] .tr{background:rgba(0,0,0,.28)}
-.sw[aria-checked="true"] .kn{background:#111}
-.lk i{background:rgba(255,255,255,.22)}
-.syn{background:#404040;box-shadow:none}
-.syn:active{background:#525252}
-.back:active,.fsb:active{background:#525252}
-#cfm .cb{background:#2b2b2b;border:1px solid #4a4a4a;box-shadow:none}
-#cfm .cn{background:#444;border-color:#444;color:#f5f5f5}
-#cfm .cy{background:#b83a32;border-color:#b83a32}
-#kfs{background:#1a1a1a;color:#f0f0f0}
-#kfs .kh{background:#272727}
-#kfs .kh button{background:#404040}
+html.hc .day span{color:#8e9892!important}
+html.hc select,html.hc input[type=text],html.hc input[type=date],html.hc textarea{background-color:#0c0e0d;border:1px solid #2d3430;color:#fff;box-shadow:inset 0 2px 5px rgba(0,0,0,.7)}
+html.hc select:focus,html.hc input:focus,html.hc textarea:focus{outline:0;border-color:#7fd6a0;box-shadow:inset 0 2px 5px rgba(0,0,0,.7),0 0 0 3px rgba(127,214,160,.18)}
+html.hc .row input[type=text].it{background:none;border:0;box-shadow:none}
+html.hc select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 9l7 7 7-7' fill='none' stroke='%237fd6a0' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+html.hc ::placeholder{color:#6d7772;opacity:1}
+html.hc select option,html.hc select option.bl,html.hc select.leeg{color:#fff;background-color:#171b19}
+html.hc select.leeg{color:#8e9892}
+html.hc .row{border-bottom:1px solid #1d2220}
+html.hc .row.drag{background:rgba(127,214,160,.1)}
+html.hc .dh{color:#6d7772}
+html.hc h2,html.hc .cat{color:#7fd6a0;border-bottom:1px solid #232826;font-weight:800}
+html.hc .kcat{color:#fff;border-bottom:1px solid #2a302d}
+html.hc summary,html.hc .lb,html.hc label.inc{color:#9ba59f}
+html.hc .rh{color:#fff}
+.rr{border-bottom-color:#232826}
+.tg{border-color:#343b37;color:#b9c1bc}
+html.hc input[type=checkbox],html.hc .row input[type=checkbox]{background:#0c0e0d;border:2px solid #56605a;box-shadow:inset 0 1px 3px rgba(0,0,0,.7)}
+html.hc input[type=checkbox]:checked,html.hc .row input[type=checkbox]:checked,html.hc .card input[type=checkbox]:checked{background:#2a9a58;border-color:#2a9a58;box-shadow:none}
+html.hc input[type=checkbox]:checked::after,html.hc .card input[type=checkbox]:checked::after{border-color:#fff}
+html.hc .btn,html.hc .card .btn,html.hc .btn.alt,html.hc .card .btn.alt,html.hc .btn[title="Sluiten"]{background:linear-gradient(180deg,#2b312e,#222724)!important;color:#fff!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 2px 6px rgba(0,0,0,.5)}
+html.hc .btn.flash,html.hc .btn:active,html.hc .card .btn:active{background:#38403c!important;color:#fff!important}
+.sw,.wk,.lkb,.lk,.back,.fsb,.trb,.appb{background:#242a27;color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
+.wk button{color:#d7ded9}
+.sw .tr{background:#4a534e}
+.sw[aria-checked="true"],.wk button.on,.wkb button.on,.lkb.open,.lk.open{background:#25804a;color:#fff}
+.syn{background:#25804a;box-shadow:0 4px 12px rgba(0,0,0,.6)}
+.back{color:#7fd6a0}
+.back:active,.fsb:active{background:#38403c}
+#cfm .cb{background:#1d221f;border:1px solid #2d3430;box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 16px 40px rgba(0,0,0,.8)}
+#cfm .cn{background:#2b312e;border-color:#2b312e;color:#fff}
+#cfm .cy{background:#c0332a;border-color:#c0332a}
+#kfs{background:#000;color:#f6f6f6}
+#kfs .kh{background:#161a18}
+#kfs .kh button{background:#2b312e}
 #kfs .kt{color:#fff}
-#kfs .kc h3{border-bottom:1px solid #4a4a4a;color:#c4c4c4}
-#lg{background:#1a1a1a}
-#lg form{background:#272727;border:1px solid #3a3a3a;box-shadow:none;color:#f0f0f0}
-#lg h1{color:#f5f5f5}
-#lg input{background:#dedede;border:1px solid #dedede;color:#141414}
-#lg input::placeholder{color:#6a6a6a}
-#lg input:focus{border-color:#fff}
-#lg button{background:#e6e6e6;color:#111}
-#lg .er{color:#e8a0a0}
+#kfs .kc h3{border-bottom:1px solid #2d3430;color:#7fd6a0}
+#lg{background:#000}
+#lg form{background:linear-gradient(180deg,#1e2320,#171b19);border:1px solid #262c29;box-shadow:0 16px 40px rgba(0,0,0,.8)}
+#lg input{background:#0c0e0d;border-color:#2d3430}
+#lg input:focus{border-color:#7fd6a0}
+/* ruimte, uitlijning en ritme (basisafstand 8px) */
+html.hc main{padding:24px 20px 128px}
+html.hc h1{margin:0 0 4px}
+html.hc .top{min-height:56px;margin-bottom:20px}
+html.hc .st{margin:-8px 0 20px}
+html.hc .card{padding:20px!important;margin-bottom:16px;background:linear-gradient(180deg,#212823,#171b19)}
+html.hc .card.recs{padding:6px 20px!important}
+html.hc .card .hd{flex-wrap:wrap;row-gap:12px;margin-bottom:0}
+html.hc .card .hd .inc{order:2;flex:1 0 100%;justify-content:flex-start;max-width:none;gap:10px;font-size:14px;color:#a9b3ad}
+html.hc .card select,html.hc .card input[type=text]{margin-top:14px}
+html.hc .card .hd+select,html.hc .card .hd+input,html.hc .card .hd+div{margin-top:14px}
+html.hc select:not(.leeg){border-color:#2f6b47}
+html.hc select,html.hc input[type=text],html.hc input[type=date]{padding:15px 16px;min-height:54px}
+html.hc select{padding-right:48px}
+html.hc summary{margin-top:18px;padding:4px 0;font-size:15px;color:#a9b3ad}
+html.hc .card .ing{margin-top:12px;line-height:1.8;font-size:15px;color:#b9c1bc}
+html.hc .card ul.ing li{padding:2px 0}
+html.hc .mn{padding:22px 20px;margin-bottom:14px;min-height:68px;background:linear-gradient(180deg,#212823,#171b19)}
+html.hc .mn b{font-size:18px;line-height:1.3}
+html.hc .back{margin:0 0 22px;padding:11px 20px;font-size:15px}
+#v>div[style*="space-between"]{margin-bottom:22px!important}
+html.hc h2{margin:40px 0 6px;padding-bottom:12px;font-size:13px;letter-spacing:.1em}
+html.hc .kcat{margin:40px 0 14px;padding-bottom:12px}
+html.hc .cat{padding:18px 0 12px}
+html.hc .row{padding:15px 0;gap:18px}
+html.hc .shoprow{padding:18px 0}
+html.hc .row input[type=text].it{padding:4px 0;min-height:0}
+html.hc .dh{padding:8px 4px}
+html.hc input[type=checkbox]{width:28px;height:28px;border-radius:9px}
+html.hc label.inc input{width:24px;height:24px}
+html.hc .btn{padding:14px 22px;margin:0 10px 14px 0}
+html.hc .card .btn{margin-top:18px}
+html.hc .rh{padding:20px 0;gap:14px;line-height:1.35}
+html.hc .rb{padding:0 0 22px}
+html.hc .rb .lb{margin:4px 0 10px}
+html.hc .rb label.inc{margin-top:20px!important}
+html.hc .lnk{padding:20px 0 0}
+html.hc .tg{padding:4px 12px;margin-right:6px}
+html.hc .ch{margin-right:6px}
+html.hc nav button{padding:18px 4px 16px;font-size:13px;letter-spacing:.02em}
+html.hc .wk button{padding:0 16px;height:40px;line-height:40px;display:flex;align-items:center;justify-content:center}
+html.hc .wk{padding:3px;gap:3px}
+html.hc .wkb button{height:100%;line-height:1;padding:0 14px}
+html.hc p.ing{margin:18px 0;line-height:1.6;color:#a9b3ad}
+html.hc .top .lkb,html.hc .top .sw{margin:0}
+#cfm .cb{padding:28px 24px 24px}
+#cfm .cb h2{margin:0 0 22px;padding-bottom:0;border:0;text-align:center;font-size:20px;letter-spacing:.02em}
+#cfm .cr{gap:14px}#cfm .cr button{padding:15px 10px}
 }
 </style>
 </head><body>
