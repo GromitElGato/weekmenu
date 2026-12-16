@@ -250,7 +250,10 @@ html.hc .card .hd{flex-wrap:wrap;row-gap:12px;margin-bottom:0}
 html.hc .card .hd .inc{order:2;flex:1 0 100%;justify-content:flex-start;max-width:none;gap:10px;font-size:14px;color:#aab0c1}
 html.hc .card select,html.hc .card input[type=text]{margin-top:14px}
 html.hc .card .hd+select,html.hc .card .hd+input,html.hc .card .hd+div{margin-top:14px}
-html.hc select:not(.leeg){border-color:#6d3ab8}
+html.hc select{background-color:#000;border:1px solid #2c2f38;box-shadow:none;color:#fff}
+html.hc select.leeg{background-color:#000;border-color:#2c2f38;color:#8f95a6}
+html.hc select:not(.leeg){background-color:#8b2fe0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 9l7 7 7-7' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"),linear-gradient(135deg,#a23df0,#7a2bd6);background-repeat:no-repeat,no-repeat;background-position:right 16px center,0 0;background-size:18px,100% 100%;border-color:#b45cff;color:#fff;font-weight:700;box-shadow:0 4px 14px rgba(139,47,224,.35)}
+html.hc select:focus{border-color:#c27bff}
 html.hc select,html.hc input[type=text],html.hc input[type=date]{padding:15px 16px;min-height:54px}
 html.hc select{padding-right:48px}
 html.hc summary{margin-top:18px;padding:4px 0;font-size:15px;color:#aab0c1}
@@ -289,14 +292,17 @@ html.hc .top .sw{margin:0}
 #cfm .cr{gap:14px}#cfm .cr button{padding:15px 10px}
 /* heldere accenten: paars als hoofdkleur, roze en rood als steun */
 html.hc .card,html.hc .mn,#lg form{background:linear-gradient(180deg,#1c1d25,#15161b)}
-html.hc .syn{background:linear-gradient(135deg,#a23df0,#7a2bd6);box-shadow:0 4px 14px rgba(139,47,224,.45)}
-html.hc .syn:active{background:#6a24b8}
+html.hc .syn{background:linear-gradient(135deg,#19e07a,#07b256);box-shadow:0 4px 14px rgba(25,224,122,.4)}
+html.hc .syn:active{background:#07a04c}
 html.hc nav button.on{color:#c27bff}
 html.hc nav button.on::after{content:"";display:block;height:3px;width:22px;margin:6px auto 0;border-radius:3px;background:#b45cff}
 html.hc nav button:not(.on)::after{content:"";display:block;height:3px;margin-top:6px}
 html.hc .kcat{border-bottom:2px solid #ff2d78}
 html.hc h2,html.hc .cat{color:#c27bff}
-html.hc select:not(.leeg){border-color:#6d3ab8}
+html.hc select{background-color:#000;border:1px solid #2c2f38;box-shadow:none;color:#fff}
+html.hc select.leeg{background-color:#000;border-color:#2c2f38;color:#8f95a6}
+html.hc select:not(.leeg){background-color:#8b2fe0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 9l7 7 7-7' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"),linear-gradient(135deg,#a23df0,#7a2bd6);background-repeat:no-repeat,no-repeat;background-position:right 16px center,0 0;background-size:18px,100% 100%;border-color:#b45cff;color:#fff;font-weight:700;box-shadow:0 4px 14px rgba(139,47,224,.35)}
+html.hc select:focus{border-color:#c27bff}
 html.hc input[type=checkbox]:checked,html.hc .row input[type=checkbox]:checked,html.hc .card input[type=checkbox]:checked{background:linear-gradient(135deg,#a23df0,#7a2bd6);border-color:#a23df0}
 html.hc .sw[aria-checked="true"],html.hc .wk button.on,html.hc .wkb button.on,html.hc .lkb.open,html.hc .lk.open{background:linear-gradient(135deg,#a23df0,#7a2bd6);color:#fff}
 html.hc .lkb:not(.open){background:#d62839;color:#fff;box-shadow:0 4px 12px rgba(214,40,57,.4)}
