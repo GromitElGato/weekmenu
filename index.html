@@ -292,8 +292,8 @@ html.hc .top .sw{margin:0}
 #cfm .cr{gap:14px}#cfm .cr button{padding:15px 10px}
 /* heldere accenten: paars als hoofdkleur, roze en rood als steun */
 html.hc .card,html.hc .mn,#lg form{background:linear-gradient(180deg,#1c1d25,#15161b)}
-html.hc .syn{background:linear-gradient(135deg,#19e07a,#07b256);box-shadow:0 4px 14px rgba(25,224,122,.4)}
-html.hc .syn:active{background:#07a04c}
+html.hc .syn{background:linear-gradient(135deg,#1f3dff,#0a22ff);box-shadow:0 4px 12px rgba(10,34,255,.35)}
+html.hc .syn:active{background:#0016c9}
 html.hc nav button.on{color:#c27bff}
 html.hc nav button.on::after{content:"";display:block;height:3px;width:22px;margin:6px auto 0;border-radius:3px;background:#b45cff}
 html.hc nav button:not(.on)::after{content:"";display:block;height:3px;margin-top:6px}
@@ -317,8 +317,8 @@ html.hc h2.kcat{font-size:24px;letter-spacing:.01em;color:#fff;margin:40px 0 14p
 /* zelf ingevulde keuze in het weekmenu: net als een gekozen recept vol paars */
 html.hc .card input[type=text][id^="co-"]:not(:placeholder-shown){background:linear-gradient(135deg,#a23df0,#7a2bd6);border-color:#b45cff;color:#fff;font-weight:700;box-shadow:0 4px 14px rgba(139,47,224,.35)}
 html.hc .card input[type=text][id^="co-"]:not(:placeholder-shown):focus{border-color:#c27bff;box-shadow:0 4px 14px rgba(139,47,224,.35),0 0 0 3px rgba(180,92,255,.25)}
-/* streepje onder het actieve tabblad: groen zoals de synchronisatieknop */
-html.hc nav button.on::after{background:linear-gradient(90deg,#19e07a,#07b256);box-shadow:0 0 8px rgba(25,224,122,.55)}
+/* geen streepje onder het actieve tabblad (ruimte blijft behouden) */
+html.hc nav button.on::after{background:transparent;box-shadow:none}
 /* duidelijke scheiding tussen recepten, menu-opties en winkelvolgorde-items: felroze streepje */
 html.hc .rr,html.hc .row[data-t]{border-bottom:1.5px solid #ff2d78}
 html.hc .rr:last-child,html.hc .row[data-t]:last-child{border-bottom:0}
