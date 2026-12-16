@@ -320,8 +320,16 @@ html.hc .card input[type=text][id^="co-"]:not(:placeholder-shown):focus{border-c
 /* streepje onder het actieve tabblad: groen zoals de synchronisatieknop */
 html.hc nav button.on::after{background:linear-gradient(90deg,#19e07a,#07b256);box-shadow:0 0 8px rgba(25,224,122,.55)}
 /* duidelijke scheiding tussen recepten, menu-opties en winkelvolgorde-items: felroze streepje */
-html.hc .rr,html.hc .row[data-t]{border-bottom:2px solid #ff2d78}
+html.hc .rr,html.hc .row[data-t]{border-bottom:1.5px solid #ff2d78}
 html.hc .rr:last-child,html.hc .row[data-t]:last-child{border-bottom:0}
+/* knoppen in logische, vrolijke kleuren */
+html.hc a.btn[href]{background:linear-gradient(135deg,#3aa0ff,#1a6fe0)!important;color:#fff!important;box-shadow:0 4px 12px rgba(26,111,224,.35)!important}
+html.hc button.btn[onclick*="toKeep"]{background:linear-gradient(135deg,#a23df0,#7a2bd6)!important;color:#fff!important;box-shadow:0 4px 12px rgba(139,47,224,.35)!important}
+html.hc button.btn[onclick*="cfmAsk"]{background:linear-gradient(135deg,#ff4d5e,#d62839)!important;color:#fff!important;box-shadow:0 4px 12px rgba(214,40,57,.35)!important}
+html.hc button.btn[onclick*="kSave"],html.hc button.btn[onclick*="dSave"]{background:linear-gradient(135deg,#19e07a,#07b256)!important;color:#fff!important;box-shadow:0 4px 12px rgba(25,224,122,.35)!important}
+html.hc button.btn[onclick*="kRestore"]{background:linear-gradient(135deg,#ffa63a,#f07a00)!important;color:#fff!important;box-shadow:0 4px 12px rgba(240,122,0,.35)!important}
+html.hc button.btn[onclick*="kAdd"],html.hc button.btn[onclick*="kForm"],html.hc button.btn[onclick*="dAdd"],html.hc button.btn[onclick*="addI("],html.hc button.btn[onclick*="addR("],html.hc button.btn[onclick*="addT("],html.hc button.btn[onclick*="addX("]{background:linear-gradient(135deg,#ff4fa0,#ff2d78)!important;color:#fff!important;box-shadow:0 4px 12px rgba(255,45,120,.35)!important}
+html.hc a.btn[href]:active,html.hc button.btn[onclick]:active{filter:brightness(1.2)}
 }
 </style>
 </head><body>
