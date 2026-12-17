@@ -1096,7 +1096,7 @@ function render(){
     v.innerHTML=`<button class="mn" data-ro-ok onclick="openSub('kook')"><span><b>Recepten</b></span><span class="ar">›</span></button>`+
       `<button class="mn" data-ro-ok onclick="openSub('shop')"><span><b>Winkelvolgorde</b></span><span class="ar">›</span></button>`+
       `<button class="mn" data-ro-ok onclick="openSub('extra')"><span><b>Wekelijks na te kijken producten</b></span><span class="ar">›</span></button>`+
-      `<button class="mn" data-ro-ok onclick="openSub('nolist')"><span><b>Ingrediënten</b><small>${Object.keys(S.ing).filter(never).length} niet opnemen in de lijst</small></span><span class="ar">›</span></button>`
+      `<button class="mn" data-ro-ok onclick="openSub('nolist')"><span><b>Ingrediënten</b></span><span class="ar">›</span></button>`
   }else if(tab=="more"&&sub=="shop"){
     const o=((S.shops[winkel]&&S.shops[winkel].o)||[]).filter(t=>!neverT(t));
     v.innerHTML=`<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px"><button class="back" data-ro-ok style="flex:none;margin:0" onclick="closeSub()">‹ Terug</button>`+
