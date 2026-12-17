@@ -1052,13 +1052,13 @@ function kookHtml(){
 }
 function render(){
   if(!(tab=="more"&&sub=="shop"))shopOpen=false;
-  const T={menu:"Weekmenu",list:"Lijstje",more:"Meer"},SUB={kook:"Recepten",extra:"Wekelijks na te kijken producten",shop:"Winkelvolgorde",nolist:"Ingrediënten"};
+  const T={menu:"Weekmenu",list:"Lijstje",more:"Meer"},SUB={kook:"Recepten",extra:"Wekelijks na te kijken",shop:"Winkelvolgorde",nolist:"Ingrediënten"};
   document.getElementById("t").textContent=tab=="more"&&sub?SUB[sub]:T[tab];
   document.getElementById("nav").innerHTML=Object.keys(T).map(k=>`<button class="${k==tab?"on":""}" onclick="navTab('${k}')">${T[k]}</button>`).join("");
   paintStatus();
   if(shop)tab="list";
   document.documentElement.classList.toggle("shopping",shop&&!failed&&ready.week&&ready.rec);
-  const lockable=!shop&&(tab==="menu"||tab==="list"||(tab==="more"&&sub==="extra"));
+  const lockable=!shop&&(tab==="menu"||tab==="list"||(tab==="more"&&(sub==="extra"||sub==="nolist")));
   const pk=tab+"|"+(sub||"")+"|"+shop;const opened=pk!==pgKey;if(opened){pgKey=pk;pgOpen=false}
   pgLocked=lockable&&!pgOpen;document.documentElement.classList.toggle("pglk",pgLocked);
   const pl=document.getElementById("pgl");pl.hidden=!lockable;
@@ -1095,7 +1095,7 @@ function render(){
   }else if(tab=="more"&&!sub){
     v.innerHTML=`<button class="mn" data-ro-ok onclick="openSub('kook')"><span><b>Recepten</b></span><span class="ar">›</span></button>`+
       `<button class="mn" data-ro-ok onclick="openSub('shop')"><span><b>Winkelvolgorde</b></span><span class="ar">›</span></button>`+
-      `<button class="mn" data-ro-ok onclick="openSub('extra')"><span><b>Wekelijks na te kijken producten</b></span><span class="ar">›</span></button>`+
+      `<button class="mn" data-ro-ok onclick="openSub('extra')"><span><b>Wekelijks na te kijken</b></span><span class="ar">›</span></button>`+
       `<button class="mn" data-ro-ok onclick="openSub('nolist')"><span><b>Ingrediënten</b></span><span class="ar">›</span></button>`
   }else if(tab=="more"&&sub=="shop"){
     const o=((S.shops[winkel]&&S.shops[winkel].o)||[]).filter(t=>!neverT(t));
