@@ -1016,19 +1016,16 @@ function setIngS(name,st){
     else await recCol.doc(IK).set({k:{...S.ing}})
   })
 }
-function addNever(){
-  const i=document.getElementById("nn"),v=i?i.value.replace(/,/g," ").trim().toLowerCase():"";
-  if(!v)return;if(!ok())return render();
-  const n=AL[v]||v;i.value="";setIngS(n,"n");
-  const e=document.getElementById("nn");if(e)e.focus()
-}
 function nolistHtml(){
-  const names=Object.keys(S.ing).filter(k=>S.ing[k].s!=="w").sort((a,b)=>a.localeCompare(b,"nl"));
+  // alle ingrediënten uit recepten, wekelijkse producten en eigen items (wekelijkse catalogusitems zoals olie blijven buiten beeld)
+  const set=new Set(Object.keys(S.ing));
+  S.recipes.forEach(r=>(r.i||[]).forEach(l=>{if(l.k)set.add(l.k)}));
+  S.xl.forEach(o=>set.add(iname(o.t)));S.custom.forEach(o=>set.add(iname(o.t)));
+  const names=[...set].filter(k=>k&&!(S.ing[k]&&S.ing[k].s==="w")).sort((a,b)=>a.localeCompare(b,"nl"));
   const row=k=>`<label class="row"><input type="checkbox" ${never(k)?"":"checked"} data-n="${esc(k)}" onchange="setIngS(this.dataset.n,this.checked?'l':'n')"><span class="stx" style="flex:1;min-width:0">${esc(k)}</span></label>`;
   return`<button class="back" data-ro-ok onclick="closeSub()">‹ Terug</button>`+
     `<p class="ing" style="margin:0 0 12px">Vink een ingrediënt uit om het niet op te nemen in de boodschappenlijst en de winkelvolgorde, bv. warm water of een pepertje.</p>`+
-    `<div style="display:flex;gap:8px;margin:0 0 10px"><input type="text" id="nn" placeholder="+ Ingrediënt toevoegen (niet opnemen)" style="margin:0;font-size:15px;padding:10px" onkeydown="if(event.key==='Enter')addNever()"><button class="btn" style="margin:0;padding:10px 14px" onclick="addNever()">+</button></div>`+
-    `<div class="sec">`+(names.length?names.map(row).join(""):`<p class="ing">Nog geen ingrediënten. Ze komen vanzelf bij zodra je recepten opslaat.</p>`)+`</div>`
+    `<div class="sec">`+(names.length?names.map(row).join(""):`<p class="ing">Nog geen ingrediënten. Ze komen vanzelf bij zodra er recepten zijn.</p>`)+`</div>`
 }
 function kookHtml(){
   if(kd)return kFormHtml();
@@ -1091,7 +1088,7 @@ function render(){
     v.innerHTML=`<button class="mn" data-ro-ok onclick="openSub('kook')"><span><b>Recepten</b></span><span class="ar">›</span></button>`+
       `<button class="mn" data-ro-ok onclick="openSub('shop')"><span><b>Winkelvolgorde</b></span><span class="ar">›</span></button>`+
       `<button class="mn" data-ro-ok onclick="openSub('extra')"><span><b>Wekelijks na te kijken producten</b></span><span class="ar">›</span></button>`+
-      `<button class="mn" data-ro-ok onclick="openSub('nolist')"><span><b>Ingrediënten</b><small>${Object.keys(S.ing).filter(k=>S.ing[k].s!=="w"&&!never(k)).length} opnemen · ${Object.keys(S.ing).filter(never).length} niet opnemen</small></span><span class="ar">›</span></button>`
+      `<button class="mn" data-ro-ok onclick="openSub('nolist')"><span><b>Ingrediënten</b><small>${Object.keys(S.ing).filter(never).length} niet opnemen in de lijst</small></span><span class="ar">›</span></button>`
   }else if(tab=="more"&&sub=="shop"){
     const o=((S.shops[winkel]&&S.shops[winkel].o)||[]).filter(t=>!neverT(t));
     v.innerHTML=`<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px"><button class="back" data-ro-ok style="flex:none;margin:0" onclick="closeSub()">‹ Terug</button>`+
