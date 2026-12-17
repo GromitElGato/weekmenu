@@ -336,6 +336,9 @@ html.hc button.btn[onclick*="addI("],html.hc button.btn[onclick*="addR("],html.h
 .rh{cursor:pointer}button.tg{background:none;font:inherit;font-size:12px;font-weight:600;cursor:pointer;padding:7px 13px;min-height:32px;-webkit-tap-highlight-color:transparent}button.tg.ja{border-color:#2fa860;color:#2fa860}button.tg:active{filter:brightness(1.4)}
 input.it,input.kik,#xn,[id^="ci-"]{text-transform:lowercase}
 input.it::placeholder,input.kik::placeholder,#xn::placeholder,[id^="ci-"]::placeholder{text-transform:none}
+.ren{flex:none;background:none;border:0;color:var(--mu);font-size:20px;line-height:1;padding:6px 8px;margin:-6px -6px -6px 0;cursor:pointer}
+#cfm .ren-i{display:block;width:100%;margin:0 0 18px;font-size:17px;text-align:center;text-transform:lowercase}
+#cfm .cy.pr{background:var(--hl);border-color:var(--hl);color:var(--acx)}
 </style>
 </head><body>
 <script>try{screen.orientation.lock("portrait").catch(function(){})}catch(_){}</script>
@@ -1024,16 +1027,73 @@ function setIngS(name,st){
     else await recCol.doc(IK).set({k:{...S.ing}})
   })
 }
+// alle bekende ingrediëntnamen: catalogus, recepten, wekelijkse en eigen items
+function allIngNames(){
+  const set=new Set(Object.keys(S.ing));
+  S.recipes.forEach(r=>(r.i||[]).forEach(l=>{if(l&&l.k)set.add(l.k)}));
+  S.xl.forEach(o=>set.add(iname(o.t)));S.custom.forEach(o=>set.add(iname(o.t)));
+  set.delete("");return set
+}
 function nolistHtml(){
   // alle ingrediënten uit recepten, wekelijkse producten en eigen items (wekelijkse catalogusitems zoals olie blijven buiten beeld)
-  const set=new Set(Object.keys(S.ing));
-  S.recipes.forEach(r=>(r.i||[]).forEach(l=>{if(l.k)set.add(l.k)}));
-  S.xl.forEach(o=>set.add(iname(o.t)));S.custom.forEach(o=>set.add(iname(o.t)));
-  const names=[...set].filter(k=>k&&!(S.ing[k]&&S.ing[k].s==="w")).sort((a,b)=>never(a)-never(b)||a.localeCompare(b,"nl"));
-  const row=k=>`<label class="row"><input type="checkbox" ${never(k)?"":"checked"} data-n="${esc(k)}" onchange="setIngS(this.dataset.n,this.checked?'l':'n')"><span class="stx" style="flex:1;min-width:0">${esc(k)}</span></label>`;
+  const names=[...allIngNames()].filter(k=>k&&!(S.ing[k]&&S.ing[k].s==="w")).sort((a,b)=>never(a)-never(b)||a.localeCompare(b,"nl"));
+  const row=k=>`<label class="row"><input type="checkbox" ${never(k)?"":"checked"} data-n="${esc(k)}" onchange="setIngS(this.dataset.n,this.checked?'l':'n')"><span class="stx" style="flex:1;min-width:0">${esc(k)}</span><button type="button" class="ren" data-n="${esc(k)}" aria-label="Naam wijzigen: ${esc(k)}" title="Naam wijzigen" onclick="event.preventDefault();event.stopPropagation();renAsk(this.dataset.n)">✎</button></label>`;
   return`<button class="back" data-ro-ok onclick="closeSub()">‹ Terug</button>`+
-    `<p class="ing" style="margin:0 0 12px">Vink een ingrediënt uit om het niet op te nemen in de boodschappenlijst en de winkelvolgorde.</p>`+
+    `<p class="ing" style="margin:0 0 12px">Vink een ingrediënt uit om het niet op te nemen in de boodschappenlijst en de winkelvolgorde. Met ✎ wijzig je de naam, overal tegelijk.</p>`+
     `<div class="sec">`+(names.length?names.map(row).join(""):`<p class="ing">Nog geen ingrediënten. Ze komen vanzelf bij zodra er recepten zijn.</p>`)+`</div>`
+}
+// ---- ingrediënt hernoemen (overal tegelijk: recepten, catalogus, wekelijkse en eigen items, winkelvolgorde) ----
+function renAsk(old){
+  cfmClose();
+  const e=document.createElement("div");e.id="cfm";e.setAttribute("role","dialog");e.setAttribute("aria-modal","true");e.setAttribute("aria-labelledby","cfm-t");
+  e.innerHTML=`<div class="cb"><h2 id="cfm-t">Nieuwe naam</h2><input type="text" id="ren-i" class="ren-i" autocapitalize="off" autocomplete="off" spellcheck="false" aria-label="Nieuwe naam" value="${esc(old)}"><div class="cr"><button class="cn" type="button" id="cfm-n">Annuleren</button><button class="cy pr" type="button" id="cfm-y">Bewaar</button></div></div>`;
+  e.addEventListener("click",ev=>{if(ev.target===e)cfmClose()});
+  document.body.appendChild(e);
+  const inp=document.getElementById("ren-i");
+  const go=()=>{const v=inp.value;cfmClose();renGo(old,v)};
+  document.getElementById("cfm-n").onclick=cfmClose;
+  document.getElementById("cfm-y").onclick=go;
+  inp.addEventListener("keydown",ev=>{if(ev.key==="Enter"){ev.preventDefault();go()}});
+  inp.focus();inp.select()
+}
+function renGo(old,raw){
+  const neu=lc(raw).replace(/[,:]/g," ").replace(/\s+/g," ").trim();
+  if(!neu||neu===old)return;
+  if(!ok())return;
+  if(allIngNames().has(neu))cfmAsk("“"+old+"” samenvoegen met “"+neu+"”?",()=>renDo(old,neu),"Samenvoegen");
+  else renDo(old,neu)
+}
+function renDo(old,neu){
+  if(!ok())return;
+  const bare=t=>iname(t)===old&&!/[\d:]/.test(t);
+  const pairs=[[old,neu]];
+  // 1. recepten: elke regel met dit ingrediënt
+  const rw=[];
+  S.recipes.forEach(r=>{
+    if(!(r.i||[]).some(l=>l&&typeof l==="object"&&l.k===old))return;
+    r.i=r.i.map(l=>l&&typeof l==="object"&&l.k===old?{...l,k:neu}:l);
+    rw.push([r.id,r.i.map(l=>l&&typeof l==="object"?{...l}:l)])
+  });
+  // 2. catalogus: instelling (vinkje, wekelijks) verhuist mee; bestaat de nieuwe naam al, dan geldt die. Het meervoud hoorde bij de oude naam en vervalt.
+  let ingChanged=false;
+  if(S.ing[old]){
+    if(!S.ing[neu]){const c={...S.ing[old]};delete c.p;S.ing[neu]=c}
+    delete S.ing[old];ingChanged=true
+  }
+  // 3. wekelijkse en eigen items die alleen deze naam zijn
+  let xlChanged=false;const cw=[];
+  S.xl.forEach(o=>{if(bare(o.t)){if(lc(o.t).trim()!==old)pairs.push([o.t,neu]);o.t=neu;xlChanged=true}});
+  S.custom.forEach(o=>{if(bare(o.t)){if(lc(o.t).trim()!==old)pairs.push([o.t,neu]);o.t=neu;cw.push(o.id)}});
+  render();
+  qw(async()=>{
+    for(const[id,i]of rw)await recCol.doc(id).update({i});
+    if(ingChanged)await recCol.doc(IK).set({k:{...S.ing}});
+    if(xlChanged)await recCol.doc(XK).set({xl:S.xl.map(o=>({...o}))});
+    for(const id of cw){const o=S.custom.find(x=>x.id===id);if(o)await itemsCol.doc(id).update({t:o.t})}
+    // 4. winkelvolgorde (tabblad "winkels"): de plek van het item blijft behouden
+    if(Object.keys(S.shops).some(k=>k[0]!=="_"))await db.doc("winkels/_hernoem").set({r:pairs})
+  });
+  flash("Naam gewijzigd: “"+old+"” → “"+neu+"”")
 }
 function kookHtml(){
   if(kd)return kFormHtml();

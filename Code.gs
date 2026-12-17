@@ -857,6 +857,35 @@ function winkelAdd_(names) {
 // Zet de volgorde van één winkelkolom (naam = kop). Verwijdert nooit iets:
 // items uit de nieuwe volgorde die niet (meer) in de sheet staan worden genegeerd,
 // items die wel in de sheet staan maar ontbreken in de nieuwe volgorde komen achteraan.
+// Hernoemt items in alle winkelkolommen en behoudt hun plaats in de volgorde.
+// pairs: [[oudeNaam, nieuweNaam], ...]. Staat de nieuwe naam al in een kolom, dan verdwijnt alleen de oude cel.
+function winkelRename_(pairs) {
+  const s = winkelSheet_();
+  const lastCol = s.getLastColumn(), lastRow = s.getLastRow();
+  if (lastCol < 1 || lastRow < 2) return;
+  const heads = s.getRange(1, 1, 1, lastCol).getValues()[0];
+  for (let c = 0; c < lastCol; c++) {
+    if (!String(heads[c]).trim()) continue;
+    const col = s.getRange(2, c + 1, lastRow - 1, 1).getValues().map(function (r) { return String(r[0]).trim(); });
+    let changed = false;
+    pairs.forEach(function (p) {
+      const a = nrm_(p[0]), b = String(p[1]).trim(), nb = nrm_(b);
+      if (!a || !nb || a === nb) return;
+      let hasB = col.some(function (t) { return t && nrm_(t) === nb; });
+      for (let r = 0; r < col.length; r++) {
+        if (col[r] && nrm_(col[r]) === a) {
+          if (hasB) col[r] = ''; else { col[r] = b; hasB = true; }
+          changed = true;
+        }
+      }
+    });
+    if (!changed) continue;
+    const out = col.filter(Boolean);
+    while (out.length < col.length) out.push('');
+    s.getRange(2, c + 1, out.length, 1).setValues(out.map(function (t) { return [t]; }));
+  }
+}
+
 function winkelSet_(naam, order) {
   const s = winkelSheet_();
   const lastCol = s.getLastColumn();
@@ -922,6 +951,7 @@ function api_write(ops) {
   try {
     wops.forEach(function (o) {
       if (o.data && Array.isArray(o.data.n)) winkelAdd_(o.data.n);
+      else if (o.data && Array.isArray(o.data.r) && o.op === 'set') winkelRename_(o.data.r);
       else if (o.data && Array.isArray(o.data.o) && o.op === 'set') winkelSet_(String(o.path).slice(8), o.data.o);
     });
     const s = sheet_();
