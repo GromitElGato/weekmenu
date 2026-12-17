@@ -334,6 +334,8 @@ html.hc button.btn[onclick*="addI("],html.hc button.btn[onclick*="addR("],html.h
 }
 .kir{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--in)}.kir input,.kir select{margin:0;padding:8px 10px;font-size:16px;min-height:0}.kir .kia{flex:0 0 74px;width:74px}.kir .kim{flex:0 0 104px;width:104px;padding-right:30px}.kir .kik{flex:1 1 120px;width:auto;min-width:0}.kir .kio{flex:1 1 100%;width:100%}.kir .x{float:none;flex:none}
 .rh{cursor:pointer}button.tg{background:none;font:inherit;font-size:12px;font-weight:600;cursor:pointer;padding:7px 13px;min-height:32px;-webkit-tap-highlight-color:transparent}button.tg.ja{border-color:#2fa860;color:#2fa860}button.tg:active{filter:brightness(1.4)}
+input.it,input.kik,#xn,[id^="ci-"]{text-transform:lowercase}
+input.it::placeholder,input.kik::placeholder,#xn::placeholder,[id^="ci-"]::placeholder{text-transform:none}
 </style>
 </head><body>
 <script>try{screen.orientation.lock("portrait").catch(function(){})}catch(_){}</script>
@@ -538,6 +540,8 @@ const ek=k=>k.replace(/[^A-Za-z0-9_-]/g,c=>"~"+c.charCodeAt(0).toString(16)+"~")
 const isDone=k=>S.done[ek(k)]===true;
 const ot=(k,t)=>{const v=S.ov[ek(k)];return v?v:t};
 
+// ingrediënten en items altijd zonder hoofdletters
+const lc=x=>String(x==null?"":x).toLowerCase();
 function apply(){
   const w=RAW.week||{};
   const xd=RAW.recipes.find(r=>r.id===XK),xo=(xd&&xd.xoff)||{};
@@ -550,6 +554,10 @@ function apply(){
   S.recipes=RAW.recipes.filter(r=>!String(r.id).startsWith("_")&&r.n&&Array.isArray(r.i)).map(r=>({...r}));
   S.custom=RAW.items.map(o=>({...o})).sort((a,b)=>(a.o||0)-(b.o||0));
   S.titles=RAW.titles.map(o=>({...o})).sort((a,b)=>(a.o||0)-(b.o||0));
+  S.xl.forEach(o=>o.t=lc(o.t));S.custom.forEach(o=>o.t=lc(o.t));
+  Object.keys(S.ov).forEach(k=>S.ov[k]=lc(S.ov[k]));
+  S.ing=Object.fromEntries(Object.entries(S.ing).map(([k,v])=>[lc(k),v]));
+  S.recipes.forEach(r=>r.i=r.i.map(l=>l&&typeof l==="object"?{...l,k:lc(l.k)}:lc(l)));
   setTimeout(syncShopItems,0)
 }
 // Een scherm dat door andermans wijziging ververst, haalt nooit een veld weg waarin je net typt of sleept
@@ -646,14 +654,14 @@ const neverT=t=>never(iname(t));
 const extras=()=>S.xl.filter(o=>o.on!==false&&!neverT(o.t));
 function saveXL(){render();qw(()=>recCol.doc(XK).set({xl:S.xl.map(o=>({...o}))}))}
 function setXOn(id,on){if(!ok())return render();const o=S.xl.find(x=>x.id===id);if(o){o.on=on;saveXL()}}
-function setXT(id,v){if(!ok())return render();v=v.replace(/,/g," ").trim();const o=S.xl.find(x=>x.id===id);if(!o||!v||v===o.t)return render();o.t=v;saveXL()}
+function setXT(id,v){if(!ok())return render();v=lc(v).replace(/,/g," ").trim();const o=S.xl.find(x=>x.id===id);if(!o||!v||v===o.t)return render();o.t=v;saveXL()}
 function xAskDel(id){
   const o=S.xl.find(x=>x.id===id);if(!o)return;
   cfmAsk("Verwijderen?",()=>delX(id))
 }
 function delX(id){if(!ok())return render();S.xl=S.xl.filter(x=>x.id!==id);saveXL()}
 function addX(){
-  const i=document.getElementById("xn"),v=i?i.value.replace(/,/g," ").trim():"";
+  const i=document.getElementById("xn"),v=i?lc(i.value).replace(/,/g," ").trim():"";
   if(!v)return;if(!ok())return render();
   S.xl.push({id:uid(),t:v,on:true});saveXL();
   const n=document.getElementById("xn");if(n)n.focus()
@@ -743,7 +751,7 @@ function clearDone(){
 }
 function editIt(el){
   if(!ok())return render();
-  const k=el.dataset.k,v=el.value.trim();
+  const k=el.dataset.k,v=lc(el.value).trim();
   if(k.startsWith("c:")){
     const id=k.slice(2),o=S.custom.find(x=>x.id===id);
     if(o&&v){o.t=v;qw(()=>itemsCol.doc(id).update({t:v}))}else el.value=o?o.t:""
@@ -757,7 +765,7 @@ function addT(){
   const id=uid(),o=Date.now();S.titles.push({id,t,o});render();qw(()=>titlesCol.doc(id).set({t,o}))
 }
 function addI(s){
-  const i=document.getElementById("ci-"+s),t=i.value.trim();if(!t)return;
+  const i=document.getElementById("ci-"+s),t=lc(i.value).trim();if(!t)return;
   if(!ok())return render();
   const id=uid(),o=Date.now();S.custom.push({id,s,t,o});render();qw(()=>itemsCol.doc(id).set({s,t,o}))
 }
@@ -868,7 +876,7 @@ document.addEventListener("pointerup",endDrag);document.addEventListener("pointe
 // ---- weergave --------------------------------------------------------------
 function soupCard(){return`<div class="card"><div class="hd"><div class="day">Soep</div><label class="inc"><input type="checkbox" id="inc-soep" ${S.inc.Soep===false?"":"checked"} onchange="setInc('Soep',this.checked)">Ingrediënten meetellen in lijstje</label></div><input type="text" id="soep-n" placeholder="Welke soep?" value="${esc(S.soep.n)}" onchange="setSoep('n',this.value)"><input type="text" id="soep-i" placeholder="Ingrediënten, bv. prei: 3, patatten: 4" style="margin-top:8px" value="${esc(S.soep.i)}" onchange="setSoep('i',this.value)"></div>`}
 function ownInput(i){return`<div style="display:flex;gap:6px;align-items:center;margin-top:4px"><input type="text" id="co-${i}" placeholder="Vul zelf iets in." style="margin:0" value="${esc(S.own[D[i]]||"")}" onchange="setOwn(${i},this.value)"><button class="x" title="Terug naar de keuzelijst" onclick="setMenu(${i},'')">×</button></div>`}
-function addRow(s){return`<div style="display:flex;gap:8px;margin:10px 0 4px"><input type="text" id="ci-${s}" placeholder="+ Item toevoegen" style="margin:0;font-size:15px;padding:10px" onkeydown="if(event.key==='Enter')addI('${s}')"><button class="btn" style="margin:0;padding:10px 14px" onclick="addI('${s}')">+</button></div>`}
+function addRow(s){return`<div style="display:flex;gap:8px;margin:10px 0 4px"><input type="text" autocapitalize="off" id="ci-${s}" placeholder="+ Item toevoegen" style="margin:0;font-size:15px;padding:10px" onkeydown="if(event.key==='Enter')addI('${s}')"><button class="btn" style="margin:0;padding:10px 14px" onclick="addI('${s}')">+</button></div>`}
 // afgevinkte items onderaan hun sectie; zelf gekozen volgorde blijft behouden (stabiel)
 const ordr=(id,a)=>{const o=S.order[id]||[],ix=x=>{const n=o.indexOf(x[0]);return n<0?1e6:n};return a.slice().sort((x,y)=>ix(x)-ix(y))};
 const part=a=>a.filter(x=>!isDone(x[0])).concat(a.filter(x=>isDone(x[0]))).map(x=>x[1]).join("");
@@ -990,7 +998,7 @@ function kiHtml(){
   const names=Object.keys(S.ing).sort((a,b)=>a.localeCompare(b,"nl"));
   return`<datalist id="ingdl">${names.map(k=>`<option value="${esc(k)}">`).join("")}</datalist><div class="kil">`+kd.i.map((l,n)=>{
     const mu=l.m&&!MU.includes(l.m)?MU.concat([l.m]):MU;
-    return`<div class="kir" data-n="${n}"><input type="text" inputmode="decimal" class="kia" placeholder="Aantal" aria-label="Aantal" value="${esc(l.a)}" oninput="kiSet(${n},'a',this.value)"><select class="kim" aria-label="Maat" onchange="kiSet(${n},'m',this.value)"><option value="">–</option>${mu.map(u=>`<option ${u===l.m?"selected":""}>${esc(u)}</option>`).join("")}</select><input type="text" class="kik" list="ingdl" placeholder="Ingrediënt" aria-label="Ingrediënt" value="${esc(l.k)}" oninput="kiSet(${n},'k',this.value)"><button class="x" aria-label="Verwijderen" onclick="cfmAsk('Verwijderen?',()=>kRm('i',${n}))">×</button><input type="text" class="kio" placeholder="Opmerking (optioneel)" aria-label="Opmerking" value="${esc(l.o)}" oninput="kiSet(${n},'o',this.value)"></div>`}).join("")+`</div>`
+    return`<div class="kir" data-n="${n}"><input type="text" inputmode="decimal" class="kia" placeholder="Aantal" aria-label="Aantal" value="${esc(l.a)}" oninput="kiSet(${n},'a',this.value)"><select class="kim" aria-label="Maat" onchange="kiSet(${n},'m',this.value)"><option value="">–</option>${mu.map(u=>`<option ${u===l.m?"selected":""}>${esc(u)}</option>`).join("")}</select><input type="text" class="kik" autocapitalize="off" list="ingdl" placeholder="Ingrediënt" aria-label="Ingrediënt" value="${esc(l.k)}" oninput="kiSet(${n},'k',this.value)"><button class="x" aria-label="Verwijderen" onclick="cfmAsk('Verwijderen?',()=>kRm('i',${n}))">×</button><input type="text" class="kio" placeholder="Opmerking (optioneel)" aria-label="Opmerking" value="${esc(l.o)}" oninput="kiSet(${n},'o',this.value)"></div>`}).join("")+`</div>`
 }
 function kFormHtml(){
   const cats=[...new Set(kookList().map(r=>r.c))];
@@ -1103,8 +1111,8 @@ function render(){
   }else if(tab=="more"&&sub=="extra"){
     v.innerHTML=`<button class="back" data-ro-ok onclick="closeSub()">‹ Terug</button><div class="sec" data-sec="xl">`+
       (S.xl.length?"":`<p class="ing">Nog geen items.</p>`)+
-      S.xl.map(o=>`<div class="row"><input type="checkbox" ${o.on===false?"":"checked"} data-id="${esc(o.id)}" onchange="setXOn(this.dataset.id,this.checked)"><input type="text" class="it" value="${esc(o.t)}" data-id="${esc(o.id)}" onchange="setXT(this.dataset.id,this.value)"><span class="dh" title="Verplaats">⠿</span><button class="x" onclick="xAskDel(this.parentNode.querySelector('.it').dataset.id)" aria-label="Verwijderen">×</button></div>`).join("")+
-      `</div><div style="display:flex;gap:8px;margin:14px 0 4px"><input type="text" id="xn" placeholder="+ Item toevoegen" style="margin:0;font-size:15px;padding:10px" onkeydown="if(event.key==='Enter')addX()"><button class="btn" style="margin:0;padding:10px 14px" onclick="addX()">+</button></div></div>`
+      S.xl.map(o=>`<div class="row"><input type="checkbox" ${o.on===false?"":"checked"} data-id="${esc(o.id)}" onchange="setXOn(this.dataset.id,this.checked)"><input type="text" class="it" autocapitalize="off" value="${esc(o.t)}" data-id="${esc(o.id)}" onchange="setXT(this.dataset.id,this.value)"><span class="dh" title="Verplaats">⠿</span><button class="x" onclick="xAskDel(this.parentNode.querySelector('.it').dataset.id)" aria-label="Verwijderen">×</button></div>`).join("")+
+      `</div><div style="display:flex;gap:8px;margin:14px 0 4px"><input type="text" autocapitalize="off" id="xn" placeholder="+ Item toevoegen" style="margin:0;font-size:15px;padding:10px" onkeydown="if(event.key==='Enter')addX()"><button class="btn" style="margin:0;padding:10px 14px" onclick="addX()">+</button></div></div>`
 
   }
   if(ro||pgLocked)lock()
