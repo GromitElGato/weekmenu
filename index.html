@@ -1149,7 +1149,7 @@ function render(){
     const row=(t,k)=>`<div class="row ${isDone(k)?"done":""}"><input type="checkbox" ${isDone(k)?"checked":""} onchange="tick(this.dataset.k,this.checked)" data-k="${esc(k)}"><input type="text" class="it" value="${esc(ot(k,t))}" data-k="${esc(k)}" onchange="editIt(this)"><span class="dh" title="Verplaats">⠿</span></div>`;
     v.innerHTML=`<button class="btn" data-ro-ok onclick="toKeep(this)">Kopieer lijstje</button><button class="btn" onclick="cfmAsk('Vinkjes wissen?',clearDone,'Wissen')">Wis vinkjes</button>`+
       (showCopy?`<div class="card" style="margin-top:6px"><div class="day">Kopieer zelf</div><textarea id="copybox" readonly rows="8" onfocus="this.select()">${esc(showCopy)}</textarea><button class="btn" data-ro-ok title="Sluiten" style="margin:8px 0 0" onclick="showCopy='';render()">Sluiten</button></div>`:"")+
-      `<h2 style="margin-top:8px">TE KOPEN</h2>`+
+      `<h2 style="margin-top:26px">TE KOPEN</h2>`+
       (L.length?"":`<p class="ing">Nog geen gerechten in het menu.</p>`)+
       sec("main",L.map(o=>["l:"+o.k,row(o.t,"l:"+o.k)]).concat(itemRows("main",row)))+addRow("main")+
       (LS.length?`<h2>${S.soep.n?esc(S.soep.n.toUpperCase()):"SOEP"}</h2>`+sec("soep",LS.map(o=>["s:"+o.k,row(o.t,"s:"+o.k)])):"")+
