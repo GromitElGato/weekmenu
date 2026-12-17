@@ -1021,10 +1021,10 @@ function nolistHtml(){
   const set=new Set(Object.keys(S.ing));
   S.recipes.forEach(r=>(r.i||[]).forEach(l=>{if(l.k)set.add(l.k)}));
   S.xl.forEach(o=>set.add(iname(o.t)));S.custom.forEach(o=>set.add(iname(o.t)));
-  const names=[...set].filter(k=>k&&!(S.ing[k]&&S.ing[k].s==="w")).sort((a,b)=>a.localeCompare(b,"nl"));
+  const names=[...set].filter(k=>k&&!(S.ing[k]&&S.ing[k].s==="w")).sort((a,b)=>never(a)-never(b)||a.localeCompare(b,"nl"));
   const row=k=>`<label class="row"><input type="checkbox" ${never(k)?"":"checked"} data-n="${esc(k)}" onchange="setIngS(this.dataset.n,this.checked?'l':'n')"><span class="stx" style="flex:1;min-width:0">${esc(k)}</span></label>`;
   return`<button class="back" data-ro-ok onclick="closeSub()">‹ Terug</button>`+
-    `<p class="ing" style="margin:0 0 12px">Vink een ingrediënt uit om het niet op te nemen in de boodschappenlijst en de winkelvolgorde, bv. warm water of een pepertje.</p>`+
+    `<p class="ing" style="margin:0 0 12px">Vink een ingrediënt uit om het niet op te nemen in de boodschappenlijst en de winkelvolgorde.</p>`+
     `<div class="sec">`+(names.length?names.map(row).join(""):`<p class="ing">Nog geen ingrediënten. Ze komen vanzelf bij zodra er recepten zijn.</p>`)+`</div>`
 }
 function kookHtml(){
