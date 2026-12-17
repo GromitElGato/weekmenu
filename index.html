@@ -336,9 +336,11 @@ html.hc button.btn[onclick*="addI("],html.hc button.btn[onclick*="addR("],html.h
 .rh{cursor:pointer}button.tg{background:none;font:inherit;font-size:12px;font-weight:600;cursor:pointer;padding:7px 13px;min-height:32px;-webkit-tap-highlight-color:transparent}button.tg.ja{border-color:#2fa860;color:#2fa860}button.tg:active{filter:brightness(1.4)}
 input.it,input.kik,#xn,[id^="ci-"]{text-transform:lowercase}
 input.it::placeholder,input.kik::placeholder,#xn::placeholder,[id^="ci-"]::placeholder{text-transform:none}
-.ren{flex:none;background:none;border:0;color:var(--mu);font-size:20px;line-height:1;padding:6px 8px;margin:-6px -6px -6px 0;cursor:pointer}
+.ren{flex:none;display:flex;background:none;border:0;color:var(--mu);padding:6px 8px;margin:-6px -6px -6px 0;cursor:pointer}
 #cfm .ren-i{display:block;width:100%;margin:0 0 18px;font-size:17px;text-align:center;text-transform:lowercase}
 #cfm .cy.pr{background:var(--hl);border-color:var(--hl);color:var(--acx)}
+html button.tg.ja{background:rgba(47,168,96,.16);font-weight:700}
+html button.tg.nee{opacity:.5;font-weight:500;border-style:dashed;background:none}
 </style>
 </head><body>
 <script>try{screen.orientation.lock("portrait").catch(function(){})}catch(_){}</script>
@@ -1037,9 +1039,9 @@ function allIngNames(){
 function nolistHtml(){
   // alle ingrediënten uit recepten, wekelijkse producten en eigen items (wekelijkse catalogusitems zoals olie blijven buiten beeld)
   const names=[...allIngNames()].filter(k=>k&&!(S.ing[k]&&S.ing[k].s==="w")).sort((a,b)=>never(a)-never(b)||a.localeCompare(b,"nl"));
-  const row=k=>`<label class="row"><input type="checkbox" ${never(k)?"":"checked"} data-n="${esc(k)}" onchange="setIngS(this.dataset.n,this.checked?'l':'n')"><span class="stx" style="flex:1;min-width:0">${esc(k)}</span><button type="button" class="ren" data-n="${esc(k)}" aria-label="Naam wijzigen: ${esc(k)}" title="Naam wijzigen" onclick="event.preventDefault();event.stopPropagation();renAsk(this.dataset.n)">✎</button></label>`;
+  const row=k=>`<label class="row"><input type="checkbox" ${never(k)?"":"checked"} data-n="${esc(k)}" onchange="setIngS(this.dataset.n,this.checked?'l':'n')"><span class="stx" style="flex:1;min-width:0">${esc(k)}</span><button type="button" class="ren" data-n="${esc(k)}" aria-label="Naam wijzigen: ${esc(k)}" title="Naam wijzigen" onclick="event.preventDefault();event.stopPropagation();renAsk(this.dataset.n)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.8 2.8 0 0 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></svg></button></label>`;
   return`<button class="back" data-ro-ok onclick="closeSub()">‹ Terug</button>`+
-    `<p class="ing" style="margin:0 0 12px">Vink een ingrediënt uit om het niet op te nemen in de boodschappenlijst en de winkelvolgorde. Met ✎ wijzig je de naam, overal tegelijk.</p>`+
+    `<p class="ing" style="margin:0 0 12px">Vink een ingrediënt uit om het niet op te nemen in de boodschappenlijst en de winkelvolgorde. Met het pennetje wijzig je de naam, overal tegelijk.</p>`+
     `<div class="sec">`+(names.length?names.map(row).join(""):`<p class="ing">Nog geen ingrediënten. Ze komen vanzelf bij zodra er recepten zijn.</p>`)+`</div>`
 }
 // ---- ingrediënt hernoemen (overal tegelijk: recepten, catalogus, wekelijkse en eigen items, winkelvolgorde) ----
