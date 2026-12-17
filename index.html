@@ -1094,9 +1094,9 @@ function render(){
       `<h2>WEKELIJKS NA TE KIJKEN</h2>`+sec("extra",extras().map(o=>["e:"+o.id,row(o.t,"e:"+o.id)]))+customHtml(row)+`<div style="margin:26px 0 0"><button class="cat" onclick="addT()">VOEG EEN CATEGORIE TOE</button><div style="display:flex;gap:8px;margin:10px 0 0"><input type="text" id="ct" placeholder="soep, mealprep..." style="margin:0;font-size:15px;padding:10px" onkeydown="if(event.key==='Enter')addT()"><button class="btn" style="margin:0;padding:10px 14px" onclick="addT()">+</button></div></div>`;
   }else if(tab=="more"&&!sub){
     v.innerHTML=`<button class="mn" data-ro-ok onclick="openSub('kook')"><span><b>Recepten</b></span><span class="ar">›</span></button>`+
-      `<button class="mn" data-ro-ok onclick="openSub('shop')"><span><b>Winkelvolgorde</b></span><span class="ar">›</span></button>`+
+      `<button class="mn" data-ro-ok onclick="openSub('nolist')"><span><b>Ingrediënten</b></span><span class="ar">›</span></button>`+
       `<button class="mn" data-ro-ok onclick="openSub('extra')"><span><b>Wekelijks na te kijken</b></span><span class="ar">›</span></button>`+
-      `<button class="mn" data-ro-ok onclick="openSub('nolist')"><span><b>Ingrediënten</b></span><span class="ar">›</span></button>`
+      `<button class="mn" data-ro-ok onclick="openSub('shop')"><span><b>Winkelvolgorde</b></span><span class="ar">›</span></button>`
   }else if(tab=="more"&&sub=="shop"){
     const o=((S.shops[winkel]&&S.shops[winkel].o)||[]).filter(t=>!neverT(t));
     v.innerHTML=`<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px"><button class="back" data-ro-ok style="flex:none;margin:0" onclick="closeSub()">‹ Terug</button>`+
