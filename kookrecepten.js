@@ -108,7 +108,7 @@ window.KOOK = [
   {n:"Bananenbrood",c:"Bakken",
    i:["225g zelfrijzende bloem","0,5 tl bicarbonaat","1 tl kruiden/kaneel","1 snuifje zout","75g zachte boter","175g lichtbruine suiker","2 ei","450g bruine banaan"],
    s:["Oven voorverwarmen op 180°C.","Bananen pletten.","Alle andere ingrediënten samenkappen.","Mengen.","In flexibele bakvorm.","1u15 op 180°C bakken."]},
-  {n:"Wraps",c:"Bakken",
+  {n:"Wraps (bakken)",c:"Bakken",
    i:["500g bloem","0,5 tl zout","2 tl bloemsuiker","7g actieve gist","300ml warm water","4 el olijfolie"],
    s:["Bloem + zout.","Water + gist + suiker apart samen.","Droog + nat samenvoegen + olijfolie.","Rusten en laten rijzen.","Verdelen in 12-16 bolletjes + afdekken met handdoek (± 10 min).","Bolletjes platduwen + in pan bakken tot je bubbels ziet + opzijleggen zonder cover.","Kan bewaard worden in de diepvries."]},
   {n:"Focaccia",c:"Bakken",
