@@ -4,142 +4,706 @@ const SEED_ = [
  [
   "balletjes-in-tomatensaus-met-selder",
   "Balletjes in tomatensaus met selder",
-  "gehakt: 250 gr, patatten voor balletjes in tomatensaus, selder, ajuin, concentraat"
+  [
+   {
+    "k": "gehakt",
+    "a": 250,
+    "m": "gr"
+   },
+   {
+    "k": "patatten voor balletjes in tomatensaus"
+   },
+   {
+    "k": "selder"
+   },
+   {
+    "k": "ajuin"
+   },
+   {
+    "k": "concentraat"
+   }
+  ]
  ],
  [
   "bulgur-met-rode-saus",
   "Bulgur met rode saus",
-  "bulgur, kipfilet, rode paprika, gele paprika, rode saus, ajuin: 2"
+  [
+   {
+    "k": "bulgur"
+   },
+   {
+    "k": "kipfilet"
+   },
+   {
+    "k": "rode paprika"
+   },
+   {
+    "k": "gele paprika"
+   },
+   {
+    "k": "rode saus"
+   },
+   {
+    "k": "ajuin",
+    "a": 2
+   }
+  ]
  ],
  [
   "chili-con-carne",
   "Chili con carne",
-  "gehakt: 500 gr, ajuin: 2, tomatenblokjes, concentraat, blik rode bonen, blik maïs, rode paprika, gele paprika"
+  [
+   {
+    "k": "gehakt",
+    "a": 500,
+    "m": "gr"
+   },
+   {
+    "k": "ajuin",
+    "a": 2
+   },
+   {
+    "k": "tomatenblokjes"
+   },
+   {
+    "k": "concentraat"
+   },
+   {
+    "k": "rode bonen",
+    "a": 1,
+    "m": "blik"
+   },
+   {
+    "k": "maïs",
+    "a": 1,
+    "m": "blik"
+   },
+   {
+    "k": "rode paprika"
+   },
+   {
+    "k": "gele paprika"
+   }
+  ]
  ],
  [
   "couscous",
   "Couscous",
-  "ajuin: 4, courgette: 4, rode paprika: 4, tomaat: 6, kipfilet: 2, erwten"
+  [
+   {
+    "k": "ajuin",
+    "a": 4
+   },
+   {
+    "k": "courgette",
+    "a": 4
+   },
+   {
+    "k": "rode paprika",
+    "a": 4
+   },
+   {
+    "k": "tomaat",
+    "a": 6
+   },
+   {
+    "k": "kipfilet",
+    "a": 2
+   },
+   {
+    "k": "erwten"
+   }
+  ]
  ],
  [
   "curry",
   "Curry",
-  "kipfilet, sugar snaps, rode paprika, ajuin, potje curry, kokosmelk: 200 ml"
+  [
+   {
+    "k": "kipfilet"
+   },
+   {
+    "k": "sugar snaps"
+   },
+   {
+    "k": "rode paprika"
+   },
+   {
+    "k": "ajuin"
+   },
+   {
+    "k": "curry",
+    "a": 1,
+    "m": "potje"
+   },
+   {
+    "k": "kokosmelk",
+    "a": 200,
+    "m": "ml"
+   }
+  ]
  ],
  [
   "erwten-en-wortelen",
   "Erwten en wortelen",
-  "erwten, wortelen, ajuin, laurier, patattenbollekes, vleesje tot x"
+  [
+   {
+    "k": "erwten"
+   },
+   {
+    "k": "wortelen"
+   },
+   {
+    "k": "ajuin"
+   },
+   {
+    "k": "laurier"
+   },
+   {
+    "k": "patattenbollekes"
+   },
+   {
+    "k": "vleesje",
+    "o": "tot x"
+   }
+  ]
  ],
  [
   "gevulde-paprika-s",
   "Gevulde paprika’s",
-  "rode paprika: 2, gehakt: 250 gr, spagheroni, gewone rijst, paneermeel, ei"
+  [
+   {
+    "k": "rode paprika",
+    "a": 2
+   },
+   {
+    "k": "gehakt",
+    "a": 250,
+    "m": "gr"
+   },
+   {
+    "k": "spagheroni"
+   },
+   {
+    "k": "gewone rijst"
+   },
+   {
+    "k": "paneermeel"
+   },
+   {
+    "k": "ei"
+   }
+  ]
  ],
  [
   "jambalaya",
   "Jambalaya",
-  "kipfilet, rode paprika, ajuin, chorizo, selder, passata"
+  [
+   {
+    "k": "kipfilet"
+   },
+   {
+    "k": "rode paprika"
+   },
+   {
+    "k": "ajuin"
+   },
+   {
+    "k": "chorizo"
+   },
+   {
+    "k": "selder"
+   },
+   {
+    "k": "passata"
+   }
+  ]
  ],
  [
   "kalkoenragout",
   "Kalkoenragout",
-  "selder, ajuin, wortelen, kalkoenfilet: 200 gr, concentraat, gnocchi, rode wijn, rozemarijn, laurier"
+  [
+   {
+    "k": "selder"
+   },
+   {
+    "k": "ajuin"
+   },
+   {
+    "k": "wortelen"
+   },
+   {
+    "k": "kalkoenfilet",
+    "a": 200,
+    "m": "gr"
+   },
+   {
+    "k": "concentraat"
+   },
+   {
+    "k": "gnocchi"
+   },
+   {
+    "k": "rode wijn"
+   },
+   {
+    "k": "rozemarijn"
+   },
+   {
+    "k": "laurier"
+   }
+  ]
  ],
  [
   "kipgoulash",
   "Kipgoulash",
-  "ajuin: 2, rode paprika, groene paprika, kipfilet"
+  [
+   {
+    "k": "ajuin",
+    "a": 2
+   },
+   {
+    "k": "rode paprika"
+   },
+   {
+    "k": "groene paprika"
+   },
+   {
+    "k": "kipfilet"
+   }
+  ]
  ],
  [
   "kokosrijst-met-kip",
   "Kokosrijst met kip",
-  "ajuin, rode paprika, wortelen, kurkuma, kipfilet, kokosmelk: 200 ml"
+  [
+   {
+    "k": "ajuin"
+   },
+   {
+    "k": "rode paprika"
+   },
+   {
+    "k": "wortelen"
+   },
+   {
+    "k": "kurkuma"
+   },
+   {
+    "k": "kipfilet"
+   },
+   {
+    "k": "kokosmelk",
+    "a": 200,
+    "m": "ml"
+   }
+  ]
  ],
  [
   "lasagne",
   "Lasagne",
-  "rode paprika, courgette, wortelen, ajuin, passata, concentraat, gehakt: 250 gr, melk, lasagnebladeren, bloem"
+  [
+   {
+    "k": "rode paprika"
+   },
+   {
+    "k": "courgette"
+   },
+   {
+    "k": "wortelen"
+   },
+   {
+    "k": "ajuin"
+   },
+   {
+    "k": "passata"
+   },
+   {
+    "k": "concentraat"
+   },
+   {
+    "k": "gehakt",
+    "a": 250,
+    "m": "gr"
+   },
+   {
+    "k": "melk"
+   },
+   {
+    "k": "lasagnebladeren"
+   },
+   {
+    "k": "bloem"
+   }
+  ]
  ],
  [
   "nasi-goreng",
   "Nasi Goreng",
-  "rode paprika, ajuin, erwten, wortelen, Thaise rijst, kipfilet, ei: 4"
+  [
+   {
+    "k": "rode paprika"
+   },
+   {
+    "k": "ajuin"
+   },
+   {
+    "k": "erwten"
+   },
+   {
+    "k": "wortelen"
+   },
+   {
+    "k": "Thaise rijst"
+   },
+   {
+    "k": "kipfilet"
+   },
+   {
+    "k": "ei",
+    "a": 4
+   }
+  ]
  ],
  [
   "orzo-met-shoarma-en-slaatje",
   "Orzo met shoarma en slaatje",
-  "sjalot: 2, rode paprika, komkommer, kipfilet: 2, griekse pasta, shoarmakruiden"
+  [
+   {
+    "k": "sjalot",
+    "a": 2
+   },
+   {
+    "k": "rode paprika"
+   },
+   {
+    "k": "komkommer"
+   },
+   {
+    "k": "kipfilet",
+    "a": 2
+   },
+   {
+    "k": "griekse pasta"
+   },
+   {
+    "k": "shoarmakruiden"
+   }
+  ]
  ],
  [
   "pasta-pesto",
   "Pasta pesto",
-  "spirelli, potje rode pesto, kipfilet: 2, kerstomaten, rode paprika, ajuin: 2"
+  [
+   {
+    "k": "spirelli"
+   },
+   {
+    "k": "rode pesto",
+    "a": 1,
+    "m": "potje"
+   },
+   {
+    "k": "kipfilet",
+    "a": 2
+   },
+   {
+    "k": "kerstomaten"
+   },
+   {
+    "k": "rode paprika"
+   },
+   {
+    "k": "ajuin",
+    "a": 2
+   }
+  ]
  ],
  [
   "patatten-met-slaatje-en-vleesje",
   "Patatten met slaatje en vleesje",
-  "vleesje tot x, patatten voor bij slaatje, komkommer, kerstomaten, rode paprika"
+  [
+   {
+    "k": "vleesje",
+    "o": "tot x"
+   },
+   {
+    "k": "patatten voor bij slaatje"
+   },
+   {
+    "k": "komkommer"
+   },
+   {
+    "k": "kerstomaten"
+   },
+   {
+    "k": "rode paprika"
+   }
+  ]
  ],
  [
   "pizza-s",
   "Pizza’s",
-  "pizzabodems, rode paprika, gehakt: 250 gr, ajuin, kaas, rode saus"
+  [
+   {
+    "k": "pizzabodems"
+   },
+   {
+    "k": "rode paprika"
+   },
+   {
+    "k": "gehakt",
+    "a": 250,
+    "m": "gr"
+   },
+   {
+    "k": "ajuin"
+   },
+   {
+    "k": "kaas"
+   },
+   {
+    "k": "rode saus"
+   }
+  ]
  ],
  [
   "puree",
   "Puree",
-  "vleesje tot x, patatten voor puree, ajuin, groenten voor puree"
+  [
+   {
+    "k": "vleesje",
+    "o": "tot x"
+   },
+   {
+    "k": "patatten voor puree"
+   },
+   {
+    "k": "ajuin"
+   },
+   {
+    "k": "groenten voor puree"
+   }
+  ]
  ],
  [
   "rijst-met-kip-en-appelmoes",
   "Rijst met kip en appelmoes",
-  "kipfilet: 2, pot appelmoes, blik ananas"
+  [
+   {
+    "k": "kipfilet",
+    "a": 2
+   },
+   {
+    "k": "appelmoes",
+    "a": 1,
+    "m": "pot"
+   },
+   {
+    "k": "ananas",
+    "a": 1,
+    "m": "blik"
+   }
+  ]
  ],
  [
   "spaghetti",
   "Spaghetti",
-  "wortelen, ajuin: 4, courgette: 4, rode paprika: 4, gehakt: 1000 gr, concentraat: 4, passata: 3"
+  [
+   {
+    "k": "wortelen"
+   },
+   {
+    "k": "ajuin",
+    "a": 4
+   },
+   {
+    "k": "courgette",
+    "a": 4
+   },
+   {
+    "k": "rode paprika",
+    "a": 4
+   },
+   {
+    "k": "gehakt",
+    "a": 1000,
+    "m": "gr"
+   },
+   {
+    "k": "concentraat",
+    "a": 4
+   },
+   {
+    "k": "passata",
+    "a": 3
+   }
+  ]
  ],
  [
   "stoofvlees",
   "Stoofvlees",
-  "1 kg rundsstoofvlees, ajuin: 2, bruin brood, mosterd, bruin bier, laurier, nootmuskaat, azijn"
+  [
+   {
+    "k": "rundsstoofvlees",
+    "a": 1,
+    "m": "kg"
+   },
+   {
+    "k": "ajuin",
+    "a": 2
+   },
+   {
+    "k": "bruin brood"
+   },
+   {
+    "k": "mosterd"
+   },
+   {
+    "k": "bruin bier"
+   },
+   {
+    "k": "laurier"
+   },
+   {
+    "k": "nootmuskaat"
+   },
+   {
+    "k": "azijn"
+   }
+  ]
  ],
  [
   "tagliatelle-met-scampi-s-in-tomatensaus",
   "Tagliatelle met scampi’s in tomatensaus",
-  "scampi’s, tagliatelle, ajuin, rode paprika, room, witte wijn, concentraat"
+  [
+   {
+    "k": "scampi’s"
+   },
+   {
+    "k": "tagliatelle"
+   },
+   {
+    "k": "ajuin"
+   },
+   {
+    "k": "rode paprika"
+   },
+   {
+    "k": "room"
+   },
+   {
+    "k": "witte wijn"
+   },
+   {
+    "k": "concentraat"
+   }
+  ]
  ],
  [
   "tomatentaartjes-met-bonen-en-zalm",
   "Tomatentaartjes met bonen en zalm",
-  "bonen, kerstomaten, zalm, bladerdeeg, sjalot"
+  [
+   {
+    "k": "bonen"
+   },
+   {
+    "k": "kerstomaten"
+   },
+   {
+    "k": "zalm"
+   },
+   {
+    "k": "bladerdeeg"
+   },
+   {
+    "k": "sjalot"
+   }
+  ]
  ],
  [
   "wok",
   "Wok",
-  "wokgroenten, kipfilet"
+  [
+   {
+    "k": "wokgroenten"
+   },
+   {
+    "k": "kipfilet"
+   }
+  ]
  ],
  [
   "wraps",
   "Wraps",
-  "wraps, komkommer, rode paprika, wortelen, kipfilet: 2"
+  [
+   {
+    "k": "wraps"
+   },
+   {
+    "k": "komkommer"
+   },
+   {
+    "k": "rode paprika"
+   },
+   {
+    "k": "wortelen"
+   },
+   {
+    "k": "kipfilet",
+    "a": 2
+   }
+  ]
  ],
  [
   "slaatje-met-quinoa",
   "Slaatje met quinoa",
-  "quinoa, mango, kerstomaten, sla, walnoten, courgette"
+  [
+   {
+    "k": "quinoa"
+   },
+   {
+    "k": "mango"
+   },
+   {
+    "k": "kerstomaten"
+   },
+   {
+    "k": "sla"
+   },
+   {
+    "k": "walnoten"
+   },
+   {
+    "k": "courgette"
+   }
+  ]
  ],
  [
   "bbq",
   "BBQ",
-  "BBQ-vlees, komkommer, paprika, kerstomaten, lookbrood"
+  [
+   {
+    "k": "BBQ-vlees"
+   },
+   {
+    "k": "komkommer"
+   },
+   {
+    "k": "paprika"
+   },
+   {
+    "k": "kerstomaten"
+   },
+   {
+    "k": "lookbrood"
+   }
+  ]
  ],
  [
   "bestellen",
   "Bestellen",
-  ""
+  []
  ]
 ];
 
@@ -216,7 +780,7 @@ function hasRecipes_(rows) {
 
 function seed_(s) {
   const rows = SEED_.map(function (r) {
-    return ['recipes/' + r[0], JSON.stringify({ n: r[1], i: r[2], seed: true })];
+    return ['recipes/' + r[0], JSON.stringify({ n: r[1], c: 'Hoofdgerechten', i: r[2], s: [], seed: true })];
   });
   s.getRange(s.getLastRow() + 1, 1, rows.length, 2).setValues(rows);
 }
@@ -258,7 +822,7 @@ function winkels_() {
       const o = [];
       for (let r = 1; r < vals.length; r++) {
         const t = String(vals[r][c]).trim();
-        if (t) o.push(t);
+        if (t && !/^\[object /i.test(t)) o.push(t);
       }
       docs['winkels/' + naam] = { o: o };
     }
@@ -282,8 +846,9 @@ function winkelAdd_(names) {
     }
     const add = [];
     names.forEach(function (n) {
+      if (typeof n !== 'string') return;
       const t = String(n).trim(), k = nrm_(t);
-      if (t && !have[k]) { have[k] = true; add.push([t]); }
+      if (t && !/^\[object /i.test(t) && !have[k]) { have[k] = true; add.push([t]); }
     });
     if (add.length) s.getRange(last + 1, c + 1, add.length, 1).setValues(add);
   }
