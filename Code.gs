@@ -736,6 +736,7 @@ function doPost(e) {
     const body = JSON.parse(e.postData.contents);
     if (!keyOk_(body.key)) return json_({ error: 'ongeldige sleutel' });
     if (body.action === 'write') return json_(api_write(body.ops || []));
+    if (body.action === 'dump') return json_(api_dump(body.wk || '', body.v || ''));
     return json_({ error: 'onbekende actie' });
   } catch (err) { return json_({ error: String(err) }); }
 }

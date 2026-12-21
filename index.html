@@ -11,9 +11,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Weekmenu">
 <script src="config.js"></script>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/nunito-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+@font-face{font-family:"Nunito";font-style:normal;font-weight:200 1000;font-display:swap;src:url(fonts/nunito-latin-wght-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 /* Weekmenu: één kolom met kaarten per dag, zwart-wit; recepten, menu en lijstje worden live gedeeld */
 :root{color-scheme:light;box-sizing:border-box;--bg:#fff;--bt:#000;--bm:#000;--bb:#000;--hl:#000;--card:#fff;--tx:#000;--mu:#000;--ac:#000;--acx:#fff;--bd:#000;--in:#000;--fo:#000;--warn:#000}
 html{background:var(--bg)}html,body{overscroll-behavior:none}html{scroll-padding-top:env(safe-area-inset-top,0px)}
@@ -355,6 +355,8 @@ input.it::placeholder,input.kik::placeholder,#xn::placeholder,[id^="ci-"]::place
 #cfm .cy.pr{background:var(--hl);border-color:var(--hl);color:var(--acx)}
 html button.tg.ja{background:rgba(47,168,96,.16);font-weight:700}
 html button.tg.nee{opacity:.5;font-weight:500;border-style:dashed;background:none}
+.dupr{gap:10px}.dupr .stx{font-size:15px;line-height:1.35}.dupb{flex:none;margin:0;padding:8px 14px;font-size:14px}.dupx{flex:none;float:none;padding:6px 8px}
+html.hc button.btn.dupb{background:linear-gradient(135deg,#a23df0,#7a2bd6)!important;box-shadow:0 3px 8px rgba(139,47,224,.35)!important;padding:9px 15px;margin:0}
 </style>
 </head><body>
 <script>try{screen.orientation.lock("portrait").catch(function(){})}catch(_){}</script>
@@ -394,6 +396,7 @@ html button.tg.nee{opacity:.5;font-weight:500;border-style:dashed;background:non
     return k
   };
   const netErr=m=>{const e=new Error(m);e.net=true;return e};
+  let postDump=true; // toegangscode zit zo in de body i.p.v. in de URL; een oudere Code.gs kent dit nog niet: dan terug naar GET
   const run=async(fn,...a)=>{
     const url=window.API_URL;
     if(!url)throw new Error("API_URL ontbreekt in config.js");
@@ -403,10 +406,12 @@ html button.tg.nee{opacity:.5;font-weight:500;border-style:dashed;background:non
     let j;
     try{
       let r;
-      if(fn==="api_dump")r=await fetch(url+"?action=dump&wk="+encodeURIComponent(a[0]||"")+"&v="+encodeURIComponent(a[1]||"")+"&key="+encodeURIComponent(key),{signal:ctl.signal});
+      const getDump=()=>fetch(url+"?action=dump&wk="+encodeURIComponent(a[0]||"")+"&v="+encodeURIComponent(a[1]||"")+"&key="+encodeURIComponent(key),{signal:ctl.signal});
+      if(fn==="api_dump")r=postDump?await fetch(url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"dump",key:key,wk:a[0]||"",v:a[1]||""}),signal:ctl.signal}):await getDump();
       else{const body=JSON.stringify({action:"write",key:key,ops:a[0]});r=await fetch(url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:body,keepalive:body.length<60000,signal:ctl.signal})}
       if(!r.ok)throw new Error("HTTP "+r.status);
-      j=await r.json()
+      j=await r.json();
+      if(fn==="api_dump"&&postDump&&j&&j.error==="onbekende actie"){postDump=false;r=await getDump();if(!r.ok)throw new Error("HTTP "+r.status);j=await r.json()}
     }catch(e){
       if(e&&(e.name==="AbortError"||e instanceof TypeError||e instanceof SyntaxError))throw netErr(String(e));
       throw e
@@ -1057,12 +1062,56 @@ function allIngNames(){
   S.xl.forEach(o=>set.add(iname(o.t)));S.custom.forEach(o=>set.add(iname(o.t)));
   set.delete("");return set
 }
+// ---- mogelijke dubbels: enkelvoud/meervoud en kleine typfouten ----
+const DUPK="weekmenu-dubbels-genegeerd";
+function dupSkipped(){try{return new Set(JSON.parse(localStorage.getItem(DUPK)||"[]"))}catch(e){return new Set()}}
+function ingStem(n){
+  let t=nrm(n).replace(/[’']s$/,"");t=AL[t]||{uien:"ui"}[t]||t;
+  if(/en$/.test(t)&&t.length>5)t=t.slice(0,-2);
+  else if(/s$/.test(t)&&t.length>4&&!/ss$/.test(t))t=t.slice(0,-1);
+  else if(/n$/.test(t)&&t.length>5)t=t.slice(0,-1);
+  return t
+}
+function lev1(a,b){ // precies één teken verschil (invoegen, verwijderen of vervangen)?
+  if(a===b)return false;if(Math.abs(a.length-b.length)>1)return false;
+  let i=0;while(i<a.length&&i<b.length&&a[i]===b[i])i++;
+  if(a.length===b.length)return a.slice(i+1)===b.slice(i+1);
+  return a.length<b.length?a.slice(i)===b.slice(i+1):a.slice(i+1)===b.slice(i)
+}
+function ingUse(n){
+  let c=0;S.recipes.forEach(r=>(r.i||[]).forEach(l=>{if(l&&l.k===n)c++}));
+  S.xl.forEach(o=>{if(iname(o.t)===n)c++});S.custom.forEach(o=>{if(iname(o.t)===n)c++});
+  return c
+}
+function dupList(){
+  const names=[...allIngNames()].filter(k=>k&&!(S.ing[k]&&S.ing[k].s==="w")).sort((a,b)=>a.localeCompare(b,"nl"));
+  const skip=dupSkipped(),st=new Map(names.map(n=>[n,ingStem(n)])),out=[];
+  for(let i=0;i<names.length;i++)for(let j=i+1;j<names.length;j++){
+    const a=names[i],b=names[j],x=st.get(a),y=st.get(b);
+    const same=x===y&&x.length>=2,typo=x.length>=5&&y.length>=5&&x.slice(0,2)===y.slice(0,2)&&lev1(x,y);
+    if(!same&&!typo)continue;
+    const key=a+"|"+b;if(skip.has(key))continue;
+    const ua=ingUse(a),ub=ingUse(b);
+    const keep=ub>ua?b:a,old=keep===a?b:a;
+    out.push({keep,old,key})
+  }
+  return out.slice(0,6)
+}
+function dupSkip(key){try{const s=dupSkipped();s.add(key);localStorage.setItem(DUPK,JSON.stringify([...s]))}catch(e){}render()}
+function dupMerge(old,keep){
+  if(!ok())return;
+  cfmAsk("“"+old+"” samenvoegen met “"+keep+"”?",()=>renDo(old,keep,true),"Samenvoegen")
+}
+function dupHtml(){
+  const L=dupList();if(!L.length)return"";
+  return`<h2>MOGELIJKE DUBBELS</h2><div class="sec">`+L.map(d=>`<div class="row dupr"><span class="stx" style="flex:1;min-width:0"><b>${esc(d.old)}</b> en <b>${esc(d.keep)}</b> zijn misschien hetzelfde</span><button type="button" class="btn dupb" data-o="${esc(d.old)}" data-k="${esc(d.keep)}" onclick="dupMerge(this.dataset.o,this.dataset.k)">Samenvoegen</button><button type="button" class="x dupx" aria-label="Negeren" title="Geen dubbel" data-key="${esc(d.key)}" onclick="dupSkip(this.dataset.key)">×</button></div>`).join("")+`</div><h2>ALLE INGREDIËNTEN</h2>`
+}
 function nolistHtml(){
   // alle ingrediënten uit recepten, wekelijkse producten en eigen items (wekelijkse catalogusitems zoals olie blijven buiten beeld)
   const names=[...allIngNames()].filter(k=>k&&!(S.ing[k]&&S.ing[k].s==="w")).sort((a,b)=>never(a)-never(b)||a.localeCompare(b,"nl"));
   const row=k=>`<label class="row"><input type="checkbox" ${never(k)?"":"checked"} data-n="${esc(k)}" onchange="setIngS(this.dataset.n,this.checked?'l':'n')"><span class="stx" style="flex:1;min-width:0">${esc(k)}</span><button type="button" class="ren" data-n="${esc(k)}" aria-label="Naam wijzigen: ${esc(k)}" title="Naam wijzigen" onclick="event.preventDefault();event.stopPropagation();renAsk(this.dataset.n)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.8 2.8 0 0 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></svg></button></label>`;
   return`<button class="back" data-ro-ok onclick="closeSub()">‹ Terug</button>`+
-    `<p class="ing" style="margin:0 0 12px">Vink een ingrediënt uit om het niet op te nemen in de boodschappenlijst en de winkelvolgorde. Met het pennetje wijzig je de naam, overal tegelijk.</p>`+
+    `<p class="ing" style="margin:0 0 12px">Vink een ingrediënt uit om het niet op te nemen in de boodschappenlijst en de winkelvolgorde. Met het pennetje wijzig je de naam, overal tegelijk.</p>`+dupHtml()+
     `<div class="sec">`+(names.length?names.map(row).join(""):`<p class="ing">Nog geen ingrediënten. Ze komen vanzelf bij zodra er recepten zijn.</p>`)+`</div>`
 }
 // ---- ingrediënt hernoemen (overal tegelijk: recepten, catalogus, wekelijkse en eigen items, winkelvolgorde) ----
@@ -1083,10 +1132,38 @@ function renGo(old,raw){
   const neu=lc(raw).replace(/[,:]/g," ").replace(/\s+/g," ").trim();
   if(!neu||neu===old)return;
   if(!ok())return;
-  if(allIngNames().has(neu))cfmAsk("“"+old+"” samenvoegen met “"+neu+"”?",()=>renDo(old,neu),"Samenvoegen");
+  if(allIngNames().has(neu))cfmAsk("“"+old+"” samenvoegen met “"+neu+"”?",()=>renDo(old,neu,true),"Samenvoegen");
   else renDo(old,neu)
 }
-function renDo(old,neu){
+// Sleutels in het weekdocument (vinkjes, eigen tekst, volgorde) bevatten de ingrediëntnaam: "l:<naam>|<maat>". Die gaan mee naar de nieuwe naam.
+function renWeek(old,neu){
+  const patch={},mv=(obj,name,tf)=>{
+    for(const pre of["l:","s:"]){
+      const a=ek(pre+old+"|"),b=ek(pre+neu+"|");
+      for(const k of Object.keys(obj)){
+        if(!k.startsWith(a))continue;
+        const nk=b+k.slice(a.length),v=obj[k];
+        if(tf.empty===""){ // tekst: de bestaande overschrijving van de nieuwe naam blijft staan
+          if(v&&!obj[nk]){obj[nk]=v;(patch[name]=patch[name]||{})[nk]=v}
+          if(v){obj[k]="";(patch[name]=patch[name]||{})[k]=""}
+        }else{ // vinkje: afgevinkt als één van beide afgevinkt was
+          const nv=v===true||obj[nk]===true;
+          if(obj[nk]!==nv||v){obj[nk]=nv;(patch[name]=patch[name]||{})[nk]=nv}
+          if(v===true){obj[k]=false;(patch[name]=patch[name]||{})[k]=false}
+        }
+      }
+    }
+  };
+  mv(S.done,"done",{empty:false});mv(S.ov,"ov",{empty:""});
+  const mk=k=>{for(const pre of["l:","s:"]){const a=pre+old+"|";if(k.startsWith(a))return pre+neu+"|"+k.slice(a.length)}return k};
+  Object.keys(S.order).forEach(id=>{
+    const arr=S.order[id];if(!Array.isArray(arr)||!arr.some(k=>mk(k)!==k))return;
+    const seen=new Set(),nw=[];arr.forEach(k=>{const x=mk(k);if(!seen.has(x)){seen.add(x);nw.push(x)}});
+    S.order[id]=nw;(patch.order=patch.order||{})[id]=nw
+  });
+  return patch
+}
+function renDo(old,neu,merged){
   if(!ok())return;
   const bare=t=>iname(t)===old&&!/[\d:]/.test(t);
   const pairs=[[old,neu]];
@@ -1107,7 +1184,9 @@ function renDo(old,neu){
   let xlChanged=false;const cw=[];
   S.xl.forEach(o=>{if(bare(o.t)){if(lc(o.t).trim()!==old)pairs.push([o.t,neu]);o.t=neu;xlChanged=true}});
   S.custom.forEach(o=>{if(bare(o.t)){if(lc(o.t).trim()!==old)pairs.push([o.t,neu]);o.t=neu;cw.push(o.id)}});
+  const wp=renWeek(old,neu);
   render();
+  if(Object.keys(wp).length)wput(wp);
   qw(async()=>{
     for(const[id,i]of rw)await recCol.doc(id).update({i});
     if(ingChanged)await recCol.doc(IK).set({k:{...S.ing}});
@@ -1116,7 +1195,7 @@ function renDo(old,neu){
     // 4. winkelvolgorde (tabblad "winkels"): de plek van het item blijft behouden
     if(Object.keys(S.shops).some(k=>k[0]!=="_"))await db.doc("winkels/_hernoem").set({r:pairs})
   });
-  flash("Naam gewijzigd: “"+old+"” → “"+neu+"”")
+  flash((merged?"Samengevoegd: “":"Naam gewijzigd: “")+old+"” → “"+neu+"”")
 }
 function kookHtml(){
   if(kd)return kFormHtml();
