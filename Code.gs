@@ -992,3 +992,106 @@ function api_write(ops) {
     return { ok: true };
   } finally { lock.releaseLock(); }
 }
+
+
+// ---- Eenmalig opruimen van dubbele ingrediënten, buiten de app om ----------------------------
+// Gebruik in de Apps Script-editor (kies de functie bovenaan en klik op Uitvoeren):
+//   1. ingredientenControle      -> wijzigt niets; zet in het uitvoerlogboek welke ingrediënten mogelijk hetzelfde zijn
+//   2. Pas hieronder SAMENVOEGEN aan: [[oud, nieuw], ...]; "oud" wordt overal "nieuw"
+//   3. ingredientenSamenvoegen   -> voert de lijst uit in recepten, catalogus, wekelijkse items en winkelvolgorde
+const SAMENVOEGEN = [
+  // ['wortel', 'wortelen'],
+];
+
+function ingStem_(n) {
+  const AL = { eieren: 'ei', ajuinen: 'ajuin', tomaten: 'tomaat', courgettes: 'courgette', sjalotten: 'sjalot', wortels: 'wortelen', uien: 'ui' };
+  let t = nrm_(n).replace(/[’']s$/, '');
+  t = AL[t] || t;
+  if (/en$/.test(t) && t.length > 5) t = t.slice(0, -2);
+  else if (/s$/.test(t) && t.length > 4 && !/ss$/.test(t)) t = t.slice(0, -1);
+  else if (/n$/.test(t) && t.length > 5) t = t.slice(0, -1);
+  return t;
+}
+
+function lev1_(a, b) {
+  if (a === b || Math.abs(a.length - b.length) > 1) return false;
+  let i = 0;
+  while (i < a.length && i < b.length && a[i] === b[i]) i++;
+  if (a.length === b.length) return a.slice(i + 1) === b.slice(i + 1);
+  return a.length < b.length ? a.slice(i) === b.slice(i + 1) : a.slice(i + 1) === b.slice(i);
+}
+
+// Leest alle recepten en geeft { aantal per ingrediëntnaam } terug.
+function ingredientGebruik_() {
+  const use = {};
+  rows_(sheet_()).forEach(function (r) {
+    const p = String(r[0]);
+    if (p.indexOf('recipes/') !== 0 || p.charAt(8) === '_') return;
+    let d; try { d = JSON.parse(r[1]); } catch (e) { return; }
+    (d.i || []).forEach(function (l) {
+      const k = String((l && l.k) || '').toLowerCase().trim();
+      if (k) use[k] = (use[k] || 0) + 1;
+    });
+  });
+  return use;
+}
+
+function ingredientenControle() {
+  const use = ingredientGebruik_();
+  const names = Object.keys(use).sort();
+  const pairs = [];
+  for (let i = 0; i < names.length; i++) {
+    for (let j = i + 1; j < names.length; j++) {
+      const a = names[i], b = names[j], x = ingStem_(a), y = ingStem_(b);
+      const same = x === y && x.length >= 2;
+      const typo = x.length >= 5 && y.length >= 5 && x.slice(0, 2) === y.slice(0, 2) && lev1_(x, y);
+      if (!same && !typo) continue;
+      const keep = use[b] > use[a] ? b : a, old = keep === a ? b : a;
+      pairs.push([old, keep]);
+      Logger.log('Mogelijk hetzelfde: "' + old + '" (' + use[old] + '×) en "' + keep + '" (' + use[keep] + '×)  ->  ' + JSON.stringify([old, keep]));
+    }
+  }
+  Logger.log(pairs.length
+    ? 'Kopieer wat je wilt samenvoegen naar SAMENVOEGEN: ' + JSON.stringify(pairs)
+    : 'Geen mogelijke dubbels gevonden onder ' + names.length + ' ingrediënten.');
+}
+
+function ingredientenSamenvoegen() {
+  const pairs = SAMENVOEGEN.map(function (p) { return [String(p[0]).toLowerCase().trim(), String(p[1]).toLowerCase().trim()]; })
+    .filter(function (p) { return p[0] && p[1] && p[0] !== p[1]; });
+  if (!pairs.length) { Logger.log('SAMENVOEGEN is leeg: er is niets gedaan.'); return; }
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const s = sheet_();
+    const rows = rows_(s);
+    let changed = 0;
+    const lc = function (x) { return String(x == null ? '' : x).toLowerCase().trim(); };
+    const map = function (name) {
+      for (let i = 0; i < pairs.length; i++) if (lc(name) === pairs[i][0]) return pairs[i][1];
+      return null;
+    };
+    rows.forEach(function (r, idx) {
+      const p = String(r[0]);
+      let d; try { d = JSON.parse(r[1]); } catch (e) { return; }
+      let dirty = false;
+      if (p === 'recipes/_ing' && d && d.k) {
+        pairs.forEach(function (pr) {
+          const key = Object.keys(d.k).filter(function (k) { return lc(k) === pr[0]; })[0];
+          if (key === undefined) return;
+          const has = Object.keys(d.k).some(function (k) { return lc(k) === pr[1]; });
+          if (!has) { const c = JSON.parse(JSON.stringify(d.k[key])); delete c.p; d.k[pr[1]] = c; }
+          delete d.k[key]; dirty = true;
+        });
+      } else if (p === 'recipes/_lijst' && Array.isArray(d.xl)) {
+        d.xl.forEach(function (o) { const n = map(o.t); if (n && !/[\d:]/.test(o.t)) { o.t = n; dirty = true; } });
+      } else if (p.indexOf('recipes/') === 0 && p.charAt(8) !== '_' && Array.isArray(d.i)) {
+        d.i.forEach(function (l) { if (l && typeof l === 'object') { const n = map(l.k); if (n) { l.k = n; dirty = true; } } });
+      }
+      if (dirty) { s.getRange(idx + 2, 2).setValue(JSON.stringify(d)); changed++; }
+    });
+    winkelRename_(pairs);
+    bump_();
+    Logger.log('Klaar: ' + changed + ' rijen in "data" aangepast en de winkelvolgorde bijgewerkt. Open de app en tik op de sync-knop.');
+  } finally { lock.releaseLock(); }
+}
