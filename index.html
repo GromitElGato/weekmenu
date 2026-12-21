@@ -331,7 +331,17 @@ html.hc button.btn[onclick*="kAdd"],html.hc button.btn[onclick*="kForm"],html.hc
 html.hc a.btn[href]:active,html.hc button.btn[onclick]:active{filter:brightness(1.2)}
 /* kleine plusknoppen naast invoervelden: rond */
 html.hc button.btn[onclick*="addI("],html.hc button.btn[onclick*="addR("],html.hc button.btn[onclick*="addT("],html.hc button.btn[onclick*="addX("]{width:54px!important;height:54px!important;min-width:54px;padding:0!important;border-radius:50%!important;flex:none;display:inline-flex;align-items:center;justify-content:center;font-size:26px;line-height:1}
+/* verfijning donkere modus */
+html.hc .rr,html.hc .row[data-t]{border-bottom:1px solid rgba(210,168,255,.32)}
+html.hc h2.kcat{border-bottom:1px solid rgba(210,168,255,.32)}
+html.hc h2{color:#fff;font-weight:800}
+html.hc button.btn[onclick*="addI("],html.hc button.btn[onclick*="addR("],html.hc button.btn[onclick*="addT("],html.hc button.btn[onclick*="addX("]{width:40px!important;height:40px!important;min-width:40px;font-size:22px;align-self:center;background:linear-gradient(135deg,#a23df0,#7a2bd6)!important;box-shadow:0 3px 8px rgba(139,47,224,.35)!important}
+html.hc a.btn[href]{background:linear-gradient(135deg,#a23df0,#7a2bd6)!important;box-shadow:0 4px 12px rgba(139,47,224,.35)!important}
+html.hc button.btn[onclick*="wisMenu"],html.hc button.btn[onclick*="clearDone"]{background:#24262e!important;color:#b45cff!important;border-radius:999px;padding:11px 20px!important;font-size:14px;font-weight:700;box-shadow:inset 0 1px 0 rgba(255,255,255,.07)!important}
+html.hc button.btn[onclick*="wisMenu"]:active,html.hc button.btn[onclick*="clearDone"]:active{background:#3a3d48!important;filter:none}
+#lg input:focus{border-color:#6a6f80}
 }
+#lg input:focus{box-shadow:none!important;outline:0}
 .kir{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--in)}.kir input,.kir select{margin:0;padding:8px 10px;font-size:16px;min-height:0}.kir .kia{flex:0 0 74px;width:74px}.kir .kim{flex:0 0 104px;width:104px;padding-right:30px}.kir .kik{flex:1 1 120px;width:auto;min-width:0}.kir .kio{flex:1 1 100%;width:100%}.kir .x{float:none;flex:none}
 .rh{cursor:pointer}button.tg{background:none;font:inherit;font-size:12px;font-weight:600;cursor:pointer;padding:7px 13px;min-height:32px;-webkit-tap-highlight-color:transparent}button.tg.ja{border-color:#2fa860;color:#2fa860}button.tg:active{filter:brightness(1.4)}
 input.it,input.kik,#xn,[id^="ci-"]{text-transform:lowercase}
@@ -390,7 +400,7 @@ html button.tg.nee{opacity:.5;font-weight:500;border-style:dashed;background:non
     try{
       let r;
       if(fn==="api_dump")r=await fetch(url+"?action=dump&wk="+encodeURIComponent(a[0]||"")+"&v="+encodeURIComponent(a[1]||"")+"&key="+encodeURIComponent(key),{signal:ctl.signal});
-      else r=await fetch(url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"write",key:key,ops:a[0]}),signal:ctl.signal});
+      else{const body=JSON.stringify({action:"write",key:key,ops:a[0]});r=await fetch(url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:body,keepalive:body.length<60000,signal:ctl.signal})}
       if(!r.ok)throw new Error("HTTP "+r.status);
       j=await r.json()
     }catch(e){
@@ -468,12 +478,19 @@ html button.tg.nee{opacity:.5;font-weight:500;border-style:dashed;background:non
     collection:c=>colRef(p+"/"+c)});
   const colRef=c=>({path:c,doc:id=>docRef(c+"/"+(id||Math.random().toString(36).slice(2))),
     onSnapshot:n=>{const f=()=>{const docs=inCol(c).map(snapDoc);n({docs,size:docs.length,empty:!docs.length,metadata:meta})};subs.push(f);if(loaded)setTimeout(f,0);return unsub(f)}});
-  // Eén keer laden bij het openen; daarna haal je wijzigingen van de ander alleen op via de sync-knop.
+  // Synchroniseert bij het openen en terugkeren naar de app, en verstuurt wijzigingen bij sluiten; daarnaast kan altijd via de sync-knop.
   function start(){
     if(started)return;started=true;load();
     (queue.length?flush():Promise.resolve()).then(poll);
     window.addEventListener("online",()=>{if(queue.length)flush();else if(!loaded)poll()});
-    document.addEventListener("visibilitychange",()=>{if(!document.hidden){if(queue.length)flush();else if(!loaded)poll()}})
+    // openen of terugkeren naar de app: eerst eigen wijzigingen versturen, dan de nieuwste gegevens ophalen
+    let lastSync=Date.now();
+    const onOpen=()=>{if(Date.now()-lastSync<4000)return;lastSync=Date.now();(queue.length?flush():Promise.resolve()).then(poll)};
+    // sluiten of naar de achtergrond: wat nog niet is verstuurd gaat nu weg (keepalive laat het ook na het sluiten doorlopen)
+    const onClose=()=>{if(queue.length)flush()};
+    document.addEventListener("visibilitychange",()=>{if(document.hidden)onClose();else onOpen()});
+    window.addEventListener("pagehide",onClose);
+    window.addEventListener("pageshow",e=>{if(e.persisted)onOpen()})
   }
   window.claude={info:()=>({offline:offline,pending:sending.length+queue.length}),refresh:async()=>{
     const wait=async()=>{let t=0;while((polling||inflight)&&t++<80)await new Promise(r=>setTimeout(r,250))};
