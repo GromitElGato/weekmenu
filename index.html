@@ -418,6 +418,28 @@ html.hc .mk .btn.btn[class]:not(:disabled){color:#035a1f!important;border-color:
 html.hc button.btn.dupb{background:#035a1f!important;box-shadow:none!important}
 #kfs .kt-b.run,#kfs .kh .kchip{background:#035a1f;color:#fff}
 }
+/* inlogscherm: zwart, grijs en wit met het blauw van de app (licht en donker) */
+#lg{background:#eceef2}
+#lg form{background:#fff;border:1px solid #dcdfe5;box-shadow:0 18px 44px rgba(20,24,40,.12);color:#111318}
+#lg h1{color:#111318}
+#lg input{background:#f3f4f7;color:#111318;border:2px solid #d3d6de;box-shadow:none}
+#lg input::placeholder{color:#8a8f9c}
+#lg input:focus{border-color:#1f3dff;box-shadow:0 0 0 4px rgba(31,61,255,.15)!important;outline:0}
+#lg .eye{color:#5d6270}
+#lg button[type=submit]{background:linear-gradient(135deg,#1f3dff,#0a22ff);color:#fff;box-shadow:0 8px 20px rgba(10,34,255,.28)}
+#lg .er{color:#c4202f}
+#lg .sp{border-color:#fff;border-top-color:transparent}
+@media (prefers-color-scheme:dark){
+#lg{background:#000}
+#lg form{background:#131418;border:1px solid #25272e;box-shadow:0 18px 44px rgba(0,0,0,.8);color:#fff}
+#lg h1{color:#fff}
+#lg input{background:#0a0b0d;color:#fff;border:2px solid #2a2d35}
+#lg input::placeholder{color:#7b8090}
+#lg input:focus{border-color:#4a63ff;box-shadow:0 0 0 4px rgba(31,61,255,.28)!important}
+#lg .eye{color:#c3c7d4;opacity:.9}
+#lg button[type=submit]{box-shadow:0 8px 22px rgba(10,34,255,.4)}
+#lg .er{color:#ff7a85}
+}
 </style>
 </head><body>
 <script>try{screen.orientation.lock("portrait").catch(function(){})}catch(_){}</script>
