@@ -402,9 +402,14 @@ html.hc button.btn.dupb{background:linear-gradient(135deg,#a23df0,#7a2bd6)!impor
 .kop{position:absolute;right:52px;top:4px;width:40px;height:40px;border-radius:50%;border:2px solid #000;background:#fff;pointer-events:none;z-index:1}
 @media (prefers-color-scheme:dark){.muts rect,.muts circle{stroke:#d9d9e3;stroke-width:.8}.kop{border-color:#fff;box-shadow:0 3px 8px rgba(0,0,0,.6)}}
 /* knoppen onder het weekmenu en boven het lijstje in het midden */
-.mk{display:flex;gap:10px;margin:0 0 4px}
-/* even brede en even hoge knoppen, samen zo breed als de pagina */
-html.hc .mk .btn.btn[class]{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;text-align:center;min-height:48px;margin:10px 0!important;padding:8px 10px!important;font-size:14px;font-weight:700;line-height:1.25;border-radius:999px}
+.mk{display:flex;justify-content:center;gap:10px;margin:0}
+/* kleine, rustige knoppen van gelijke grootte in het midden */
+html.hc .mk .btn.btn[class]{flex:0 1 156px;min-width:0;display:flex;align-items:center;justify-content:center;text-align:center;min-height:36px;margin:6px 0 12px!important;padding:6px 8px!important;font-size:13px;font-weight:600;line-height:1.2;border-radius:999px;background:transparent!important;color:#000!important;border:1px solid #c4c4cc!important;box-shadow:none!important}
+html.hc .mk .btn.btn[class]:active,html.hc .mk .btn.btn.flash[class]{background:#e6e6e6!important}
+@media (prefers-color-scheme:dark){
+html.hc .mk .btn.btn[class]{color:#c9cdda!important;border-color:#343743!important}
+html.hc .mk .btn.btn[class]:active,html.hc .mk .btn.btn.flash[class]{background:#24262e!important}
+}
 </style>
 </head><body>
 <script>try{screen.orientation.lock("portrait").catch(function(){})}catch(_){}</script>
