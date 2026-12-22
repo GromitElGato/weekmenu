@@ -393,11 +393,15 @@ html.hc button.btn.dupb{background:linear-gradient(135deg,#a23df0,#7a2bd6)!impor
 .wkn.later{border-color:#8b2fe0}
 @media (prefers-color-scheme:dark){.wkn{background:#24262e;color:#fff}.wkn.later{border-color:#b45cff}}
 /* kerstmutsje op de keuzebalk van 25 december */
-.kerst{position:relative;display:flow-root}
-.muts{position:absolute;right:-9px;top:-7px;width:44px;height:37px;transform:rotate(14deg);pointer-events:none;z-index:1}
-html:not(.hc) .kerst{padding-top:10px}
-.kop{position:absolute;right:-6px;top:-18px;width:48px;height:48px;border-radius:50%;border:2px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.45);pointer-events:none;z-index:1}
-/* knoppen onder het weekmenu in het midden */
+.kerst{position:relative;display:flow-root;padding-top:28px}
+.card .hd+.kerst{margin-top:0!important}
+.card .kerst>select,.card .kerst>div,.card .kerst>div>input[type=text]{margin-top:0!important}
+/* de onderrand van het mutsje en het rondje rusten op de bovenrand van de keuzebalk */
+.muts{position:absolute;right:-5px;top:1px;width:44px;height:37px;transform:rotate(16deg);pointer-events:none;z-index:1}
+.muts rect,.muts circle{stroke:#55555f;stroke-width:1.3}
+.kop{position:absolute;right:52px;top:4px;width:40px;height:40px;border-radius:50%;border:2px solid #000;background:#fff;pointer-events:none;z-index:1}
+@media (prefers-color-scheme:dark){.muts rect,.muts circle{stroke:#d9d9e3;stroke-width:.8}.kop{border-color:#fff;box-shadow:0 3px 8px rgba(0,0,0,.6)}}
+/* knoppen onder het weekmenu en boven het lijstje in het midden */
 .mk{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;column-gap:10px}html.hc .mk .btn{margin-left:0;margin-right:0}
 </style>
 </head><body>
@@ -1423,7 +1427,7 @@ function render(){
   }else if(tab=="list"){
     L=ings();LS=SOEP?ings(true):[];
     const row=(t,k)=>`<div class="row ${isDone(k)?"done":""}"><input type="checkbox" ${isDone(k)?"checked":""} onchange="tick(this.dataset.k,this.checked)" data-k="${esc(k)}"><input type="text" class="it" value="${esc(ot(k,t))}" data-k="${esc(k)}" onchange="editIt(this)"><span class="dh" title="Verplaats">⠿</span></div>`;
-    v.innerHTML=weekBar()+`<button class="btn" data-ro-ok onclick="toKeep(this)">Kopieer lijstje</button>`+(copied&&navigator.share?`<button class="btn shin" data-ro-ok onclick="shareList()">Delen</button>`:"")+`<button class="btn" onclick="cfmAsk('Vinkjes wissen?',clearDone,'Wissen')">Wis vinkjes</button>`+
+    v.innerHTML=weekBar()+`<div class="mk"><button class="btn" data-ro-ok onclick="toKeep(this)">Kopieer lijstje</button>`+(copied&&navigator.share?`<button class="btn shin" data-ro-ok onclick="shareList()">Delen</button>`:"")+`<button class="btn" onclick="cfmAsk('Vinkjes wissen?',clearDone,'Wissen')">Wis vinkjes</button></div>`+
       (showCopy?`<div class="card" style="margin-top:6px"><div class="day">Kopieer zelf</div><textarea id="copybox" readonly rows="8" onfocus="this.select()">${esc(showCopy)}</textarea><button class="btn" data-ro-ok title="Sluiten" style="margin:8px 0 0" onclick="showCopy='';render()">Sluiten</button>${navigator.share?`<button class="btn shin" data-ro-ok style="margin:8px 0 0 8px" onclick="shareList()">Delen</button>`:""}</div>`:"")+
       `<h2 style="margin-top:26px">TE KOPEN</h2>`+
       (L.length?"":`<p class="ing">Nog geen gerechten in het menu.</p>`)+
@@ -1555,14 +1559,14 @@ if("serviceWorker" in navigator)window.addEventListener("load",()=>{navigator.se
     c.width=W*r;c.height=H*r;x.scale(r,r);document.body.appendChild(c);
     const kleur=matchMedia("(prefers-color-scheme:dark)").matches?"#fff":"#9cbfe6";
     // de vlokken starten boven het scherm, zodat de bui rustig begint
-    const vl=Array.from({length:110},()=>({x:Math.random()*W,y:-Math.random()*H*.9,s:1.5+Math.random()*3,v:120+Math.random()*130,f:Math.random()*6}));
+    const vl=Array.from({length:180},()=>({x:Math.random()*W,y:-Math.random()*H*.6,s:.5+Math.random()*1.2,v:80+Math.random()*90,f:Math.random()*6}));
     let t0=0,vorig=0;
     function stap(t){
       if(!t0)t0=vorig=t;
       const dt=Math.min(.05,(t-vorig)/1000),oud=t-t0;vorig=t;
       x.clearRect(0,0,W,H);x.fillStyle=kleur;
       x.globalAlpha=Math.max(0,Math.min(1,(DUUR-oud)/1500)); // zacht uitdoven
-      vl.forEach(v=>{v.y+=v.v*dt;x.beginPath();x.arc(v.x+Math.sin(oud/600+v.f)*14,v.y,v.s,0,7);x.fill()});
+      vl.forEach(v=>{v.y+=v.v*dt;x.beginPath();x.arc(v.x+Math.sin(oud/700+v.f)*9,v.y,v.s,0,7);x.fill()});
       if(oud<DUUR)requestAnimationFrame(stap);else{c.remove();bezig=false}
     }
     requestAnimationFrame(stap)
