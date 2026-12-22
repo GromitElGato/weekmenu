@@ -410,6 +410,9 @@ html.hc .mk .btn.btn[class]:active,html.hc .mk .btn.btn.flash[class]{background:
 html.hc .mk .btn.btn[class]{color:#c9cdda!important;border-color:#343743!important}
 html.hc .mk .btn.btn[class]:active,html.hc .mk .btn.btn.flash[class]{background:#24262e!important}
 }
+/* paars: agenda en kopiëren altijd, de wisknoppen alleen als het slotje open is (dan zijn ze niet uitgeschakeld) */
+html.hc .mk .btn.btn[class]:not(:disabled){color:#7a2bd6!important;border-color:#7a2bd6!important}
+@media (prefers-color-scheme:dark){html.hc .mk .btn.btn[class]:not(:disabled){color:#c27bff!important;border-color:#b45cff!important}}
 </style>
 </head><body>
 <script>try{screen.orientation.lock("portrait").catch(function(){})}catch(_){}</script>
@@ -1427,7 +1430,7 @@ function render(){
     v.innerHTML=weekBar()+
     D.map((d,i)=>{const r=rec(S.menu[d]),kerst=dl(i).startsWith("25/12/"),oud=dl(i).startsWith("31/12/");return`<div class="card"><div class="hd"><div class="day">${d} <span style="font-weight:600;color:var(--mu)">${dl(i)}</span></div>${S.menu[d]&&!isBest(S.menu[d])?`<label class="inc"><input type="checkbox" id="inc-${i}" ${S.inc[d]===false?"":"checked"} onchange="setInc('${d}',this.checked)">Ingrediënten meetellen in lijstje</label>`:""}</div>
       ${kerst?`<div class="kerst">${MUTS}`:""}${oud?`<div class="kerst"><img class="kop" src="${KOP}" alt="">`:""}${S.menu[d]===ZELF?ownInput(i):`<select id="sel-${i}" class="${S.menu[d]?"":"leeg"}" onchange="setMenu(${i},this.value)"><option value="" class="bl">Blanco</option>${selRecipes(d).map(o=>`<option value="${esc(o.id)}" ${r&&r.id===o.id?"selected":""}>${esc(o.n)}</option>`).join("")}<option value="${ZELF}">Vul zelf iets in.</option></select>`}${kerst||oud?"</div>":""}
-      ${r&&r.i&&r.i.length?`<details data-d="${i}" ${od.has(String(i))?"open":""}><summary>Ingrediënten tonen</summary><ul class="ing" style="margin:8px 0 0;padding-left:20px">${r.i.map(l=>`<li>${esc(lineText(l,i))}</li>`).join("")}</ul></details>`:""}</div>`}).join("")+(SOEP?soupCard():"")+`<div class="mk"><a class="btn" data-ro-ok href="${esc(calHref())}" target="_blank" rel="noopener">Zet menu in agenda</a><button class="btn" onclick="cfmAsk('Menu wissen?',wisMenu,'Wissen')">Wis menu</button></div>`;
+      ${r&&r.i&&r.i.length?`<details data-d="${i}" ${od.has(String(i))?"open":""}><summary>Ingrediënten tonen</summary><ul class="ing" style="margin:8px 0 0;padding-left:20px">${r.i.map(l=>`<li>${esc(lineText(l,i))}</li>`).join("")}</ul></details>`:""}</div>`}).join("")+(SOEP?soupCard():"")+`<div class="mk"><a class="btn" data-ro-ok href="${esc(calHref())}" target="_blank" rel="noopener">Naar agenda</a><button class="btn" onclick="cfmAsk('Menu wissen?',wisMenu,'Wissen')">Wis menu</button></div>`;
   }else if(tab=="list"&&shop){
     L=ings();LS=SOEP?ings(true):[];
     v.innerHTML=shopHtml();
