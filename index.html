@@ -1539,4 +1539,35 @@ start();
 if("serviceWorker" in navigator)window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})});
 </script>
 
+<script>
+// ---- sneeuw: een paar seconden bij elke keer openen, tot en met 1 januari 2027 ----
+(function(){
+  const TOT=new Date(2027,0,2).getTime(),DUUR=7000; // vanaf 2 januari niet meer
+  let bezig=false;
+  function sneeuw(){
+    if(bezig||document.hidden||Date.now()>=TOT||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+    bezig=true;
+    const c=document.createElement("canvas"),x=c.getContext("2d"),W=innerWidth,H=innerHeight,r=devicePixelRatio||1;
+    c.id="snw";c.setAttribute("aria-hidden","true");
+    c.style.cssText="position:fixed;left:0;top:0;width:"+W+"px;height:"+H+"px;pointer-events:none;z-index:3500";
+    c.width=W*r;c.height=H*r;x.scale(r,r);document.body.appendChild(c);
+    const kleur=matchMedia("(prefers-color-scheme:dark)").matches?"#fff":"#9cbfe6";
+    // de vlokken starten boven het scherm, zodat de bui rustig begint
+    const vl=Array.from({length:110},()=>({x:Math.random()*W,y:-Math.random()*H*.9,s:1.5+Math.random()*3,v:120+Math.random()*130,f:Math.random()*6}));
+    let t0=0,vorig=0;
+    function stap(t){
+      if(!t0)t0=vorig=t;
+      const dt=Math.min(.05,(t-vorig)/1000),oud=t-t0;vorig=t;
+      x.clearRect(0,0,W,H);x.fillStyle=kleur;
+      x.globalAlpha=Math.max(0,Math.min(1,(DUUR-oud)/1500)); // zacht uitdoven
+      vl.forEach(v=>{v.y+=v.v*dt;x.beginPath();x.arc(v.x+Math.sin(oud/600+v.f)*14,v.y,v.s,0,7);x.fill()});
+      if(oud<DUUR)requestAnimationFrame(stap);else{c.remove();bezig=false}
+    }
+    requestAnimationFrame(stap)
+  }
+  document.addEventListener("visibilitychange",sneeuw);
+  sneeuw()
+})();
+</script>
+
 </body></html>
