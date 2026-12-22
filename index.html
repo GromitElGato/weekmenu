@@ -402,7 +402,9 @@ html.hc button.btn.dupb{background:linear-gradient(135deg,#a23df0,#7a2bd6)!impor
 .kop{position:absolute;right:52px;top:4px;width:40px;height:40px;border-radius:50%;border:2px solid #000;background:#fff;pointer-events:none;z-index:1}
 @media (prefers-color-scheme:dark){.muts rect,.muts circle{stroke:#d9d9e3;stroke-width:.8}.kop{border-color:#fff;box-shadow:0 3px 8px rgba(0,0,0,.6)}}
 /* knoppen onder het weekmenu en boven het lijstje in het midden */
-.mk{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;column-gap:10px}html.hc .mk .btn{margin-left:0;margin-right:0}
+.mk{display:flex;gap:10px;margin:0 0 4px}
+/* even brede en even hoge knoppen, samen zo breed als de pagina */
+html.hc .mk .btn.btn[class]{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;text-align:center;min-height:48px;margin:10px 0!important;padding:8px 10px!important;font-size:14px;font-weight:700;line-height:1.25;border-radius:999px}
 </style>
 </head><body>
 <script>try{screen.orientation.lock("portrait").catch(function(){})}catch(_){}</script>
