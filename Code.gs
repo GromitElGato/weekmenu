@@ -914,11 +914,54 @@ function winkelSet_(naam, order) {
 
 // De pagina vraagt dit bij het openen en via de sync-knop. Zonder wijziging komt er bijna niets terug.
 // Een wijziging in het tabblad "winkels" telt ook mee voor de versie.
+// De winkelkolommen worden 30 seconden onthouden, zodat de vele "is er iets nieuws?"-aanvragen de Sheet niet telkens inlezen.
+// Wijzigingen via de app wissen dit meteen; rechtstreeks in de Sheet aangepast duurt hooguit 30 seconden.
+function winkelsCached_() {
+  const cache = CacheService.getScriptCache();
+  const hit = cache.get('w');
+  if (hit) { try { return JSON.parse(hit); } catch (e) {} }
+  const w = winkels_();
+  try { cache.put('w', JSON.stringify(w), 30); } catch (e) {}
+  return w;
+}
+function winkelsWis_() { CacheService.getScriptCache().remove('w'); }
+
+// Het volledige antwoord van api_dump wordt per versie onthouden: een tweede toestel krijgt het zonder de Sheet te lezen.
+// Alles wordt als ASCII bewaard (\uXXXX), zodat knippen in stukken van 90.000 tekens nooit een teken doormidden snijdt.
+function dumpCacheGet_(key) {
+  const cache = CacheService.getScriptCache();
+  const n = Number(cache.get(key + ':n'));
+  if (!n) return null;
+  const keys = [];
+  for (let i = 0; i < n; i++) keys.push(key + ':' + i);
+  const got = cache.getAll(keys);
+  let s = '';
+  for (let i = 0; i < n; i++) {
+    const part = got[key + ':' + i];
+    if (part == null) return null;
+    s += part;
+  }
+  try { return JSON.parse(s); } catch (e) { return null; }
+}
+function dumpCachePut_(key, obj) {
+  try {
+    const s = JSON.stringify(obj).replace(/[\u007f-\uffff]/g, function (c) { return '\\u' + ('0000' + c.charCodeAt(0).toString(16)).slice(-4); });
+    const put = {};
+    let n = 0;
+    for (let i = 0; i < s.length; i += 90000) { put[key + ':' + n] = s.slice(i, i + 90000); n++; }
+    if (n > 12) return; // te groot om te onthouden
+    put[key + ':n'] = String(n);
+    CacheService.getScriptCache().putAll(put, 21600);
+  } catch (e) {}
+}
+
 function api_dump(wk, clientV) {
   const cache = CacheService.getScriptCache();
   let v = cache.get('v');
-  const w = winkels_();
+  const w = winkelsCached_();
   if (v && clientV && (v + '.' + w.sig) === clientV) return { same: true, v: clientV };
+  const ckey = v ? 'd:' + v + ':' + wk + ':' + w.sig : null;
+  if (ckey) { const hit = dumpCacheGet_(ckey); if (hit) return hit; }
   const s = sheet_();
   let rows = rows_(s);
   if (!hasRecipes_(rows)) {
@@ -940,7 +983,9 @@ function api_dump(wk, clientV) {
     }
   });
   Object.keys(w.docs).forEach(function (k) { docs[k] = w.docs[k]; });
-  return { same: false, v: v + '.' + w.sig, docs: docs };
+  const result = { same: false, v: v + '.' + w.sig, docs: docs };
+  dumpCachePut_('d:' + v + ':' + wk + ':' + w.sig, result);
+  return result;
 }
 
 // Schrijft een rij wijzigingen in één keer. ops: [{op:'set'|'update'|'delete', path, data}]
@@ -955,6 +1000,7 @@ function api_write(ops) {
       else if (o.data && Array.isArray(o.data.r) && o.op === 'set') winkelRename_(o.data.r);
       else if (o.data && Array.isArray(o.data.o) && o.op === 'set') winkelSet_(String(o.path).slice(8), o.data.o);
     });
+    if (wops.length) winkelsWis_();
     const s = sheet_();
     const rows = rows_(s);
     const idx = {};
@@ -971,14 +1017,24 @@ function api_write(ops) {
     });
     const del = {};
     const add = [];
+    const upd = {};
     Object.keys(cur).forEach(function (p) {
       if (cur[p] === null) { if (p in idx) del[idx[p] + 2] = true; }
       else {
         const js = JSON.stringify(cur[p]);
-        if (p in idx) s.getRange(idx[p] + 2, 2).setValue(js);
+        if (p in idx) upd[idx[p]] = js;
         else add.push([p, js]);
       }
     });
+    // één schrijfactie voor alle gewijzigde rijen (voorheen één per recept); bij 1-2 rijen blijft het per cel
+    const updKeys = Object.keys(upd);
+    if (updKeys.length <= 2) {
+      updKeys.forEach(function (i) { s.getRange(Number(i) + 2, 2).setValue(upd[i]); });
+    } else {
+      const col = rows.map(function (r) { return [r[1]]; });
+      updKeys.forEach(function (i) { col[Number(i)][0] = upd[i]; });
+      s.getRange(2, 2, col.length, 1).setValues(col);
+    }
     // weken ouder dan 10 weken opruimen
     const cut = new Date(Date.now() - 70 * 86400000).toISOString().slice(0, 10);
     rows.forEach(function (r, i) {
@@ -1091,6 +1147,7 @@ function ingredientenSamenvoegen() {
       if (dirty) { s.getRange(idx + 2, 2).setValue(JSON.stringify(d)); changed++; }
     });
     winkelRename_(pairs);
+    winkelsWis_();
     bump_();
     Logger.log('Klaar: ' + changed + ' rijen in "data" aangepast en de winkelvolgorde bijgewerkt. Open de app en tik op de sync-knop.');
   } finally { lock.releaseLock(); }
