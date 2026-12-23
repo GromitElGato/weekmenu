@@ -443,8 +443,8 @@ html.hc button.btn.dupb{background:#035a1f!important;box-shadow:none!important}
 /* donkere modus: deze week een paarse rand; op de pagina voor volgende week wordt al het paars blauw */
 @media (prefers-color-scheme:dark){
 .wkn{border-color:var(--p1)}
-html.nw{--p1:#4d8dff;--p2:#7aaaff;--p3:#2563eb;--p4:#3b7cf5;--p5:#1d4fd0;--p6:#2456c8;--p7:#2f5aa8;--p8:#a8c8ff;--p9:#dce8ff;--r1:77,141,255;--r2:37,99,235;--r3:168,200,255}
-html.hc.nw select.leeg{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 9l7 7 7-7' fill='none' stroke='%237aaaff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+html.nw{--p1:#1f3dff;--p2:#1f3dff;--p3:#1f3dff;--p4:#1f3dff;--p5:#0a22ff;--p6:#1f3dff;--p7:#1f3dff;--p8:#1f3dff;--p9:#fff;--r1:31,61,255;--r2:31,61,255;--r3:31,61,255}
+html.hc.nw select.leeg{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 9l7 7 7-7' fill='none' stroke='%231f3dff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
 }
 </style>
 </head><body>
@@ -1604,7 +1604,7 @@ if("serviceWorker" in navigator)window.addEventListener("load",()=>{navigator.se
 <script>
 // ---- sneeuw: een paar seconden bij elke keer openen, tot en met 1 januari 2027 ----
 (function(){
-  const TOT=new Date(2027,0,2).getTime(),DUUR=7000; // vanaf 2 januari niet meer
+  const TOT=new Date(2027,0,2).getTime(),DUUR=3500; // vanaf 2 januari niet meer
   let bezig=false;
   function sneeuw(){
     if(bezig||document.hidden||Date.now()>=TOT||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
@@ -1614,14 +1614,14 @@ if("serviceWorker" in navigator)window.addEventListener("load",()=>{navigator.se
     c.style.cssText="position:fixed;left:0;top:0;width:"+W+"px;height:"+H+"px;pointer-events:none;z-index:3500";
     c.width=W*r;c.height=H*r;x.scale(r,r);document.body.appendChild(c);
     const kleur=matchMedia("(prefers-color-scheme:dark)").matches?"#fff":"#9cbfe6";
-    // de vlokken starten boven het scherm, zodat de bui rustig begint
-    const vl=Array.from({length:180},()=>({x:Math.random()*W,y:-Math.random()*H*.6,s:.5+Math.random()*1.2,v:80+Math.random()*90,f:Math.random()*6}));
+    // de vlokken starten boven en bovenaan in het scherm, zodat de bui meteen zichtbaar is
+    const vl=Array.from({length:180},()=>({x:Math.random()*W,y:H*(Math.random()-.6),s:.5+Math.random()*1.2,v:140+Math.random()*130,f:Math.random()*6}));
     let t0=0,vorig=0;
     function stap(t){
       if(!t0)t0=vorig=t;
       const dt=Math.min(.05,(t-vorig)/1000),oud=t-t0;vorig=t;
       x.clearRect(0,0,W,H);x.fillStyle=kleur;
-      x.globalAlpha=Math.max(0,Math.min(1,(DUUR-oud)/1500)); // zacht uitdoven
+      x.globalAlpha=Math.max(0,Math.min(1,oud/400,(DUUR-oud)/1000)); // zacht opkomen en uitdoven
       vl.forEach(v=>{v.y+=v.v*dt;x.beginPath();x.arc(v.x+Math.sin(oud/700+v.f)*9,v.y,v.s,0,7);x.fill()});
       if(oud<DUUR)requestAnimationFrame(stap);else{c.remove();bezig=false}
     }
