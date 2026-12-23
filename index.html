@@ -694,7 +694,7 @@ const RAW={week:null,recipes:[],items:[],titles:[],shops:[]};
 const S={shops:{},xl:[],ing:{},recipes:[],menu:{},inc:{},done:{},soep:{n:"",i:""},ov:{},own:{},order:{},custom:[],titles:[]};
 
 // Menuweek loopt van vrijdag t.e.m. donderdag; op donderdag springt hij naar de komende vrijdag
-const MAXW=4; // zoveel weken kan je vooruit plannen
+const MAXW=1; // zoveel weken kan je vooruit plannen
 const weekStart=off=>{const d=new Date();d.setHours(12,0,0,0);const w=d.getDay();d.setDate(d.getDate()+(w===4?1:-((w-5+7)%7))+7*off);return d};
 const weekKey=off=>weekStart(off).toISOString().slice(0,10);
 let weekOff=0;
