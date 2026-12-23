@@ -116,8 +116,8 @@ html.hc .card.recs{padding:7px 0!important}
 .syn{flex:none;margin-left:auto;width:46px;height:46px;border-radius:50%;border:0;background:#035a1f;padding:0;display:grid;place-items:center;cursor:pointer}.syn svg{width:30px;height:30px;display:block}.syn.spin svg{animation:sp .8s linear infinite;transform-origin:50% 50%}.syn:active{background:#024515}@keyframes sp{to{transform:rotate(360deg)}}
 html.shopping .st,html.shopping nav{display:none!important}html.shopping .top h1{display:none}html.shopping main{padding-bottom:0}
 *{touch-action:pan-x pan-y}
-.wkb{margin:0 0 0 auto;flex:none}.wkb button{padding:6px 9px;font-size:13px;white-space:nowrap}.wkb button.on{background:#035a1f;color:#fff}.wkb:not([hidden])+.shb{margin-left:0}
-.shb{margin-left:auto}.sw{display:flex;align-items:center;gap:8px;background:var(--bg);border:2px solid var(--bt);border-radius:999px;padding:0 6px 0 12px;height:35px;font:inherit;font-size:13px;white-space:nowrap;font-weight:700;color:var(--bt);text-align:left}.sw .tr{flex:none;position:relative;width:38px;height:22px;border-radius:11px;border:2px solid #000;background:#fff}.sw .kn{position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#d32f2f;transition:transform .15s,background .15s}.sw[aria-checked="true"] .kn{transform:translateX(16px);background:#035a1f}.shopsw{margin:0 0 14px}
+.wkb{margin:0 0 0 auto;flex:none}.wkb button{padding:6px 9px;font-size:13px;white-space:nowrap}.wkb button.on{background:var(--g);color:#fff}.wkb:not([hidden])+.shb{margin-left:0}
+.shb{margin-left:auto}.sw{display:flex;align-items:center;gap:8px;background:var(--bg);border:2px solid var(--bt);border-radius:999px;padding:0 6px 0 12px;height:35px;font:inherit;font-size:13px;white-space:nowrap;font-weight:700;color:var(--bt);text-align:left}.sw .tr{flex:none;position:relative;width:38px;height:22px;border-radius:11px;border:2px solid #000;background:#fff}.sw .kn{position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#d32f2f;transition:transform .15s,background .15s}.sw[aria-checked="true"] .kn{transform:translateX(16px);background:var(--g)}.shopsw{margin:0 0 14px}
 .mn{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:16px;margin-bottom:12px;box-shadow:0 2px 10px rgba(0,0,0,.25)}.mn b{display:block;font-size:18px}.mn small{display:block;font-size:13px;color:var(--mu);margin-top:2px;font-weight:600}.mn .ar{margin-left:auto;font-size:26px;color:var(--bm)}html.hc .mn{border:2px solid #000;box-shadow:none}.back{background:none;border:0;font:inherit;font-size:16px;font-weight:700;color:var(--hl);padding:4px 0 12px}
 .qrk{display:flex;flex-direction:column;align-items:center;gap:28px;justify-content:center;min-height:100vh;min-height:100dvh;padding:0;box-sizing:border-box}.qrw{background:#fff;padding:36px;border-radius:20px;width:min(100%,360px);margin:0}.qrk img{image-rendering:pixelated;width:100%;height:auto;display:block;background:#fff}
 .apps{display:flex;gap:14px}.appb{display:flex;flex-direction:column;align-items:center;gap:4px;width:84px;padding:12px 0 10px;border-radius:16px;background:#ececec;color:#000;text-decoration:none;font-size:12px;font-weight:700}
@@ -127,23 +127,23 @@ html.shopping .st,html.shopping nav{display:none!important}html.shopping .top h1
 .sw{border:0;background:#ececec;color:#000;height:38px;padding:0 7px 0 14px;transition:background .15s,color .15s}
 .sw .tr{border:0;background:#b4b4b4;width:40px;height:24px;transition:background .15s}
 .sw .kn{background:#fff;top:3px;left:3px;width:18px;height:18px;box-shadow:0 1px 2px rgba(0,0,0,.3)}
-.sw[aria-checked="true"]{background:#035a1f;color:#fff}
+.sw[aria-checked="true"]{background:var(--g);color:#fff}
 .sw[aria-checked="true"] .tr{background:rgba(255,255,255,.35)}
 .sw[aria-checked="true"] .kn{transform:translateX(16px);background:#fff}
 /* winkelkeuze Kontich/Mechelen: zelfde stijl als de winkelmodus-knop */
 .wk{border:0;background:#ececec;padding:3px;gap:2px}
 .wk button{background:none;color:#000;border-radius:999px;transition:background .15s,color .15s}
-.wk button.on,.wkb button.on{background:#035a1f;color:#fff}
+.wk button.on,.wkb button.on{background:var(--g);color:#fff}
 .wkb{height:38px}.wkb button{padding:0 12px}
 /* doorstreping: de streep staat midden op de x-hoogte van de letters (line-through staat te hoog) */
 .row.done input[type=text].it,.shoprow.done .stx{text-decoration:underline;text-decoration-thickness:2px;text-decoration-skip-ink:none;text-underline-offset:calc(-.25em - 1px)}
 /* vergrendelknop winkelvolgorde: zelfde stijl als winkelmodus-knop (grijs = vergrendeld, groen = ontgrendeld) */
 .qrw{position:relative;z-index:1001}
 .lkb[hidden]{display:none}.pgl{margin-left:auto;width:42px;height:42px;font-size:19px}#pgl~.shb,#pgl~.syn{margin-left:0}.lkb.shake{animation:pgsh .4s}@keyframes pgsh{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}html.pglk #v select:disabled,html.pglk #v input[type=text]:disabled,html.pglk #v textarea:disabled{opacity:1;-webkit-text-fill-color:currentColor}
-.lkb{flex:none;width:38px;height:38px;padding:0;border:0;border-radius:50%;background:#ececec;color:#000;font-size:17px;line-height:1;display:flex;align-items:center;justify-content:center;transition:background .15s}.lkb.open{background:#035a1f;color:#fff}.lkb svg{width:22px;height:22px;display:block}.pgl svg{width:24px;height:24px}
+.lkb{flex:none;width:38px;height:38px;padding:0;border:0;border-radius:50%;background:#ececec;color:#000;font-size:17px;line-height:1;display:flex;align-items:center;justify-content:center;transition:background .15s}.lkb.open{background:var(--g);color:#fff}.lkb svg{width:22px;height:22px;display:block}.pgl svg{width:24px;height:24px}
 .lk{border:0;background:#ececec;color:#000;transition:background .15s,color .15s}
-.lk i{background:rgba(3,90,31,.28)}
-.lk.open{background:#035a1f;color:#fff}
+.lk i{background:var(--gl)}
+.lk.open{background:var(--g);color:#fff}
 /* knoppen: kleiner en rustiger, in dezelfde stijl als de andere knoppen (grijs vlak, geen rand) */
 html.hc .btn,html.hc .card .btn,html.hc .btn.alt,html.hc .card .btn.alt,html.hc .btn[title="Sluiten"]{background:#ececec!important;color:#000!important;border:0!important;padding:9px 16px;font-size:14px;font-weight:700;margin-right:8px}
 html.hc .btn{margin-top:10px}
@@ -413,10 +413,10 @@ html.hc .mk .btn.btn[class]:not(:disabled){color:var(--p5)!important;border-colo
 @media (prefers-color-scheme:dark){html.hc .mk .btn.btn[class]:not(:disabled){color:var(--p2)!important;border-color:var(--p1)!important}}
 /* light mode: enkel zwart, wit en groen */
 @media not all and (prefers-color-scheme:dark){
-.wkn.later{border-color:#035a1f}
-html.hc .mk .btn.btn[class]:not(:disabled){color:#035a1f!important;border-color:#035a1f!important}
-html.hc button.btn.dupb{background:#035a1f!important;box-shadow:none!important}
-#kfs .kt-b.run,#kfs .kh .kchip{background:#035a1f;color:#fff}
+.wkn.later{border-color:var(--g)}
+html.hc .mk .btn.btn[class]:not(:disabled){color:var(--g)!important;border-color:var(--g)!important}
+html.hc button.btn.dupb{background:var(--g)!important;box-shadow:none!important}
+#kfs .kt-b.run,#kfs .kh .kchip{background:var(--g);color:#fff}
 }
 /* inlogscherm: zwart, grijs en wit met het blauw van de app (licht en donker) */
 #lg{background:#eceef2}
@@ -446,6 +446,10 @@ html.hc button.btn.dupb{background:#035a1f!important;box-shadow:none!important}
 html.nw{--p1:#1f3dff;--p2:#1f3dff;--p3:#1f3dff;--p4:#1f3dff;--p5:#0a22ff;--p6:#1f3dff;--p7:#1f3dff;--p8:#1f3dff;--p9:#fff;--r1:31,61,255;--r2:31,61,255;--r3:31,61,255}
 html.hc.nw select.leeg{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 9l7 7 7-7' fill='none' stroke='%231f3dff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
 }
+/* light mode zonder groene accenten (enkel de syncknop blijft groen) */
+:root{--g:#111;--gl:rgba(0,0,0,.18)}
+@media (prefers-color-scheme:dark){:root{--g:#035a1f;--gl:rgba(3,90,31,.28)}}
+@media not all and (prefers-color-scheme:dark){html button.tg.ja{border-color:#111;color:#111;background:#dcdcdc}}
 </style>
 </head><body>
 <script>try{screen.orientation.lock("portrait").catch(function(){})}catch(_){}</script>
@@ -1606,6 +1610,39 @@ if("serviceWorker" in navigator)window.addEventListener("load",()=>{navigator.se
 (function(){
   const TOT=new Date(2027,0,2).getTime(),DUUR=3500; // vanaf 2 januari niet meer
   let bezig=false;
+  // dik ijskristal met zes vertakte armen, één keer getekend en daarna telkens hergebruikt
+  function kristal(r){
+    const c=document.createElement("canvas"),x=c.getContext("2d");c.width=c.height=40*r;
+    x.scale(r,r);x.translate(20,20);x.strokeStyle="#3f8fd8";x.lineWidth=3.2;x.lineCap="round";
+    for(let i=0;i<6;i++){
+      x.beginPath();x.moveTo(0,0);x.lineTo(0,-17);
+      x.moveTo(-5,-15);x.lineTo(0,-10);x.lineTo(5,-15);x.stroke();x.rotate(Math.PI/3)
+    }
+    return c
+  }
+  // light mode: na de sneeuw daalt er een katje neer
+  function katje(klaar){
+    const k=document.createElement("div");k.setAttribute("aria-hidden","true");
+    k.style.cssText="position:fixed;left:calc(50% - 60px);top:0;width:120px;height:130px;pointer-events:none;z-index:3500";
+    k.innerHTML=`<svg viewBox="0 0 120 130" width="120" height="130" stroke="#222" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+<path d="M84 112q30 2 24-30" fill="none" stroke-width="13"/><path d="M84 112q30 2 24-30" fill="none" stroke="#f2a44a" stroke-width="8"/>
+<ellipse cx="60" cy="98" rx="30" ry="28" fill="#f2a44a"/><ellipse cx="60" cy="105" rx="16" ry="18" fill="#fff" stroke="none"/>
+<path d="M25 46L22 8l25 17h26L98 8l-3 38z" fill="#f2a44a"/><ellipse cx="60" cy="50" rx="38" ry="31" fill="#f2a44a"/>
+<g fill="#222" stroke="none"><ellipse cx="45" cy="47" rx="5" ry="7"/><ellipse cx="75" cy="47" rx="5" ry="7"/></g>
+<g fill="#fff" stroke="none"><circle cx="47" cy="44" r="2"/><circle cx="77" cy="44" r="2"/></g>
+<path d="M55 58h10l-5 6z" fill="#e8707f"/><path d="M60 64q-4 7-10 3M60 64q4 7 10 3M32 58L10 54M32 65L12 69M88 58l22-4M88 65l20 4" fill="none" stroke-width="2"/>
+<ellipse cx="46" cy="123" rx="11" ry="6" fill="#fff"/><ellipse cx="74" cy="123" rx="11" ry="6" fill="#fff"/></svg>`;
+    document.body.appendChild(k);
+    const eind=innerHeight-220;let t0=0;
+    function stap(t){
+      if(!t0)t0=t;
+      const oud=t-t0,p=Math.min(1,oud/2600),q=1-(1-p)*(1-p);
+      k.style.transform=`translate(${Math.sin(p*9)*30*(1-p)}px,${-140+(eind+140)*q}px) rotate(${Math.sin(p*9)*10*(1-p)}deg)`;
+      k.style.opacity=Math.max(0,Math.min(1,(4200-oud)/600));
+      if(oud<4200)requestAnimationFrame(stap);else{k.remove();klaar()}
+    }
+    requestAnimationFrame(stap)
+  }
   function sneeuw(){
     if(bezig||document.hidden||Date.now()>=TOT||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
     bezig=true;
@@ -1613,17 +1650,22 @@ if("serviceWorker" in navigator)window.addEventListener("load",()=>{navigator.se
     c.id="snw";c.setAttribute("aria-hidden","true");
     c.style.cssText="position:fixed;left:0;top:0;width:"+W+"px;height:"+H+"px;pointer-events:none;z-index:3500";
     c.width=W*r;c.height=H*r;x.scale(r,r);document.body.appendChild(c);
-    const kleur=matchMedia("(prefers-color-scheme:dark)").matches?"#fff":"#9cbfe6";
+    const donker=matchMedia("(prefers-color-scheme:dark)").matches;
+    const ijs=donker?null:kristal(r);
     // de vlokken starten boven en bovenaan in het scherm, zodat de bui meteen zichtbaar is
-    const vl=Array.from({length:180},()=>({x:Math.random()*W,y:H*(Math.random()-.6),s:.5+Math.random()*1.2,v:140+Math.random()*130,f:Math.random()*6}));
+    const vl=Array.from({length:donker?180:70},()=>({x:Math.random()*W,y:H*(Math.random()-.6),s:.5+Math.random()*1.2,v:140+Math.random()*130,f:Math.random()*6,g:16+Math.random()*18,d:Math.random()*2-1}));
     let t0=0,vorig=0;
     function stap(t){
       if(!t0)t0=vorig=t;
       const dt=Math.min(.05,(t-vorig)/1000),oud=t-t0;vorig=t;
-      x.clearRect(0,0,W,H);x.fillStyle=kleur;
+      x.clearRect(0,0,W,H);x.fillStyle="#fff";
       x.globalAlpha=Math.max(0,Math.min(1,oud/400,(DUUR-oud)/1000)); // zacht opkomen en uitdoven
-      vl.forEach(v=>{v.y+=v.v*dt;x.beginPath();x.arc(v.x+Math.sin(oud/700+v.f)*9,v.y,v.s,0,7);x.fill()});
-      if(oud<DUUR)requestAnimationFrame(stap);else{c.remove();bezig=false}
+      vl.forEach(v=>{
+        v.y+=v.v*dt;const px=v.x+Math.sin(oud/700+v.f)*9;
+        if(donker){x.beginPath();x.arc(px,v.y,v.s,0,7);x.fill();return}
+        x.save();x.translate(px,v.y);x.rotate(v.f+v.d*oud/1000);x.drawImage(ijs,-v.g/2,-v.g/2,v.g,v.g);x.restore()
+      });
+      if(oud<DUUR)requestAnimationFrame(stap);else{c.remove();if(donker)bezig=false;else katje(()=>{bezig=false})}
     }
     requestAnimationFrame(stap)
   }
