@@ -987,7 +987,8 @@ function setOff(id,off){
 const iso=d=>`${d.getFullYear()}${String(d.getMonth()+1).padStart(2,"0")}${String(d.getDate()).padStart(2,"0")}`;
 const dn=d=>S.menu[d]===ZELF?(S.own[d]||""):((rec(S.menu[d])||{}).n||S.menu[d]||"");
 function calHref(){
-  const s=new Date(wstart);s.setDate(s.getDate()+3);const e=new Date(s); // maandag van de getoonde weeke.setDate(e.getDate()+1);
+  const s=new Date(wstart);s.setDate(s.getDate()+3);const e=new Date(s); // maandag van de getoonde week
+  e.setDate(e.getDate()+1); // einddatum telt niet mee: enkel maandag, heel de dag
   const txt=D.map((d,i)=>`${["VR","ZA","ZO","MA","DI","WO","DO"][i]} ${dn(d)}`.trim()).concat(SOEP&&S.soep.n?["SOEP "+S.soep.n]:[]).join("\n");
   return "https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent("MENU")+
     "&dates="+iso(s)+"/"+iso(e)+"&details="+encodeURIComponent(txt)
