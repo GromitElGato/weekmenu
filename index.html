@@ -63,6 +63,7 @@ select option.bl{color:#777}
 .dh{flex:none;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;padding:4px 2px;font-size:22px;line-height:1;color:var(--bm)}
 .row.drag{opacity:.65;background:rgba(255,255,255,.12);border-radius:10px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:54px}
+#v.wacht>:not(.wkn){opacity:.45;pointer-events:none}
 .st{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--bm);margin:-8px 0 14px;min-height:20px}
 .st .dot{width:9px;height:9px;border-radius:50%;background:var(--hl);flex:none}
 .st.warn .dot{background:var(--warn)}
@@ -700,6 +701,8 @@ function holdStop(){if(!holdT)return;clearTimeout(holdT);holdT=null;const b=docu
 function setWinkel(w){winkel=w;try{localStorage.setItem("weekmenu-winkel",w)}catch(e){}render()}
 try{const j=JSON.parse(localStorage.getItem(SHK)||"null");if(j&&j.on){shop=true;shopBase=new Set(j.base||[]);tab="list"}}catch(e){}
 const ready={week:false,rec:false},conf={week:false,rec:false};
+let wacht=null,binnen=new Set(); // weekwissel: tabblad dat blijft staan, en welke delen van de week al binnen zijn
+let gestart=false; // na de eerste keer laden geen "Laden…" meer bovenaan, ook niet bij het wisselen van week
 const RAW={week:null,recipes:[],items:[],titles:[],shops:[]};
 const S={shops:{},xl:[],ing:{},recipes:[],menu:{},inc:{},done:{},soep:{n:"",i:""},ov:{},own:{},order:{},custom:[],titles:[]};
 
@@ -1080,7 +1083,7 @@ function status(){
   if(failed)return{t:"Niet verbonden",w:true};
   if(msg)return{t:msg,w:true};
   if(ro)return{t:"Alleen lezen",w:true};
-  if(!conf.week||!conf.rec)return{t:slow?"Verbinding zoeken… wat je ziet kan verouderd zijn":"Laden…",w:slow};
+  if((!conf.week||!conf.rec)&&(slow||!gestart))return{t:slow?"Verbinding zoeken… wat je ziet kan verouderd zijn":"Laden…",w:slow};
   const c=window.claude&&window.claude.info?window.claude.info():null;
   if(c&&c.offline)return{t:c.pending?"Offline: "+c.pending+(c.pending===1?" wijziging wacht":" wijzigingen wachten")+" om verstuurd te worden":"Offline: je ziet de laatst opgeslagen gegevens",w:true};
   return{t:"",w:false}
@@ -1459,6 +1462,9 @@ function render(){
   const v=document.getElementById("v");
   if(tab==="more"&&sub==="kook"){v.innerHTML=kookHtml();kGrowAll();if(ro)lock();return}
   if(failed){v.innerHTML=`<div class="card"><div class="day">Niet beschikbaar</div><p>${esc(failed)}</p></div>`;return}
+  // nog op te halen week: de vorige blijft gedimd staan tot de nieuwe binnen is, zodat niets verspringt
+  if(wacht===tab&&!ready.week&&v.querySelector(".wkn")){v.classList.add("wacht");v.querySelector(".wkn").outerHTML=weekBar();return}
+  wacht=null;v.classList.remove("wacht");
   if(!ready.week||!ready.rec){
     const off=window.claude.info().offline&&weekOff;
     v.innerHTML=(!shop&&tab!=="more"?weekBar():"")+`<div class="card"><div class="day">${off?"Week niet beschikbaar":"Weekmenu laden…"}</div><p class="ing">${off?"Deze week is nog niet op dit toestel opgehaald. Maak verbinding en tik opnieuw op de week.":slow?"De gedeelde gegevens zijn nog niet bereikbaar. Controleer je verbinding, de pagina blijft het proberen.":"Even geduld, het menu van deze week wordt opgehaald."}</p></div>`;return
@@ -1516,8 +1522,10 @@ function onErr(e){
 }
 function got(k,snap){
   if(k in ready){ready[k]=true;if(!snap.metadata.fromCache)conf[k]=true}
-  if(conf.week&&conf.rec)slow=false;
+  if(conf.week&&conf.rec){slow=false;gestart=true}
   if(!pend)apply();
+  if(k==="week"||k==="items"||k==="titles")binnen.add(k);
+  if(gestart&&binnen.size<3&&ready.week)return; // week, items en titels samen tonen, anders verspringt het beeld
   refresh()
 }
 const plain=d=>JSON.parse(JSON.stringify(d.data()));
@@ -1538,10 +1546,13 @@ function goWeek(off){
 }
 function showWeek(off){
   weekOff=off;wstart=weekStart(off);wk=weekKey(off);
+  wacht=gestart&&db&&!window.claude.info().offline?tab:null;binnen=new Set();
   RAW.week=null;RAW.items=[];RAW.titles=[];ready.week=conf.week=false;deferred=false;showCopy="";copied=false;
   apply();
-  if(db){subWeek();window.claude.sync().then(()=>{if(!ready.week)render()})}
-  render()
+  if(!db){render();return}
+  subWeek();window.claude.sync().then(()=>{if(!ready.week){wacht=null;render()}});
+  // staat de week al op het toestel, dan is ze er meteen; alleen anders tonen we het laadkaartje
+  setTimeout(()=>{if(!ready.week)render()},0)
 }
 // nieuwe donderdag terwijl de app open bleef: zelf doorschuiven, zonder herladen
 function checkWeek(){
@@ -1569,7 +1580,7 @@ async function start(){
   subWeek();
   recCol.onSnapshot(q=>{RAW.recipes=q.docs.map(d=>({id:d.id,...plain(d)}));got("rec",q)},onErr);
   db.collection("winkels").onSnapshot(q=>{RAW.shops=q.docs.map(d=>({id:d.id,...plain(d)}));got("shops",q)},onErr);
-  setTimeout(()=>{if(!(conf.week&&conf.rec)){slow=true;refresh()}},10000)
+  setTimeout(()=>{if(!gestart){slow=true;refresh()}},10000)
 }
 // ---- "vorige"-knop van de telefoon ------------------------------------------
 // Geschiedenis: 0 = weekmenu (startscherm), 1 = lijstje of meer, 2 = submenu van meer.
