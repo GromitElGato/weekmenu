@@ -387,9 +387,7 @@ html.hc button.btn.dupb{background:linear-gradient(135deg,var(--p4),var(--p5))!i
 /* weekkeuze bovenaan weekmenu en lijstje; een latere week krijgt een paarse rand zodat je niet per ongeluk de verkeerde aanpast */
 .wkn{display:flex;align-items:center;gap:8px;margin:0 0 16px;padding:5px;border-radius:999px;background:#ececec;color:#000;border:2px solid transparent}
 .wkn button{border:0;background:none;color:inherit;font:inherit;touch-action:manipulation}
-.wkn .wkp{flex:none;width:44px;height:44px;border-radius:50%;font-size:26px;line-height:1}
-.wkn .wkp:disabled{opacity:.25}
-.wkn .wkl{flex:1;min-width:0;line-height:1.25}
+.wkn .wkl{flex:1;min-width:0;min-height:44px;line-height:1.25}
 .wkn .wkl b{display:block;font-size:16px}.wkn .wkl small{display:block;font-size:13px;font-weight:600;opacity:.75}
 .wkn.later{border-color:var(--p3)}
 @media (prefers-color-scheme:dark){.wkn{background:#24262e;color:#fff}.wkn.later{border-color:var(--p1)}}
@@ -1567,10 +1565,8 @@ setInterval(checkWeek,60000);
 function weekBar(){
   const d=i=>dl(i).slice(0,5);
   const naam=weekOff===0?"Deze week":weekOff===1?"Volgende week":"Over "+weekOff+" weken";
-  const pijl=(n,l,t,uit)=>`<button class="wkp" data-ro-ok aria-label="${l}" title="${l}" ${uit?"disabled":""} onclick="goWeek(weekOff${n})">${t}</button>`;
-  return`<div class="wkn${weekOff?" later":""}">`+pijl("-1","Vorige week","‹",weekOff===0)+
-    `<button class="wkl" data-ro-ok ${weekOff?`title="Terug naar deze week"`:""} onclick="goWeek(0)"><b>${naam}</b><small>${d(0)} tot ${d(6)}</small></button>`+
-    pijl("+1","Volgende week","›",weekOff===MAXW)+`</div>`
+  const doel=weekOff<MAXW?weekOff+1:0,tip=doel?"Naar volgende week":"Terug naar deze week";
+  return`<div class="wkn${weekOff?" later":""}"><button class="wkl" data-ro-ok title="${tip}" onclick="goWeek(${doel})"><b>${naam}</b><small>${d(0)} tot ${d(6)}</small></button></div>`
 }
 async function start(){
   const cl=window.claude;
