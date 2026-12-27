@@ -1113,6 +1113,8 @@ const dagNaam=k=>(k==="s"?S.soep.n:dn(D[k]))||"—";
 const dagFoto=datum=>datum==="25/12"?KERSTMAN.replace(/class="[^"]*"/,'class="dkf"'):datum==="31/12"?`<img class="dkf" src="${KOP}" alt="">`:"";
 const dagKop=(k,dag,datum)=>`<button type="button" class="dkh" data-ro-ok aria-expanded="${openDag===k}" onclick="klap('${k}')"><span class="day">${dag} <span>${datum}</span></span><span class="dkn">${esc(dagNaam(k))}</span>${dagFoto(datum)}</button>`;
 function klap(k){
+  // een lege dag die niet te wijzigen is (slotje dicht of voorbij) heeft niets te tonen
+  if(openDag!==k&&dagNaam(k)==="—"&&(pgLocked||(k!=="s"&&voorbij(+k))))return;
   if(k!=="s")return kiesDag(+k);
   openDag=openDag===k?null:k;
   document.querySelectorAll("#v .card.dk").forEach(c=>{const o=c.dataset.k===openDag;c.classList.toggle("open",o);c.querySelector(".dkh").setAttribute("aria-expanded",o);const n=dagNaam(c.dataset.k);c.querySelector(".dkn").textContent=n;c.classList.toggle("vol",n!=="—")})
