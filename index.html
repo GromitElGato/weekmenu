@@ -479,6 +479,14 @@ html.hc .card.dk.vol input[type=checkbox]:checked{border:2px solid #fff}
 @media (prefers-color-scheme:dark){
 #kies .blad{background:#15161b;color:#fff}#kies button{background:#2a2c35}#kies .opt.aan,#kies .voet button.aan{background:linear-gradient(135deg,var(--p4),var(--p5))}
 }
+#kies.zien{align-items:center;padding:20px;box-sizing:border-box;background:rgba(0,0,0,.8)}
+#kies.zien .blad{max-height:100%;border-radius:22px;padding:18px;border:2px solid #111;font-size:17px}
+#kies.zien .nu{font-size:24px;font-weight:800;line-height:1.3;margin-bottom:4px}
+@media (prefers-color-scheme:dark){
+#kies.zien .blad{background:#23252e;border-color:var(--p1);box-shadow:0 0 28px rgba(var(--r1),.45)}
+#kies.zien .kop2>span{color:var(--p2)}#kies.zien li::marker{color:var(--p1)}
+#kies.zien button{background:rgba(0,0,0,.3)}
+}
 </style>
 </head><body>
 <script>try{screen.orientation.lock("portrait").catch(function(){})}catch(_){}</script>
@@ -1111,7 +1119,7 @@ function sluitKies(){const e=document.getElementById("kies");if(e)e.remove()}
 function kiesDag(i){
   sluitKies();
   const d=D[i],dicht=voorbij(i)||pgLocked,week=wk;
-  const e=document.createElement("div");e.id="kies";e.setAttribute("role","dialog");e.setAttribute("aria-modal","true");e.setAttribute("aria-label",d);
+  const e=document.createElement("div");e.id="kies";e.className=dicht?"zien":"";e.setAttribute("role","dialog");e.setAttribute("aria-modal","true");e.setAttribute("aria-label",d);
   const blad=document.createElement("div");blad.className="blad";e.appendChild(blad);
   const maak=(tag,cls,tekst,waar)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(tekst)x.textContent=tekst;if(tag==="button")x.type="button";(waar||blad).appendChild(x);return x};
   const knop=(cls,tekst,f,waar)=>{const b=maak("button",cls,tekst,waar);b.onclick=()=>{if(wk!==week)return sluitKies();f()};return b};
