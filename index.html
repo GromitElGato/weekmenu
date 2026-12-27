@@ -487,6 +487,10 @@ html.hc .card.dk.vol input[type=checkbox]:checked{border:2px solid #fff}
 #kies.zien .kop2>span{color:var(--p2)}#kies.zien li::marker{color:var(--p1)}
 #kies.zien button{background:rgba(0,0,0,.3)}
 }
+/* geen blauw tikvlak op Android bij de dagen en de keuzelijst */
+html{-webkit-tap-highlight-color:transparent}
+.card .dkh,#kies{-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#kies input{-webkit-user-select:text;user-select:text}
 </style>
 </head><body>
 <script>try{screen.orientation.lock("portrait").catch(function(){})}catch(_){}</script>
