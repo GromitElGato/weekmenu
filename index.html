@@ -1121,9 +1121,13 @@ function klap(k){
 }
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&openDag!==null){if(document.activeElement)document.activeElement.blur();klap(openDag)}});
 // keuzelijst van één dag: één tik kiest en sluit
-function sluitKies(){const e=document.getElementById("kies");if(e)e.remove()}
+function weg(){const e=document.getElementById("kies");if(e)e.remove();return!!e}
+function sluitKies(){if(weg()&&history.state&&history.state.kies)history.back()}
+// de terugknop van de telefoon sluit enkel het geopende venster, niet de app
+window.addEventListener("popstate",weg);
 function kiesDag(i){
-  sluitKies();
+  weg();
+  if(!(history.state&&history.state.kies))history.pushState({kies:1},"");
   const d=D[i],dicht=voorbij(i)||pgLocked,week=wk;
   const e=document.createElement("div");e.id="kies";e.className=dicht?"zien":"";e.setAttribute("role","dialog");e.setAttribute("aria-modal","true");e.setAttribute("aria-label",d);
   const blad=document.createElement("div");blad.className="blad";e.appendChild(blad);
