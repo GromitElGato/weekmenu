@@ -1142,7 +1142,7 @@ function kiesDag(i){
     kop("Welke ingrediënten op het lijstje?");maak("div","nu",nieuw?rec(nieuw).n:dagNaam(String(i)));
     const bewaar=v=>{sluitKies();if(nieuw)setMenu(i,nieuw);setInc(d,v)};
     const inc=nieuw?true:S.inc[d],uit=Array.isArray(inc)?inc:[];
-    const vakjes=regels(nieuw||S.menu[d]).map(x=>{const l=maak("label","opt"),c=maak("input","","",l);c.type="checkbox";c.checked=inc!==false&&!uit.includes(regelId(x));c.onchange=()=>toon();maak("span","",lineText(x,i),l);return[c,regelId(x)]});
+    const vakjes=regels(nieuw||S.menu[d]).map(x=>{const l=maak("label","opt"),c=maak("input","","",l);c.type="checkbox";c.checked=!nieuw&&inc!==false&&!uit.includes(regelId(x));c.onchange=()=>toon();maak("span","",lineText(x,i),l);return[c,regelId(x)]});
     const v=maak("div","voet");
     const op=knop("aan","",()=>{const niet=vakjes.filter(([c])=>!c.checked).map(([,id])=>id);bewaar(!niet.length?true:niet.length===vakjes.length?false:niet)},v);
     // de knoptekst zegt wat er bewaard wordt
@@ -1165,14 +1165,14 @@ function kiesDag(i){
     if(regels().length){
       maak("div","nu",dagNaam(String(i)));
       knop("opt","Ander gerecht kiezen",()=>{kop(d+" "+dl(i).slice(0,5));gerechten()});
-      knop("opt","Ingrediënten aan- of uitvinken",()=>welke());
-      knop("opt","Dag leegmaken",()=>{sluitKies();setMenu(i,"")})
+      knop("opt","Ingrediënten aan- of uitvinken",()=>welke())
     }else gerechten()
   };
   const gerechten=()=>{
     const r=rec(S.menu[d]);
     const lijst=maak("div");
-    selRecipes(d).forEach(o=>knop("opt"+(r&&r.id===o.id?" aan":""),o.n,()=>kies(o.id),lijst));
+    knop("opt","Blanco",()=>kies(""),lijst);
+    selRecipes(d).filter(o=>lc(o.n).trim()!=="blanco").forEach(o=>knop("opt"+(r&&r.id===o.id?" aan":""),o.n,()=>kies(o.id),lijst));
     const voet=maak("div","voet");
     knop("","Zelf invullen",()=>{
       lijst.innerHTML="";
@@ -1180,7 +1180,6 @@ function kiesDag(i){
       const ok2=()=>{const v=t.value.trim();if(!v)return t.focus();sluitKies();setMenu(i,ZELF);setOwn(i,v);render()};
       t.onkeydown=ev=>{if(ev.key==="Enter")ok2()};knop("opt aan","Bewaren",ok2,lijst);t.focus()
     },voet);
-    if(S.menu[d])knop("","Leegmaken",()=>{sluitKies();setMenu(i,"")},voet)
   };
   start();
   e.onclick=ev=>{if(ev.target===e)sluitKies()};
