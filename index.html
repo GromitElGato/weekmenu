@@ -1136,17 +1136,18 @@ function kiesDag(i){
   const knop=(cls,tekst,f,waar)=>{const b=maak("button",cls,tekst,waar);b.onclick=()=>{if(wk!==week)return sluitKies();f()};return b};
   const kop=titel=>{blad.innerHTML="";const k=maak("div","kop2");maak("span","",titel,k);knop("kruis","×",sluitKies,k).setAttribute("aria-label","Sluiten")};
   // regels die in het lijstje terecht kunnen komen
-  const regels=()=>{const r=rec(S.menu[d]);return!r||isBest(S.menu[d])?[]:(r.i||[]).filter(l=>{const c=S.ing[l.k];return!(c&&(c.s==="n"||c.s==="w"))})};
+  const regels=(id=S.menu[d])=>{const r=rec(id);return!r||isBest(id)?[]:(r.i||[]).filter(l=>{const c=S.ing[l.k];return!(c&&(c.s==="n"||c.s==="w"))})};
   // alle ingrediënten met een vinkje; dient zowel net na het kiezen als om later te wijzigen
-  const welke=()=>{
-    kop("Ingrediënten toevoegen?");maak("div","nu",dagNaam(String(i)));
-    const inc=S.inc[d],uit=Array.isArray(inc)?inc:[];
-    const vakjes=regels().map(x=>{const l=maak("label","opt"),c=maak("input","","",l);c.type="checkbox";c.checked=inc!==false&&!uit.includes(regelId(x));maak("span","",lineText(x,i),l);return[c,regelId(x)]});
+  const welke=nieuw=>{
+    kop("Ingrediënten toevoegen?");maak("div","nu",nieuw?rec(nieuw).n:dagNaam(String(i)));
+    const bewaar=v=>{sluitKies();if(nieuw)setMenu(i,nieuw);setInc(d,v)};
+    const inc=nieuw?true:S.inc[d],uit=Array.isArray(inc)?inc:[];
+    const vakjes=regels(nieuw||S.menu[d]).map(x=>{const l=maak("label","opt"),c=maak("input","","",l);c.type="checkbox";c.checked=inc!==false&&!uit.includes(regelId(x));maak("span","",lineText(x,i),l);return[c,regelId(x)]});
     const v=maak("div","voet");
-    knop("","Niets toevoegen",()=>{sluitKies();setInc(d,false)},v);
-    knop("aan","Toevoegen",()=>{const niet=vakjes.filter(([c])=>!c.checked).map(([,id])=>id);sluitKies();setInc(d,!niet.length?true:niet.length===vakjes.length?false:niet)},v)
+    knop("","Niets toevoegen",()=>bewaar(false),v);
+    knop("aan","Toevoegen",()=>{const niet=vakjes.filter(([c])=>!c.checked).map(([,id])=>id);bewaar(!niet.length?true:niet.length===vakjes.length?false:niet)},v)
   };
-  const kies=v=>{if(S.menu[d]!==v)setMenu(i,v);if(S.menu[d]===v&&regels().length)welke();else sluitKies()};
+  const kies=v=>{if(v===S.menu[d])regels().length?welke():sluitKies();else if(regels(v).length)welke(v);else{setMenu(i,v);sluitKies()}};
   const start=()=>{
     kop(d+" "+dl(i).slice(0,5));
     const r=rec(S.menu[d]);
@@ -1159,7 +1160,7 @@ function kiesDag(i){
     if(regels().length){
       maak("div","nu",dagNaam(String(i)));
       knop("opt","Ander gerecht kiezen",()=>{kop(d+" "+dl(i).slice(0,5));gerechten()});
-      knop("opt","Ingrediënten aan- of uitvinken",welke);
+      knop("opt","Ingrediënten aan- of uitvinken",()=>welke());
       knop("opt","Dag leegmaken",()=>{sluitKies();setMenu(i,"")})
     }else gerechten()
   };
