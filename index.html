@@ -1137,20 +1137,16 @@ function kiesDag(i){
   const kop=titel=>{blad.innerHTML="";const k=maak("div","kop2");maak("span","",titel,k);knop("kruis","×",sluitKies,k).setAttribute("aria-label","Sluiten")};
   // regels die in het lijstje terecht kunnen komen
   const regels=()=>{const r=rec(S.menu[d]);return!r||isBest(S.menu[d])?[]:(r.i||[]).filter(l=>{const c=S.ing[l.k];return!(c&&(c.s==="n"||c.s==="w"))})};
-  const vraag=()=>{
-    kop("Ingrediënten meetellen?");maak("div","nu",dagNaam(String(i)));
-    const v=maak("div","voet");
-    knop("","Nee",()=>{sluitKies();setInc(d,false)},v);
-    knop("aan","Ja",welke,v)
-  };
+  // alle ingrediënten met een vinkje; dient zowel net na het kiezen als om later te wijzigen
   const welke=()=>{
-    kop("Welke ingrediënten?");
-    const uit=Array.isArray(S.inc[d])?S.inc[d]:[];
-    const vakjes=regels().map(x=>{const l=maak("label","opt"),c=maak("input","","",l);c.type="checkbox";c.checked=!uit.includes(regelId(x));maak("span","",lineText(x,i),l);return[c,regelId(x)]});
+    kop("Ingrediënten toevoegen?");maak("div","nu",dagNaam(String(i)));
+    const inc=S.inc[d],uit=Array.isArray(inc)?inc:[];
+    const vakjes=regels().map(x=>{const l=maak("label","opt"),c=maak("input","","",l);c.type="checkbox";c.checked=inc!==false&&!uit.includes(regelId(x));maak("span","",lineText(x,i),l);return[c,regelId(x)]});
     const v=maak("div","voet");
-    knop("aan","Klaar",()=>{const weg=vakjes.filter(([c])=>!c.checked).map(([,id])=>id);sluitKies();setInc(d,!weg.length?true:weg.length===vakjes.length?false:weg)},v)
+    knop("","Niets toevoegen",()=>{sluitKies();setInc(d,false)},v);
+    knop("aan","Toevoegen",()=>{const niet=vakjes.filter(([c])=>!c.checked).map(([,id])=>id);sluitKies();setInc(d,!niet.length?true:niet.length===vakjes.length?false:niet)},v)
   };
-  const kies=v=>{setMenu(i,v);if(S.menu[d]===v&&regels().length)vraag();else sluitKies()};
+  const kies=v=>{setMenu(i,v);if(S.menu[d]===v&&regels().length)welke();else sluitKies()};
   const start=()=>{
     kop(d+" "+dl(i).slice(0,5));
     const r=rec(S.menu[d]);
