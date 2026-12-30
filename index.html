@@ -1139,13 +1139,21 @@ function kiesDag(i){
   const regels=(id=S.menu[d])=>{const r=rec(id);return!r||isBest(id)?[]:(r.i||[]).filter(l=>{const c=S.ing[l.k];return!(c&&(c.s==="n"||c.s==="w"))})};
   // alle ingrediënten met een vinkje; dient zowel net na het kiezen als om later te wijzigen
   const welke=nieuw=>{
-    kop("Ingrediënten toevoegen?");maak("div","nu",nieuw?rec(nieuw).n:dagNaam(String(i)));
+    kop("Welke ingrediënten op het lijstje?");maak("div","nu",nieuw?rec(nieuw).n:dagNaam(String(i)));
     const bewaar=v=>{sluitKies();if(nieuw)setMenu(i,nieuw);setInc(d,v)};
     const inc=nieuw?true:S.inc[d],uit=Array.isArray(inc)?inc:[];
-    const vakjes=regels(nieuw||S.menu[d]).map(x=>{const l=maak("label","opt"),c=maak("input","","",l);c.type="checkbox";c.checked=inc!==false&&!uit.includes(regelId(x));maak("span","",lineText(x,i),l);return[c,regelId(x)]});
+    const alles=knop("","",()=>{const aan=!vakjes.some(([c])=>c.checked);vakjes.forEach(([c])=>c.checked=aan);toon()});
+    alles.style.cssText="display:block;margin:0 0 8px auto;padding:8px 14px;border-radius:999px;font-size:13px;font-weight:700";
+    const vakjes=regels(nieuw||S.menu[d]).map(x=>{const l=maak("label","opt"),c=maak("input","","",l);c.type="checkbox";c.checked=inc!==false&&!uit.includes(regelId(x));c.onchange=()=>toon();maak("span","",lineText(x,i),l);return[c,regelId(x)]});
     const v=maak("div","voet");
-    knop("","Niets toevoegen",()=>bewaar(false),v);
-    knop("aan","Toevoegen",()=>{const niet=vakjes.filter(([c])=>!c.checked).map(([,id])=>id);bewaar(!niet.length?true:niet.length===vakjes.length?false:niet)},v)
+    const op=knop("aan","",()=>{const niet=vakjes.filter(([c])=>!c.checked).map(([,id])=>id);bewaar(!niet.length?true:niet.length===vakjes.length?false:niet)},v);
+    // de knoptekst zegt wat er bewaard wordt
+    const toon=()=>{
+      const n=vakjes.filter(([c])=>c.checked).length,t=n+(n===1?" ingrediënt":" ingrediënten");
+      op.textContent=!n?(nieuw?"Gerecht opslaan zonder ingrediënten":"Opslaan zonder ingrediënten"):nieuw?"Gerecht opslaan + "+t:"Opslaan ("+t+")";
+      alles.textContent=n?"Alles uit":"Alles aan"
+    };
+    toon()
   };
   const kies=v=>{if(v===S.menu[d])regels().length?welke():sluitKies();else if(regels(v).length)welke(v);else{setMenu(i,v);sluitKies()}};
   const start=()=>{
