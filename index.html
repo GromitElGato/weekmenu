@@ -491,6 +491,7 @@ html.hc .card.dk.vol input[type=checkbox]:checked{border:2px solid #fff}
 html{-webkit-tap-highlight-color:transparent}
 .card .dkh,#kies{-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #kies input{-webkit-user-select:text;user-select:text}
+@media (prefers-color-scheme:dark){.katknop{display:none!important}}
 </style>
 </head><body>
 <script>try{screen.orientation.lock("portrait").catch(function(){})}catch(_){}</script>
@@ -1606,7 +1607,8 @@ function render(){
     v.innerHTML=`<button class="mn" data-ro-ok onclick="openSub('kook')"><span><b>Recepten</b></span><span class="ar">›</span></button>`+
       `<button class="mn" data-ro-ok onclick="openSub('nolist')"><span><b>Ingrediënten</b></span><span class="ar">›</span></button>`+
       `<button class="mn" data-ro-ok onclick="openSub('extra')"><span><b>Wekelijks na te kijken</b></span><span class="ar">›</span></button>`+
-      `<button class="mn" data-ro-ok onclick="openSub('shop')"><span><b>Winkelvolgorde</b></span><span class="ar">›</span></button>`
+      `<button class="mn" data-ro-ok onclick="openSub('shop')"><span><b>Winkelvolgorde</b></span><span class="ar">›</span></button>`+
+      `<button class="mn katknop" data-ro-ok onclick="katNeer()"><span><b>Kat laten neerdalen</b></span><span class="ar">♥</span></button>`
   }else if(tab=="more"&&sub=="shop"){
     const o=((S.shops[winkel]&&S.shops[winkel].o)||[]).filter(t=>!neverT(t));
     v.innerHTML=`<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px"><button class="back" data-ro-ok style="flex:none;margin:0" onclick="closeSub()">‹ Terug</button>`+
@@ -1733,9 +1735,8 @@ if("serviceWorker" in navigator)window.addEventListener("load",()=>{navigator.se
 </script>
 
 <script>
-// ---- katje in een hartje: bij elke keer openen in light mode, tot en met 1 januari 2027 ----
+// ---- katje in een hartje: optie in "Meer", enkel in light mode ----
 (function(){
-  const TOT=new Date(2027,0,2).getTime(); // vanaf 2 januari niet meer
   let bezig=false;
   // het katje daalt tot onderaan, komt terug naar het midden en zoomt dan beeldvullend in
   // de foto wordt al bij het openen klaargezet, zodat ze niet tijdens het dalen nog geladen moet worden
@@ -1757,12 +1758,11 @@ if("serviceWorker" in navigator)window.addEventListener("load",()=>{navigator.se
     const start=()=>{k.animate(beelden,{duration:TOTAAL,fill:"both"}).onfinish=()=>{k.remove();klaar()}};
     (foto.decode?foto.decode():Promise.resolve()).then(start,start)
   }
-  function toon(){
-    if(bezig||document.hidden||Date.now()>=TOT||matchMedia("(prefers-reduced-motion:reduce)").matches||matchMedia("(prefers-color-scheme:dark)").matches)return;
+  // enkel na een tik op de knop in "Meer", en enkel in light mode
+  window.katNeer=function(){
+    if(bezig||matchMedia("(prefers-color-scheme:dark)").matches)return;
     bezig=true;katje(()=>{bezig=false})
-  }
-  document.addEventListener("visibilitychange",toon);
-  toon()
+  };
 })();
 </script>
 
