@@ -544,14 +544,14 @@ html{-webkit-tap-highlight-color:transparent}
       let e=document.getElementById("lg");
       if(!e){
         e=document.createElement("div");e.id="lg";
-        e.innerHTML='<form autocomplete="off" novalidate><img src="icon-192.png?v=20" alt=""><h1>Weekmenu</h1><div class="pw"><input type="password" id="lg-k" placeholder="Toegangscode" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Toegangscode"><button type="button" class="eye" id="lg-eye" aria-label="Toon toegangscode" aria-pressed="false">'+EYE_ON+'</button></div><div class="er" role="alert"></div><button type="submit" id="lg-go">Inloggen</button></form>';
+        e.innerHTML='<form autocomplete="off" novalidate><img src="icon-192.png?v=20" alt=""><h1>Weekmenu</h1><div class="pw"><input type="password" id="lg-k" placeholder="Paswoord" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Paswoord"><button type="button" class="eye" id="lg-eye" aria-label="Toon paswoord" aria-pressed="false">'+EYE_ON+'</button></div><div class="er" role="alert"></div><button type="submit" id="lg-go">Inloggen</button></form>';
         const inp=e.querySelector("#lg-k"),eye=e.querySelector("#lg-eye"),pw=e.querySelector(".pw");
         e.querySelector("form").addEventListener("submit",lgGo);
         eye.addEventListener("pointerdown",ev=>ev.preventDefault());
         eye.addEventListener("click",()=>{
           const zien=inp.type==="password",p=inp.selectionStart,q=inp.selectionEnd;
           inp.type=zien?"text":"password";eye.setAttribute("aria-pressed",zien?"true":"false");
-          eye.setAttribute("aria-label",zien?"Verberg toegangscode":"Toon toegangscode");eye.innerHTML=zien?EYE_OFF:EYE_ON;
+          eye.setAttribute("aria-label",zien?"Verberg paswoord":"Toon paswoord");eye.innerHTML=zien?EYE_OFF:EYE_ON;
           inp.focus();try{inp.setSelectionRange(p,q)}catch(_){}
         });
         pw.addEventListener("animationend",()=>pw.classList.remove("shake"));
@@ -559,7 +559,7 @@ html{-webkit-tap-highlight-color:transparent}
       }
       lgBusy(false);
       const inp=e.querySelector("#lg-k");
-      e.querySelector(".er").textContent=badKey?"Onjuiste toegangscode, probeer opnieuw.":"";
+      e.querySelector(".er").textContent=badKey?"Onjuist paswoord, probeer opnieuw.":"";
       if(badKey){inp.value="";lgShake(inp)}else inp.focus()
     };
     if(document.body)show();else document.addEventListener("DOMContentLoaded",show)
