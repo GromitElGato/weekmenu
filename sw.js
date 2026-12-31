@@ -4,7 +4,7 @@
 // Lettertypes en iconen veranderen zelden: die komen meteen uit het geheugen en worden op de achtergrond ververst.
 // De gegevens zelf (Google Sheet) lopen niet hierlangs: die bewaart de pagina zelf op het toestel.
 
-var CACHE = 'weekmenu-v147';
+var CACHE = 'weekmenu-v148';
 var FILES = ['./', 'index.html', 'config.js', 'manifest.webmanifest', 'icon-180.png', 'qr-klantenkaart.png', 'fonts/inter-latin-wght-normal.woff2', 'fonts/nunito-latin-wght-normal.woff2', 'icon-192.png', 'icon-512.png', 'icon-maskable-192.png', 'icon-maskable-512.png'];
 
 self.addEventListener('install', function (e) {
@@ -37,7 +37,7 @@ function save(req, res) {
 // Lettertypes en iconen: eerst uit het geheugen (direct), daarna op de achtergrond verversen.
 function staticFirst(req) {
   return caches.match(req, { ignoreSearch: true }).then(function (hit) {
-    var net = fetch(req).then(function (res) { return save(req, res); });
+    var net = fetch(req.url, { cache: "no-cache" }).then(function (res) { return save(req, res); });
     if (hit) { net.catch(function () {}); return hit; }
     return net;
   });
@@ -51,7 +51,7 @@ self.addEventListener('fetch', function (e) {
 
   if (STATIC.test(url.pathname)) { e.respondWith(staticFirst(req)); return; }
 
-  var net = fetch(req).then(function (res) { return save(req, res); });
+  var net = fetch(req.url, { cache: "no-cache" }).then(function (res) { return save(req, res); });
   var late = new Promise(function (_, rej) { setTimeout(rej, 4000); });
 
   e.respondWith(

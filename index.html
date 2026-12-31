@@ -1776,4 +1776,11 @@ if("serviceWorker" in navigator)window.addEventListener("load",()=>{navigator.se
 })();
 </script>
 
+<script>
+/* bij elke terugkeer: is er een nieuwe versie? Dan herladen, tenzij je bezig bent */
+(function(){var lees=function(){return fetch("sw.js",{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){return (t.match(/weekmenu-v\d+/)||[""])[0]})},nu="";
+lees().then(function(v){nu=v}).catch(function(){});
+document.addEventListener("visibilitychange",function(){if(document.hidden)return;lees().then(function(v){if(!v)return;if(!nu){nu=v;return}
+var a=document.activeElement,bezig=(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))||(history.state&&history.state.d>0)||(JSON.parse(localStorage.getItem('weekmenu-queue')||'[]').length>0);if(v!==nu&&!bezig)location.reload()}).catch(function(){})})})();
+</script>
 </body></html>
