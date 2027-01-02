@@ -388,7 +388,7 @@ html.hc button.btn.dupb{background:linear-gradient(135deg,var(--p4),var(--p5))!i
 .wkn{display:flex;align-items:center;gap:8px;margin:0 0 16px;padding:5px;border-radius:999px;background:#ececec;color:#000;border:2px solid transparent}
 .wkn button{border:0;background:none;color:inherit;font:inherit;touch-action:manipulation}
 .wkn .wkl{flex:1;min-width:0;min-height:44px;line-height:1.25}
-.wkn .wkl{font-size:clamp(17px,5vw,21px);font-weight:700;padding:6px 10px;text-wrap:balance}.wkn .wkl span{white-space:nowrap}
+.wkn .wkl{font-size:18px;font-weight:700;padding:8px 12px}.wkn .wkl span{display:inline-block;white-space:nowrap}
 .wkn.later{border-color:var(--p3)}
 @media (prefers-color-scheme:dark){.wkn{background:#24262e;color:#fff}.wkn.later{border-color:var(--p1)}}
 /* kerstmutsje op de keuzebalk van 25 december */
@@ -1713,8 +1713,19 @@ setInterval(checkWeek,60000);
 function weekBar(){
   const d=i=>dl(i).slice(0,5);
   const doel=weekOff<MAXW?weekOff+1:0,tip=doel?"Naar volgende week":"Terug naar deze week";
-  return`<div class="wkn${weekOff?" later":""}"><button class="wkl" data-ro-ok title="${tip}" onclick="goWeek(${doel})"><span>vrijdag ${d(0)}</span> <span>tot en met donderdag ${d(6)}</span></button></div>`
+  return`<div class="wkn${weekOff?" later":""}"><button class="wkl" data-ro-ok title="${tip}" onclick="goWeek(${doel})"><span>vrijdag ${d(0)} – donderdag ${d(6)}</span></button></div>`
 }
+// de datumregel zo groot mogelijk maken, altijd op één regel (hangt af van schermbreedte en lettertype)
+function fitWeek(){
+  const b=document.querySelector(".wkn .wkl"),s=b&&b.firstElementChild;if(!s)return;
+  s.style.fontSize="20px";
+  const c=getComputedStyle(b),ruimte=b.clientWidth-parseFloat(c.paddingLeft)-parseFloat(c.paddingRight),breed=s.getBoundingClientRect().width;
+  if(ruimte>0&&breed>0)s.style.fontSize=Math.min(40,Math.floor(200*(ruimte-2)/breed)/10)+"px"
+}
+new MutationObserver(fitWeek).observe(document.getElementById("v"),{childList:true,subtree:true});
+window.addEventListener("resize",fitWeek);
+new MutationObserver(fitWeek).observe(document.documentElement,{attributes:true,attributeFilter:["class"]});
+if(document.fonts){document.fonts.ready.then(fitWeek);document.fonts.addEventListener("loadingdone",fitWeek)}
 async function start(){
   const cl=window.claude;
   try{db=cl&&cl.use?await cl.use("db"):null}catch(e){db=null}
