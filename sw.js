@@ -1,10 +1,10 @@
 // Weekmenu - service worker
 // Zorgt dat de app ook zonder internet opent. De pagina zelf (index.html, config, manifest) komt online altijd vers binnen;
-// is het netwerk weg of trager dan 4 seconden, dan komt de laatst opgeslagen versie.
+// is het netwerk weg of trager dan 2,5 seconden, dan komt de laatst opgeslagen versie.
 // Lettertypes en iconen veranderen zelden: die komen meteen uit het geheugen en worden op de achtergrond ververst.
 // De gegevens zelf (Google Sheet) lopen niet hierlangs: die bewaart de pagina zelf op het toestel.
 
-var CACHE = 'weekmenu-v149';
+var CACHE = 'weekmenu-v150';
 var FILES = ['./', 'index.html', 'config.js', 'manifest.webmanifest', 'icon-180.png', 'qr-klantenkaart.png', 'fonts/inter-latin-wght-normal.woff2', 'fonts/nunito-latin-wght-normal.woff2', 'icon-192.png', 'icon-512.png', 'icon-maskable-192.png', 'icon-maskable-512.png'];
 
 self.addEventListener('install', function (e) {
@@ -18,7 +18,7 @@ self.addEventListener('install', function (e) {
 self.addEventListener('activate', function (e) {
   e.waitUntil(
     caches.keys().then(function (keys) {
-      return Promise.all(keys.filter(function (k) { return k !== CACHE; })
+      return Promise.all(keys.filter(function (k) { return k.indexOf('weekmenu-') === 0 && k !== CACHE; })
         .map(function (k) { return caches.delete(k); }));
     }).then(function () { return self.clients.claim(); })
   );
@@ -52,7 +52,7 @@ self.addEventListener('fetch', function (e) {
   if (STATIC.test(url.pathname)) { e.respondWith(staticFirst(req)); return; }
 
   var net = fetch(req.url, { cache: "no-cache" }).then(function (res) { return save(req, res); });
-  var late = new Promise(function (_, rej) { setTimeout(rej, 4000); });
+  var late = new Promise(function (_, rej) { setTimeout(rej, 2500); });
 
   e.respondWith(
     Promise.race([net, late]).catch(function () {

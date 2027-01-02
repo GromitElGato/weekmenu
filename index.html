@@ -388,7 +388,7 @@ html.hc button.btn.dupb{background:linear-gradient(135deg,var(--p4),var(--p5))!i
 .wkn{display:flex;align-items:center;gap:8px;margin:0 0 16px;padding:5px;border-radius:999px;background:#ececec;color:#000;border:2px solid transparent}
 .wkn button{border:0;background:none;color:inherit;font:inherit;touch-action:manipulation}
 .wkn .wkl{flex:1;min-width:0;min-height:44px;line-height:1.25}
-.wkn .wkl b{display:block;font-size:16px}.wkn .wkl small{display:block;font-size:13px;font-weight:600;opacity:.75}
+.wkn .wkl{font-size:clamp(17px,5vw,21px);font-weight:700;padding:6px 10px;text-wrap:balance}.wkn .wkl span{white-space:nowrap}
 .wkn.later{border-color:var(--p3)}
 @media (prefers-color-scheme:dark){.wkn{background:#24262e;color:#fff}.wkn.later{border-color:var(--p1)}}
 /* kerstmutsje op de keuzebalk van 25 december */
@@ -499,6 +499,7 @@ html{-webkit-tap-highlight-color:transparent}
 // Verbinding met de Google Sheet: houdt een kopie in het geheugen, stuurt wijzigingen door
 // en haalt om de paar seconden de wijzigingen van de ander op.
 (function(){
+  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){});
   const POLL=window.POLL_MS||7000;
   const cache=new Map(),subs=[];
   const known=new Set();let vw=null; // known: al opgehaalde weken; vw: week waarbij versie v hoort
@@ -642,10 +643,26 @@ html{-webkit-tap-highlight-color:transparent}
         if(changed)fireNow();
         save()
       }
+      await vooraf(w)
     }catch(e){lastOk=false;if(e&&e.net)setOffline(true)}
     polling=false;
     // eerste keer laden mislukt (traag of even geen verbinding): blijf het proberen tot er gegevens zijn
     if(!loaded){clearTimeout(pt);pt=setTimeout(poll,4000)}
+  }
+  // de andere week (deze of volgende) alvast ophalen en bewaren, voor als je later geen verbinding hebt
+  async function vooraf(huidig){
+    try{
+      for(let i=0;i<=MAXW;i++){
+        const a=weekKey(i);if(a===huidig)continue;
+        const r=await run("api_dump",a,"");
+        if(inflight||queue.length)return; // intussen zelf iets gewijzigd: dat gaat voor
+        const van=k=>weekOf(k)===a;
+        [...cache.keys()].filter(van).forEach(k=>cache.delete(k));
+        Object.entries(r.docs).filter(e=>van(e[0])).forEach(e=>cache.set(e[0],e[1]));
+        known.add(a);save();
+        if(wk===a)fireNow()
+      }
+    }catch(e){if(e&&e.net)setOffline(true)}
   }
   async function flush(){
     if(inflight||!queue.length)return;
@@ -1695,9 +1712,8 @@ document.addEventListener("visibilitychange",checkWeek);
 setInterval(checkWeek,60000);
 function weekBar(){
   const d=i=>dl(i).slice(0,5);
-  const naam=weekOff===0?"Deze week":weekOff===1?"Volgende week":"Over "+weekOff+" weken";
   const doel=weekOff<MAXW?weekOff+1:0,tip=doel?"Naar volgende week":"Terug naar deze week";
-  return`<div class="wkn${weekOff?" later":""}"><button class="wkl" data-ro-ok title="${tip}" onclick="goWeek(${doel})"><b>${naam}</b><small>${d(0)} tot ${d(6)}</small></button></div>`
+  return`<div class="wkn${weekOff?" later":""}"><button class="wkl" data-ro-ok title="${tip}" onclick="goWeek(${doel})"><span>vrijdag ${d(0)}</span> <span>tot en met donderdag ${d(6)}</span></button></div>`
 }
 async function start(){
   const cl=window.claude;
